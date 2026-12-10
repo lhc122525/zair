@@ -29,6 +29,7 @@ use util::{ResultExt as _, paths::compare_rel_paths, rel_path::RelPath};
 use workspace::{Toast, notifications::NotificationId};
 
 const MAX_MENTION_RESULTS: usize = 50;
+const MAX_RECENT_MENTIONS: usize = 10;
 
 pub(super) struct CompletionMenu {
     pub kind: TokenKind,
@@ -335,7 +336,7 @@ impl ChatView {
             .filter_map(|(project_path, abs_path)| {
                 abs_path.or_else(|| project.absolute_path(&project_path, cx))
             })
-            .take(MAX_MENTION_RESULTS)
+            .take(MAX_RECENT_MENTIONS)
             .map(|path| mention_item(path, false, cwd))
             .collect()
     }
@@ -376,12 +377,16 @@ impl ChatView {
                     })
                     .unwrap_or_default();
                 this.update(cx, |this, cx| {
-                    let recent = this.recent_mentions(history, &cwd, cx);
-                    this.mention_results = if recent.is_empty() {
+                    let mut results = this.recent_mentions(history, &cwd, cx);
+                    let listed: std::collections::HashSet<_> =
+                        results.iter().map(|item| item.path.clone()).collect();
+                    results.extend(
                         this.root_mentions(&cwd, cx)
-                    } else {
-                        recent
-                    };
+                            .into_iter()
+                            .filter(|item| !listed.contains(&item.path)),
+                    );
+                    results.truncate(MAX_MENTION_RESULTS);
+                    this.mention_results = results;
                     cx.notify();
                 })
                 .log_err();
