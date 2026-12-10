@@ -412,7 +412,7 @@ pub async fn load_login_shell_environment() -> Result<()> {
         .await
         .with_context(|| format!("capturing environment with {:?}", get_system_shell()))?
     {
-        // Skip SHLVL to prevent it from polluting Wu's process environment.
+        // Skip SHLVL to prevent it from polluting Zair's process environment.
         // The login shell used for env capture increments SHLVL, and if we propagate it,
         // terminals spawned by Wu will inherit it and increment again, causing SHLVL
         // to start at 2 instead of 1 (and increase by 2 on each reload).

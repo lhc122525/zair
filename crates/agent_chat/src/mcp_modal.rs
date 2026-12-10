@@ -237,7 +237,7 @@ impl McpModal {
             McpScope::ClaudeProject => t!("Project .mcp.json"),
             McpScope::ClaudeUser => t!("~/.claude.json"),
             McpScope::Codex => t!("~/.codex/config.toml"),
-            McpScope::WuStore => t!("Wu (passed to ACP agents)"),
+            McpScope::WuStore => t!("Zair (passed to ACP agents)"),
         };
         v_flex()
             .px_2()
@@ -341,7 +341,7 @@ impl McpModal {
             McpScope::ClaudeProject => t!("Project .mcp.json"),
             McpScope::ClaudeUser => t!("~/.claude.json"),
             McpScope::Codex => t!("~/.codex/config.toml"),
-            McpScope::WuStore => t!("Wu (passed to ACP agents)"),
+            McpScope::WuStore => t!("Zair (passed to ACP agents)"),
         };
         div()
             .id("mcp-scope-chip")

@@ -1,8 +1,8 @@
 <p align="center">English | <a href="README.zh-CN.md">中文</a></p>
 
 <div align="center">
-  <img src="crates/wu/resources/app-icon.png" alt="Wu" width="128">
-  <h1>Wu</h1>
+  <img src="crates/wu/resources/app-icon.png" alt="Zair" width="128">
+  <h1>Zair</h1>
   <p>The fast, native code editor and agent workspace.</p>
   <p>Written in Rust. Batteries included.</p>
   <p><a href="#download"><strong>Download</strong></a></p>
@@ -10,7 +10,7 @@
 
 ---
 
-Wu is a fast, native code editor written in Rust, with a clean, modern design and coding agents built in. The name comes from [wu wei](https://en.wikipedia.org/wiki/Wu_wei): effortless action. Wu is a fork of [Zed](https://github.com/zed-industries/zed) but diverges heavily from it.
+Zair is a rebranded fork of [Wu](https://github.com/dstrml/wu), a fast, native code editor written in Rust, with a clean, modern design and coding agents built in. Wu's name comes from [wu wei](https://en.wikipedia.org/wiki/Wu_wei): effortless action. Wu is itself a fork of [Zed](https://github.com/zed-industries/zed) but diverges heavily from it.
 
 ## Features
 
@@ -18,7 +18,7 @@ Wu is a fast, native code editor written in Rust, with a clean, modern design an
 - 🍃 **Lightweight.** Lower memory footprint than VS Code and Zed. See [benchmarks](https://github.com/dstrml/wu/blob/main/docs/memory-benchmark.md).
 - 👾 **Coding agents included.** Built-in support for Claude Code, Codex, OpenCode, and Antigravity.
 - ✨ **Beautiful by default.** Clean, modern look with a delightful UX.
-- 🤫 **Completely private.** No account or telemetry. Wu never sends your usage data anywhere.
+- 🤫 **Completely private.** No account or telemetry. Zair never sends your usage data anywhere.
 
 ## Download
 
@@ -50,7 +50,7 @@ See [INSTALL.md](https://github.com/dstrml/wu/blob/main/docs/INSTALL.md) for mor
 
 ---
 
-![Wu screenshot](https://wu.dstrml.org/screenshot.png)
+![Zair screenshot](https://wu.dstrml.org/screenshot.png)
 
 ## Docs
 
@@ -58,12 +58,12 @@ See [docs](https://wu.dstrml.org).
 
 ## Building
 
-Wu builds the same way Zed does. See the [Zed development docs](https://zed.dev/docs/development).
+Zair builds the same way Zed does. See the [Zed development docs](https://zed.dev/docs/development).
 
 ## Licensing
 
-Wu is licensed under GPL-3.0-or-later with Apache-2.0 components where marked. See [LICENSE-GPL](./LICENSE-GPL) and [LICENSE-APACHE](./LICENSE-APACHE).
+Zair is licensed under GPL-3.0-or-later with Apache-2.0 components where marked. See [LICENSE-GPL](./LICENSE-GPL) and [LICENSE-APACHE](./LICENSE-APACHE).
 
 ## Acknowledgements
 
-Thanks to the Zed team for building an excellent editor and releasing it as open source. Wu would not exist without their work.
+Thanks to the Zed team for building an excellent editor and releasing it as open source, and to the Wu project for its work on this fork. Zair would not exist without them.

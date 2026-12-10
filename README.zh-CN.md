@@ -1,8 +1,8 @@
 <p align="center"><a href="README.md">English</a> | 中文</p>
 
 <div align="center">
-  <img src="crates/wu/resources/app-icon.png" alt="Wu" width="128">
-  <h1>Wu</h1>
+  <img src="crates/wu/resources/app-icon.png" alt="Zair" width="128">
+  <h1>Zair</h1>
   <p>快速的原生代码编辑器和智能体工作区。</p>
   <p>用 Rust 编写，开箱即用。</p>
   <p><a href="#下载"><strong>下载</strong></a></p>
@@ -10,7 +10,7 @@
 
 ---
 
-Wu 是一款用 Rust 编写的快速原生代码编辑器，界面简洁现代，并内置了编程智能体。名字来自[无为](https://zh.wikipedia.org/wiki/无为)：不费力的行动。Wu 是 [Zed](https://github.com/zed-industries/zed) 的分支，但已经和它有了很大的不同。
+Zair 是 [Wu](https://github.com/dstrml/wu) 的品牌化分支。Wu 是一款用 Rust 编写的快速原生代码编辑器，界面简洁现代，并内置了编程智能体；名字来自[无为](https://zh.wikipedia.org/wiki/无为)：不费力的行动。Wu 是 [Zed](https://github.com/zed-industries/zed) 的分支，但已经和它有了很大的不同。
 
 ## 功能
 
@@ -18,7 +18,7 @@ Wu 是一款用 Rust 编写的快速原生代码编辑器，界面简洁现代�
 - 🍃 **轻量。** 占用的内存比 VS Code 和 Zed 都少。查看[测试结果](https://github.com/dstrml/wu/blob/main/docs/memory-benchmark.md)。
 - 👾 **内置编程智能体。** 直接支持 Claude Code、Codex、OpenCode 和 Antigravity。
 - ✨ **默认就好看。** 外观简洁现代，用起来也顺手。
-- 🤫 **完全私密。** 无需账号，没有遥测。Wu 从不把你的使用数据发送到任何地方。
+- 🤫 **完全私密。** 无需账号，没有遥测。Zair 从不把你的使用数据发送到任何地方。
 
 ## 下载
 
@@ -44,7 +44,7 @@ Windows 用户请下载[安装程序](https://github.com/dstrml/wu/releases/late
 
 ---
 
-![Wu 截图](https://wu.dstrml.org/screenshot.png)
+![Zair 截图](https://wu.dstrml.org/screenshot.png)
 
 ## 文档
 
@@ -52,12 +52,12 @@ Windows 用户请下载[安装程序](https://github.com/dstrml/wu/releases/late
 
 ## 构建
 
-Wu 的构建方式和 Zed 一样。请看 [Zed 开发文档](https://zed.dev/docs/development)。
+Zair 的构建方式和 Zed 一样。请看 [Zed 开发文档](https://zed.dev/docs/development)。
 
 ## 许可证
 
-Wu 采用 GPL-3.0-or-later 许可证，标注的部分采用 Apache-2.0。请看 [LICENSE-GPL](./LICENSE-GPL) 和 [LICENSE-APACHE](./LICENSE-APACHE)。
+Zair 采用 GPL-3.0-or-later 许可证，标注的部分采用 Apache-2.0。请看 [LICENSE-GPL](./LICENSE-GPL) 和 [LICENSE-APACHE](./LICENSE-APACHE)。
 
 ## 致谢
 
-感谢 Zed 团队打造了这样出色的编辑器，并把它开源。没有他们的工作，就不会有 Wu。
+感谢 Zed 团队打造了这样出色的编辑器并把它开源，也感谢 Wu 项目在这个分支上的工作。没有他们，就不会有 Zair。

@@ -50,8 +50,8 @@ trait InstalledApp {
 #[command(
     name = "wu",
     disable_version_flag = true,
-    before_help = "The Wu CLI binary.
-This CLI is a separate binary that invokes Wu.
+    before_help = "The Zair CLI binary.
+This CLI is a separate binary that invokes Zair.
 
 Examples:
     `wu`
@@ -79,7 +79,7 @@ struct Args {
     /// Reuse an existing window, replacing its workspace
     #[arg(short, long, overrides_with_all = ["add", "new", "existing", "classic"], hide = true)]
     reuse: bool,
-    /// Open in existing Wu window
+    /// Open in existing Zair window
     #[arg(short = 'e', long = "existing", overrides_with_all = ["add", "new", "reuse", "classic"])]
     existing: bool,
     /// Use the classic open behavior: new window for directories, reuse for files
@@ -95,12 +95,12 @@ struct Args {
     )]
     #[arg(long, value_name = "DIR", value_hint = clap::ValueHint::DirPath)]
     user_data_dir: Option<String>,
-    /// The paths to open in Wu (space-separated).
+    /// The paths to open in Zair (space-separated).
     ///
     /// Use `path:line:column` syntax to open a file at the given line and column.
     #[arg(trailing_var_arg = true, value_hint = clap::ValueHint::AnyPath)]
     paths_with_position: Vec<String>,
-    /// Print Wu's version and the app path.
+    /// Print Zair's version and the app path.
     #[arg(short, long)]
     version: bool,
     /// Run wu in the foreground (useful for debugging)
@@ -113,7 +113,7 @@ struct Args {
     #[arg(long)]
     dev_server_token: Option<String>,
     /// The username and WSL distribution to use when opening paths. If not specified,
-    /// Wu will attempt to open the paths directly.
+    /// Zair will attempt to open the paths directly.
     ///
     /// The username is optional, and if not specified, the default user for the distribution
     /// will be used.
@@ -124,7 +124,7 @@ struct Args {
     #[cfg(target_os = "windows")]
     #[arg(long, value_name = "USER@DISTRO")]
     wsl: Option<String>,
-    /// Not supported in Wu CLI, only supported on Wu binary
+    /// Not supported in Zair CLI, only supported on Zair binary
     /// Will attempt to give the correct command to run
     #[arg(long)]
     system_specs: bool,
@@ -138,10 +138,10 @@ struct Args {
     /// When directories are provided, recurses into them and shows all changed files in a single multi-diff view.
     #[arg(long, action = clap::ArgAction::Append, num_args = 2, value_names = ["OLD_PATH", "NEW_PATH"], value_hint = clap::ValueHint::AnyPath)]
     diff: Vec<String>,
-    /// Generate shell completions for Wu
+    /// Generate shell completions for Zair
     #[arg(long, value_names = ["SHELL"])]
     completions: Option<Shell>,
-    /// Uninstall Wu from user system
+    /// Uninstall Zair from user system
     #[cfg(all(
         any(target_os = "linux", target_os = "macos"),
         not(feature = "no-bundled-uninstall")
@@ -150,7 +150,7 @@ struct Args {
     uninstall: bool,
 
     /// Used for SSH/Git password authentication, to remove the need for netcat as a dependency,
-    /// by having Wu act like netcat communicating over a Unix socket.
+    /// by having Zair act like netcat communicating over a Unix socket.
     #[arg(long, hide = true)]
     askpass: Option<String>,
 }
@@ -551,7 +551,7 @@ fn run() -> Result<()> {
     if args.system_specs {
         let path = app.path();
         let msg = [
-            "The `--system-specs` argument is not supported in the Wu CLI, only on Wu binary.",
+            "The `--system-specs` argument is not supported in the Zair CLI, only on Zair binary.",
             "To retrieve the system specs on the command line, run the following command:",
             &format!("{} --system-specs", path.display()),
         ];
@@ -857,7 +857,7 @@ fn prompt_open_behavior() -> Option<cli::CliBehaviorSetting> {
     let prompt = format!(
         "Configure default behavior for {}\n{}",
         blue.apply_to("wu <path>"),
-        console::style("You can change this later in Wu settings"),
+        console::style("You can change this later in Zair settings"),
     );
 
     let selection = dialoguer::Select::new()

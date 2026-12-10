@@ -230,7 +230,7 @@ pub(crate) fn unreadable_control_request_id(line: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// The error Claude answered one of Wu's own control requests with.
+/// The error Claude answered one of Zair's own control requests with.
 pub(crate) fn control_error(line: &str, request_id_prefix: &str) -> Option<String> {
     if !line.contains(request_id_prefix) {
         return None;

@@ -295,7 +295,7 @@ pub struct LanguageSettingsContent {
     ///
     /// Default: auto
     pub formatter: Option<FormatterList>,
-    /// Wu's Prettier integration settings.
+    /// Zair's Prettier integration settings.
     /// Allows to enable/disable formatting with Prettier
     /// and configure default Prettier, used when no project-level Prettier installation is found.
     ///
@@ -370,12 +370,12 @@ pub struct LanguageSettingsContent {
     /// Inlay hint related settings.
     pub inlay_hints: Option<InlayHintSettingsContent>,
     /// Whether to automatically type closing characters for you. For example,
-    /// when you type '(', Wu will automatically add a closing ')' at the correct position.
+    /// when you type '(', Zair will automatically add a closing ')' at the correct position.
     ///
     /// Default: true
     pub use_autoclose: Option<bool>,
     /// Whether to automatically surround text with characters for you. For example,
-    /// when you select text and type '(', Wu will automatically surround text with ().
+    /// when you select text and type '(', Zair will automatically surround text with ().
     ///
     /// Default: true
     pub use_auto_surround: Option<bool>,
@@ -802,13 +802,13 @@ impl AsRef<[Formatter]> for FormatterList {
 #[derive(Clone, Default, Debug, Serialize, Deserialize, PartialEq, Eq, JsonSchema, MergeFrom)]
 #[serde(rename_all = "snake_case")]
 pub enum Formatter {
-    /// Format files using Wu's Prettier integration (if applicable),
+    /// Format files using Zair's Prettier integration (if applicable),
     /// or falling back to formatting via language server.
     #[default]
     Auto,
     /// Do not format code.
     None,
-    /// Format code using Wu's Prettier integration.
+    /// Format code using Zair's Prettier integration.
     Prettier,
     /// Format code using an external command.
     External {
@@ -921,13 +921,13 @@ pub struct LanguageTaskSettingsContent {
     /// Extra task variables to set for a particular language.
     pub variables: Option<HashMap<String, String>>,
     pub enabled: Option<bool>,
-    /// Use LSP tasks over Wu language extension ones.
+    /// Use LSP tasks over Zair language extension ones.
     /// If no LSP tasks are returned due to error/timeout or regular execution,
-    /// Wu language extension tasks will be used instead.
+    /// Zair language extension tasks will be used instead.
     ///
-    /// Other Wu tasks will still be shown:
-    /// * Wu task from either of the task config file
-    /// * Wu task from history (e.g. one-off task was spawned before)
+    /// Other Zair tasks will still be shown:
+    /// * Zair task from either of the task config file
+    /// * Zair task from history (e.g. one-off task was spawned before)
     pub prefer_lsp: Option<bool>,
 }
 

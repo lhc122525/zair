@@ -485,6 +485,15 @@ pub fn initialize_workspace(app_state: Arc<AppState>, cx: &mut App) {
         let active_toolchain_language =
             cx.new(|cx| toolchain_selector::ActiveToolchain::new(workspace, window, cx));
         let image_info = cx.new(|_cx| ImageInfo::new(workspace));
+        let workspace_handle_for_ai_button = workspace_handle.clone();
+        let ai_panel_button = cx.new(|cx| {
+            agent_chat::AiPanelButton::new(
+                &workspace_handle_for_ai_button,
+                workspace.left_dock(),
+                workspace.right_dock(),
+                cx,
+            )
+        });
 
         let lsp_button_menu_handle = PopoverMenuHandle::default();
         let lsp_button =
@@ -512,6 +521,7 @@ pub fn initialize_workspace(app_state: Arc<AppState>, cx: &mut App) {
             status_bar.add_right_item(line_ending_indicator, window, cx);
             status_bar.add_right_item(cursor_position, window, cx);
             status_bar.add_right_item(image_info, window, cx);
+            status_bar.add_right_item(ai_panel_button, window, cx);
         });
 
         let panels_task = initialize_panels(window, cx);
@@ -599,7 +609,7 @@ fn show_software_emulation_warning_if_needed(
             )
         };
         let message = t!(
-            "Wu uses {graphics_api} for rendering and requires a compatible GPU.\n\nCurrently you are using a software emulated GPU ({device_name}) which\nwill result in awful performance.\n\nFor troubleshooting see: {docs_url}\nSet ZED_ALLOW_EMULATED_GPU=1 env var to permanently override.",
+            "Zair uses {graphics_api} for rendering and requires a compatible GPU.\n\nCurrently you are using a software emulated GPU ({device_name}) which\nwill result in awful performance.\n\nFor troubleshooting see: {docs_url}\nSet ZED_ALLOW_EMULATED_GPU=1 env var to permanently override.",
             graphics_api = graphics_api,
             device_name = specs.device_name,
             docs_url = docs_url
@@ -1408,7 +1418,7 @@ fn open_about_window(cx: &mut App) {
     cx.open_window(
         WindowOptions {
             titlebar: Some(TitlebarOptions {
-                title: Some(t!("About Wu")),
+                title: Some(t!("About Zair")),
                 appears_transparent: true,
                 traffic_light_position: Some(point(px(12.), px(12.))),
             }),

@@ -11,12 +11,14 @@ mod saved_chats;
 mod session;
 mod skills_modal;
 mod slash_commands;
+mod status_button;
 mod usage_rings;
 
 pub use agent_chat_settings::{AgentChatSettings, CommitMessageSettings};
 pub use agent_panel::AgentPanel;
 pub use chat_panel::ChatPanel;
 pub use chat_view::ChatView;
+pub use status_button::AiPanelButton;
 pub use commit_message::{
     commit_message_agent_label, commit_message_menu, generate_commit_message,
 };

@@ -238,8 +238,8 @@ pub struct SettingsContent {
     /// Default: true
     pub auto_update: Option<bool>,
 
-    /// This base keymap settings adjusts the default keybindings in Wu to be similar
-    /// to other common code editors. By default, Wu's keymap closely follows VSCode's
+    /// This base keymap settings adjusts the default keybindings in Zair to be similar
+    /// to other common code editors. By default, Zair's keymap closely follows VSCode's
     /// keymap, with minor adjustments, this corresponds to the "VSCode" setting.
     ///
     /// Default: VSCode
@@ -294,20 +294,20 @@ pub struct SettingsContent {
     /// Default: off
     pub reduce_motion: Option<ReduceMotionMode>,
 
-    /// The URL of the Wu server to connect to.
+    /// The URL of the Zair server to connect to.
     pub server_url: Option<String>,
 
     /// The URL used as the key for credential storage.
     ///
     /// When set, credentials are stored under this URL instead of `server_url`.
-    /// This allows running multiple Wu instances side by side without them
+    /// This allows running multiple Zair instances side by side without them
     /// overwriting each other's keychain entries.
     pub credentials_url: Option<String>,
 
     /// Configuration for session-related features
     pub session: Option<SessionSettingsContent>,
 
-    /// Configuration of the terminal in Wu.
+    /// Configuration of the terminal in Zair.
     pub terminal: Option<TerminalSettingsContent>,
 
     pub title_bar: Option<TitleBarSettingsContent>,
@@ -325,7 +325,7 @@ pub struct SettingsContent {
 }
 
 /// Configuration for developer-oriented instrumentation tools that collect
-/// diagnostic data about a running Wu instance.
+/// diagnostic data about a running Zair instance.
 #[with_fallible_options]
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, JsonSchema, MergeFrom)]
 pub struct InstrumentationSettingsContent {
@@ -430,7 +430,7 @@ pub enum ProfileBase {
     /// Apply profile settings on top of the user's current settings.
     #[default]
     User,
-    /// Apply profile settings on top of Wu's default settings, ignoring user customizations.
+    /// Apply profile settings on top of Zair's default settings, ignoring user customizations.
     Default,
 }
 
@@ -441,7 +441,7 @@ pub struct SettingsProfile {
     /// What base settings to start from before applying this profile's overrides.
     ///
     /// - `user`: Apply on top of user's settings (default)
-    /// - `default`: Apply on top of Wu's default settings, ignoring user customizations
+    /// - `default`: Apply on top of Zair's default settings, ignoring user customizations
     #[serde(default)]
     pub base: ProfileBase,
 
@@ -472,7 +472,7 @@ pub struct ExtensionsSettingsContent {
 
 /// Base key bindings scheme. Base keymaps can be overridden with user keymaps.
 ///
-/// Default: Wu
+/// Default: Zair
 #[derive(
     Copy,
     Clone,
@@ -520,7 +520,7 @@ pub struct DebuggerSettingsContent {
     ///
     /// Default: line
     pub stepping_granularity: Option<SteppingGranularity>,
-    /// Whether the breakpoints should be reused across Wu sessions.
+    /// Whether the breakpoints should be reused across Zair sessions.
     ///
     /// Default: true
     pub save_breakpoints: Option<bool>,
@@ -532,7 +532,7 @@ pub struct DebuggerSettingsContent {
     ///
     /// Default: 2000ms
     pub timeout: Option<u64>,
-    /// Whether to log messages between active debug adapters and Wu
+    /// Whether to log messages between active debug adapters and Zair
     ///
     /// Default: true
     pub log_dap_communications: Option<bool>,
@@ -839,7 +839,7 @@ pub struct FileFinderSettingsContent {
     /// Default: true
     pub skip_focus_for_active_in_search: Option<bool>,
     /// Whether to use gitignored files when searching.
-    /// Only the file Wu had indexed will be used, not necessary all the gitignored files.
+    /// Only the file Zair had indexed will be used, not necessary all the gitignored files.
     ///
     /// Default: Smart
     pub include_ignored: Option<IncludeIgnoredContent>,
@@ -868,7 +868,7 @@ pub struct FileFinderSettingsContent {
 pub enum IncludeIgnoredContent {
     /// Use all gitignored files
     All,
-    /// Use only the files Wu had indexed
+    /// Use only the files Zair had indexed
     Indexed,
     /// Be smart and search for ignored when called from a gitignored worktree
     #[default]
@@ -1097,7 +1097,7 @@ pub struct MarkdownPreviewSettingsContent {
 #[with_fallible_options]
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema, MergeFrom, Default, PartialEq)]
 pub struct AgentChatSettingsContent {
-    /// Show agent chats in Wu. When off, the agent panel, its commands and all agent work are
+    /// Show agent chats in Zair. When off, the agent panel, its commands and all agent work are
     /// hidden, and running agents stop.
     ///
     /// Default: true
@@ -1110,6 +1110,10 @@ pub struct AgentChatSettingsContent {
     ///
     /// Default: right
     pub chat_panel_dock: Option<DockSide>,
+    /// Which side of the chat content the session list sits on inside the chat panel.
+    ///
+    /// Default: right
+    pub chat_panel_list_side: Option<DockSide>,
     /// Which key sends a message from the chat box.
     ///
     /// Default: "enter"
@@ -1142,7 +1146,7 @@ pub struct AgentChatSettingsContent {
     ///
     /// Default: false
     pub notifications: Option<bool>,
-    /// Only notify when Wu is not the active app.
+    /// Only notify when Zair is not the active app.
     ///
     /// Default: true
     pub notify_only_in_background: Option<bool>,
@@ -1168,7 +1172,7 @@ pub struct AgentChatSettingsContent {
     ///
     /// Default: "queue"
     pub while_working: Option<AgentChatWhileWorking>,
-    /// Ask before quitting or restarting Wu while an agent is working, since that stops it.
+    /// Ask before quitting or restarting Zair while an agent is working, since that stops it.
     ///
     /// Default: true
     pub confirm_quit_while_working: Option<bool>,
@@ -1491,7 +1495,7 @@ pub struct RemoteSettingsContent {
     pub use_podman: Option<bool>,
     /// Whether to build dev container images with BuildKit.
     ///
-    /// When unset, Wu auto-detects BuildKit by probing for the `buildx` CLI
+    /// When unset, Zair auto-detects BuildKit by probing for the `buildx` CLI
     /// plugin. Set to `false` to force the classic Docker builder, which is
     /// required for Docker-compatible engines that lack an integrated BuildKit
     /// (e.g. Apple Container via a Docker-API bridge), where BuildKit builds

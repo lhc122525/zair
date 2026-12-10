@@ -839,7 +839,7 @@ fn main() {
 
 // macOS ties the Dock's recent-items list to the app's code signature. Ad-hoc signed
 // builds get a new signature on every update, which empties that list, so rebuild it
-// from Wu's own project history. Oldest first so the newest ends up on top.
+// from Zair's own project history. Oldest first so the newest ends up on top.
 async fn restore_dock_recent_projects(
     db: &WorkspaceDb,
     fs: &dyn Fs,
@@ -1456,7 +1456,7 @@ struct Args {
     user_data_dir: Option<String>,
 
     /// The username and WSL distribution to use when opening paths. If not specified,
-    /// Wu will attempt to open the paths directly.
+    /// Zair will attempt to open the paths directly.
     ///
     /// The username is optional, and if not specified, the default user for the distribution
     /// will be used.
@@ -1482,7 +1482,7 @@ struct Args {
     /// Prints system specs.
     ///
     /// Useful for submitting issues on GitHub when encountering a bug that
-    /// prevents Wu from starting, so you can't run `wu: copy system specs to
+    /// prevents Zair from starting, so you can't run `wu: copy system specs to
     /// clipboard`
     #[arg(long)]
     system_specs: bool,
@@ -1500,7 +1500,7 @@ struct Args {
     dock_action: Option<usize>,
 
     /// Used for SSH/Git password authentication, to remove the need for netcat as a dependency,
-    /// by having Wu act like netcat communicating over a Unix socket.
+    /// by having Zair act like netcat communicating over a Unix socket.
     #[arg(long)]
     #[cfg(not(target_os = "windows"))]
     #[arg(hide = true)]
@@ -1518,12 +1518,12 @@ struct Args {
     #[arg(long, hide = true)]
     record_etw_trace: bool,
 
-    /// The PID of the Wu process to trace for heap analysis.
+    /// The PID of the Zair process to trace for heap analysis.
     #[cfg(target_os = "windows")]
     #[arg(long, hide = true)]
     etw_zed_pid: Option<u32>,
 
-    /// Unix socket path for IPC with the parent Wu process.
+    /// Unix socket path for IPC with the parent Zair process.
     #[cfg(target_os = "windows")]
     #[arg(long, hide = true)]
     etw_socket: Option<PathBuf>,

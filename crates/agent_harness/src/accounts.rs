@@ -36,10 +36,10 @@ pub struct Account {
 }
 
 const OPENCODE_NO_ACCOUNTS: &str = i18n::n!(
-    "OpenCode manages its own provider logins (`opencode auth login`); Wu can't switch them"
+    "OpenCode manages its own provider logins (`opencode auth login`); Zair can't switch them"
 );
 const ANTIGRAVITY_NO_ACCOUNTS: &str =
-    i18n::n!("Antigravity manages its own Google sign-in (`agy`); Wu can't switch it");
+    i18n::n!("Antigravity manages its own Google sign-in (`agy`); Zair can't switch it");
 
 fn unmanaged(harness: HarnessId) -> Option<&'static str> {
     match harness {

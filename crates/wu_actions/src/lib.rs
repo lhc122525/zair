@@ -73,7 +73,7 @@ actions!(
         OpenServerSettings,
         /// Quits the application.
         Quit,
-        /// Shows information about Wu.
+        /// Shows information about Zair.
         About,
         /// Opens the documentation website.
         OpenDocs,
@@ -297,7 +297,7 @@ pub enum NewWorktreeBranchTarget {
 #[action(namespace = git)]
 #[serde(deny_unknown_fields)]
 pub struct CreateWorktree {
-    /// When this is None, Wu will randomly generate a worktree name.
+    /// When this is None, Zair will randomly generate a worktree name.
     pub worktree_name: Option<String>,
     pub branch_target: NewWorktreeBranchTarget,
 }

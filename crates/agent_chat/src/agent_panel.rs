@@ -186,7 +186,7 @@ pub(crate) fn open_chat(
     open_chat_in(workspace, session, false, window, cx)
 }
 
-fn open_chat_in(
+pub(crate) fn open_chat_in(
     workspace: &mut Workspace,
     session: Entity<AgentSession>,
     split: bool,
@@ -221,6 +221,20 @@ fn open_chat_in(
     }
 }
 
+/// Opens a session inside the ChatPanel pane next to an embedded list, so the
+/// list stays visible regardless of where chats were last opened.
+fn open_embedded(
+    workspace: &mut Workspace,
+    session: Entity<AgentSession>,
+    window: &mut Window,
+    cx: &mut Context<Workspace>,
+) {
+    let kind = session.read(cx).kind();
+    let store = store_for(workspace, cx);
+    store.update(cx, |store, cx| store.update_agent_if_due(kind, cx));
+    crate::chat_panel::show_chat_in_panel(workspace, session, store, window, cx);
+}
+
 enum Renaming {
     Chat(SharedString),
 }
@@ -249,6 +263,9 @@ pub struct AgentPanel {
     list_scroll: ScrollHandle,
     list_model: Option<ListModel>,
     showing_saved: bool,
+    // Rendered inside the ChatPanel next to the chats: opening a session must
+    // land in that panel so the list never disappears behind it.
+    embedded: bool,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -265,7 +282,7 @@ impl AgentPanel {
         })
     }
 
-    fn new(
+    pub(crate) fn new(
         store: Entity<AgentStore>,
         project: Entity<Project>,
         workspace: Entity<Workspace>,
@@ -320,10 +337,16 @@ impl AgentPanel {
             list_scroll: ScrollHandle::new(),
             list_model: None,
             showing_saved: false,
+            embedded: false,
         }
     }
 
+    pub(crate) fn set_embedded(&mut self) {
+        self.embedded = true;
+    }
+
     fn open_session(&mut self, id: SharedString, window: &mut Window, cx: &mut Context<Self>) {
+        let embedded = self.embedded;
         let task = self
             .store
             .update(cx, |store, cx| store.open_session(&id, cx));
@@ -331,13 +354,18 @@ impl AgentPanel {
         cx.spawn_in(window, async move |_, cx| {
             let session = task.await?;
             workspace.update_in(cx, |workspace, window, cx| {
-                open_chat(workspace, session, window, cx)
+                if embedded {
+                    open_embedded(workspace, session, window, cx);
+                } else {
+                    open_chat(workspace, session, window, cx);
+                }
             })
         })
         .detach_and_log_err(cx);
     }
 
     fn fork(&mut self, id: SharedString, window: &mut Window, cx: &mut Context<Self>) {
+        let embedded = self.embedded;
         let task = self
             .store
             .update(cx, |store, cx| store.fork_session(&id, false, cx));
@@ -345,7 +373,11 @@ impl AgentPanel {
         cx.spawn_in(window, async move |_, cx| {
             let session = task.await?;
             workspace.update_in(cx, |workspace, window, cx| {
-                open_chat_in(workspace, session, false, window, cx)
+                if embedded {
+                    open_embedded(workspace, session, window, cx);
+                } else {
+                    open_chat_in(workspace, session, false, window, cx);
+                }
             })
         })
         .detach_and_log_err(cx);
@@ -388,7 +420,7 @@ impl AgentPanel {
             PromptLevel::Warning,
             &t!("Delete \"{title}\"?", title = title),
             Some(&t!(
-                "The chat and its history are removed from Wu. This can't be undone."
+                "The chat and its history are removed from Zair. This can't be undone."
             )),
             &[
                 PromptButton::new(t!("Delete")),
@@ -556,6 +588,7 @@ impl AgentPanel {
 
     fn new_chat_menu(&self) -> impl IntoElement {
         let workspace = self.workspace.clone();
+        let embedded = self.embedded;
         PopoverMenu::new("agent-panel-new-chat")
             .trigger(HeaderButton::new(
                 "agent-panel-new-chat-trigger",
@@ -575,7 +608,13 @@ impl AgentPanel {
                             move |window, cx| {
                                 workspace
                                     .update(cx, |workspace, cx| {
-                                        new_chat(workspace, kind, window, cx)
+                                        if embedded {
+                                            crate::chat_panel::new_chat_in_panel(
+                                                workspace, kind, window, cx,
+                                            )
+                                        } else {
+                                            new_chat(workspace, kind, window, cx)
+                                        }
                                     })
                                     .log_err();
                             },
@@ -679,6 +718,7 @@ impl AgentPanel {
         let hover = colors.element_hover;
         let agents = AgentChatSettings::get_global(cx).agents();
         let only_one = agents.len() == 1;
+        let embedded = self.embedded;
         let new_chat_button = |kind: AgentKind| {
             let workspace = self.workspace.clone();
             h_flex()
@@ -700,7 +740,15 @@ impl AgentPanel {
                 .hover(move |style| style.bg(hover))
                 .on_click(move |_, window, cx| {
                     workspace
-                        .update(cx, |workspace, cx| new_chat(workspace, kind, window, cx))
+                        .update(cx, |workspace, cx| {
+                            if embedded {
+                                crate::chat_panel::new_chat_in_panel(
+                                    workspace, kind, window, cx,
+                                )
+                            } else {
+                                new_chat(workspace, kind, window, cx)
+                            }
+                        })
                         .log_err();
                 })
                 .child(glyph(

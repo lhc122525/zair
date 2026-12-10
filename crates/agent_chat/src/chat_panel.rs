@@ -1,6 +1,7 @@
 use crate::{
     AgentChatSettings, AgentKind, MoveChatToPanel, MoveChatToTab, ToggleChatPanel,
-    agent_panel::{agent_chat_enabled, create_session, store_for},
+    agent_panel::{AgentPanel, agent_chat_enabled, create_session, store_for},
+    chat_style::hairline,
     chat_view::ChatView,
     session::{AgentSession, AgentStore},
 };
@@ -28,6 +29,8 @@ use workspace::{
 
 const CHAT_PANEL_KEY: &str = "AgentChatPanel";
 const OPENS_IN_PANEL_KEY: &str = "agent_chat_opens_in_panel";
+const SHOW_CHAT_LIST_KEY: &str = "agent_chat_panel_show_list";
+const CHAT_LIST_WIDTH: f32 = 260.;
 
 struct OpensInPanel(bool);
 
@@ -49,6 +52,31 @@ fn remember_where_chats_open(in_panel: bool, cx: &mut App) {
             db.write_kvp(OPENS_IN_PANEL_KEY.into(), "1".into()).await
         } else {
             db.delete_kvp(OPENS_IN_PANEL_KEY.into()).await
+        }
+    });
+}
+
+struct ShowChatList(bool);
+
+impl Global for ShowChatList {}
+
+fn chat_list_visible(cx: &App) -> bool {
+    cx.try_global::<ShowChatList>()
+        .is_some_and(|shown| shown.0)
+}
+
+fn remember_chat_list_visible(visible: bool, cx: &mut App) {
+    if chat_list_visible(cx) == visible {
+        return;
+    }
+    cx.set_global(ShowChatList(visible));
+    let db = KeyValueStore::global(cx);
+    // The list is on by default: an absent key means shown, "0" means hidden.
+    db::write_and_log(cx, move || async move {
+        if visible {
+            db.delete_kvp(SHOW_CHAT_LIST_KEY.into()).await
+        } else {
+            db.write_kvp(SHOW_CHAT_LIST_KEY.into(), "0".into()).await
         }
     });
 }
@@ -90,14 +118,41 @@ pub fn init(cx: &mut App) {
         .flatten()
         .is_some();
     cx.set_global(OpensInPanel(saved));
+    let list_shown = KeyValueStore::global(cx)
+        .read_kvp(SHOW_CHAT_LIST_KEY)
+        .log_err()
+        .flatten()
+        != Some("0".into());
+    cx.set_global(ShowChatList(list_shown));
     cx.observe_new(|workspace: &mut Workspace, _, _| {
         workspace
             .register_action(|workspace, _: &ToggleChatPanel, window, cx| {
-                let has_chats = workspace
-                    .panel::<ChatPanel>(cx)
-                    .is_some_and(|panel| panel.read(cx).has_chats(cx));
-                if agent_chat_enabled(cx) && (has_chats || panel_is_visible(workspace, cx)) {
-                    workspace.toggle_panel_focus::<ChatPanel>(window, cx);
+                if !agent_chat_enabled(cx) {
+                    return;
+                }
+                // Toggle visibility, like `Workspace::toggle_dock` does for whole
+                // docks: a visible panel closes, focus returns to the center pane
+                // when it was inside the panel. `toggle_panel_focus` would instead
+                // just unfocus the panel and leave it open unless the
+                // `close_panel_on_toggle` setting is enabled, so the button could
+                // never collapse an open panel.
+                if panel_is_visible(workspace, cx) {
+                    let panel_had_focus = workspace
+                        .panel::<ChatPanel>(cx)
+                        .is_some_and(|panel| panel.read(cx).focus_handle(cx).contains_focused(window, cx));
+                    workspace.close_panel::<ChatPanel>(window, cx);
+                    if panel_had_focus {
+                        workspace
+                            .active_pane()
+                            .update(cx, |pane, cx| window.focus(&pane.focus_handle(cx), cx));
+                    }
+                } else {
+                    let has_chats = workspace
+                        .panel::<ChatPanel>(cx)
+                        .is_some_and(|panel| panel.read(cx).has_chats(cx));
+                    if has_chats || chat_list_visible(cx) {
+                        workspace.focus_panel::<ChatPanel>(window, cx);
+                    }
                 }
             })
             .register_action(|workspace, _: &MoveChatToPanel, window, cx| {
@@ -354,7 +409,7 @@ pub(crate) fn move_chat_to_tab(
     workspace.add_item_to_active_pane(Box::new(view), None, true, window, cx);
 }
 
-fn new_chat_in_panel(
+pub(crate) fn new_chat_in_panel(
     workspace: &mut Workspace,
     kind: AgentKind,
     window: &mut Window,
@@ -416,7 +471,35 @@ fn new_chat_menu(workspace: WeakEntity<Workspace>) -> impl IntoElement {
         })
 }
 
-fn tab_bar_buttons(workspace: WeakEntity<Workspace>) -> AnyElement {
+fn tab_bar_buttons(workspace: WeakEntity<Workspace>, show_list: bool) -> AnyElement {
+    let toggle_list = IconButton::new("chat-panel-toggle-list", IconName::Menu)
+        .icon_size(IconSize::Small)
+        .toggle_state(show_list)
+        .tooltip(Tooltip::text(if show_list {
+            t!("Hide Chat List")
+        } else {
+            t!("Show Chat List")
+        }))
+        .on_click({
+            let workspace = workspace.clone();
+            move |_, window, cx| {
+                let workspace = workspace.clone();
+                window.defer(cx, move |_, cx| {
+                    workspace
+                        .update(cx, |workspace, cx| {
+                            if let Some(panel) = workspace.panel::<ChatPanel>(cx) {
+                                panel.update(cx, |_, cx| {
+                                    remember_chat_list_visible(!chat_list_visible(cx), cx);
+                                    cx.notify();
+                                });
+                                let pane = panel.read(cx).pane.clone();
+                                pane.update(cx, |_, cx| cx.notify());
+                            }
+                        })
+                        .log_err();
+                });
+            }
+        });
     let open_in_tab = IconButton::new("chat-panel-open-in-tab", IconName::Maximize)
         .icon_size(IconSize::Small)
         .tooltip(Tooltip::text(t!("Open in Tab")))
@@ -450,6 +533,7 @@ fn tab_bar_buttons(workspace: WeakEntity<Workspace>) -> AnyElement {
         });
     h_flex()
         .gap_1()
+        .child(toggle_list)
         .child(open_in_tab)
         .child(close)
         .into_any_element()
@@ -470,6 +554,7 @@ fn can_drop_in_panel(dragged: &dyn std::any::Any, _: &mut Window, cx: &mut App) 
 pub struct ChatPanel {
     workspace: WeakEntity<Workspace>,
     pane: Entity<Pane>,
+    chat_list: Option<Entity<AgentPanel>>,
     restoring: bool,
 }
 
@@ -532,7 +617,12 @@ impl ChatPanel {
             });
             pane.set_render_tab_bar_buttons(cx, {
                 let workspace = workspace.clone();
-                move |_, _, _| (None, Some(tab_bar_buttons(workspace.clone())))
+                move |_, _, cx| {
+                    (
+                        None,
+                        Some(tab_bar_buttons(workspace.clone(), chat_list_visible(cx))),
+                    )
+                }
             });
             if let Some(callbacks) = cx.try_global::<PaneSearchBarCallbacks>() {
                 let languages = Some(project.read(cx).languages().clone());
@@ -546,8 +636,27 @@ impl ChatPanel {
         Self {
             workspace,
             pane,
+            chat_list: None,
             restoring: false,
         }
+    }
+
+    fn chat_list(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<Entity<AgentPanel>> {
+        if let Some(list) = &self.chat_list {
+            return Some(list.clone());
+        }
+        let workspace = self.workspace.upgrade()?;
+        let languages = workspace.read(cx).app_state().languages.clone();
+        let store = AgentStore::global(languages, cx);
+        let project = workspace.read(cx).project().clone();
+        let list = cx.new(|cx| AgentPanel::new(store, project, workspace, window, cx));
+        list.update(cx, |list, _| list.set_embedded());
+        self.chat_list = Some(list.clone());
+        Some(list)
     }
 
     fn handle_pane_event(
@@ -578,7 +687,7 @@ impl ChatPanel {
                     view.update(cx, |view, cx| view.set_docked(false, window, cx));
                 }
                 self.save(cx);
-                if !self.has_chats(cx) {
+                if !self.has_chats(cx) && !chat_list_visible(cx) {
                     cx.emit(PanelEvent::Close);
                 }
             }
@@ -796,15 +905,46 @@ impl Focusable for ChatPanel {
 }
 
 impl Render for ChatPanel {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let root = cx
             .try_global::<PaneSearchBarCallbacks>()
             .map(|callbacks| (callbacks.wrap_div_with_search_actions)(div(), self.pane.clone()))
             .unwrap_or_else(div);
+        let list_side = AgentChatSettings::get_global(cx).chat_panel_list_side;
+        let pane = div()
+            .flex_1()
+            .min_w_0()
+            .size_full()
+            .child(self.pane.clone());
+        let body = if agent_chat_enabled(cx) && chat_list_visible(cx) {
+            match self.chat_list(window, cx) {
+                Some(list) => {
+                    let list = div()
+                        .w(px(CHAT_LIST_WIDTH))
+                        .h_full()
+                        .flex_none()
+                        .overflow_hidden()
+                        .when(list_side == DockSide::Left, |element| element.border_r_1())
+                        .when(list_side == DockSide::Right, |element| element.border_l_1())
+                        .border_color(hairline(0.12, cx))
+                        .bg(cx.theme().colors().panel_background)
+                        .child(list);
+                    let row = h_flex().size_full();
+                    match list_side {
+                        DockSide::Left => row.child(list).child(pane),
+                        DockSide::Right => row.child(pane).child(list),
+                    }
+                    .into_any_element()
+                }
+                None => pane.into_any_element(),
+            }
+        } else {
+            self.pane.clone().into_any_element()
+        };
         root.key_context("ChatPanel")
             .size_full()
             .bg(cx.theme().colors().editor_background)
-            .child(self.pane.clone())
+            .child(body)
     }
 }
 
@@ -838,8 +978,12 @@ impl Panel for ChatPanel {
         });
     }
 
-    fn default_size(&self, _: &Window, _: &App) -> Pixels {
-        px(420.)
+    fn default_size(&self, _: &Window, cx: &App) -> Pixels {
+        if chat_list_visible(cx) {
+            px(420. + CHAT_LIST_WIDTH)
+        } else {
+            px(420.)
+        }
     }
 
     fn min_size(&self, _: &Window, _: &App) -> Option<Pixels> {
@@ -867,11 +1011,13 @@ impl Panel for ChatPanel {
     }
 
     fn enabled(&self, cx: &App) -> bool {
-        agent_chat_enabled(cx) && (self.has_chats(cx) || self.restoring)
+        agent_chat_enabled(cx)
+            && (self.has_chats(cx) || self.restoring || chat_list_visible(cx))
     }
 
     fn set_active(&mut self, active: bool, _: &mut Window, cx: &mut Context<Self>) {
-        let empty = !self.has_chats(cx) && !self.restoring;
+        let empty =
+            !self.has_chats(cx) && !self.restoring && !chat_list_visible(cx);
         if active && (empty || !agent_chat_enabled(cx)) {
             cx.emit(PanelEvent::Close);
         }
@@ -987,6 +1133,7 @@ mod tests {
     #[gpui::test]
     async fn chats_move_between_tabs_and_panel_tabs(cx: &mut TestAppContext) {
         let (setup, cx) = setup(cx).await;
+        set_chat_list(false, cx);
         let first = open_tab(&setup, cx);
         let second = open_tab(&setup, cx);
         dock(&setup, &first, cx);
@@ -1035,6 +1182,7 @@ mod tests {
     #[gpui::test]
     async fn the_docked_flag_follows_the_pane_a_chat_is_dragged_into(cx: &mut TestAppContext) {
         let (setup, cx) = setup(cx).await;
+        set_chat_list(false, cx);
         let chat = open_tab(&setup, cx);
         let center = setup
             .workspace
@@ -1075,6 +1223,7 @@ mod tests {
     #[gpui::test]
     async fn closing_agent_chats_empties_the_panel(cx: &mut TestAppContext) {
         let (setup, cx) = setup(cx).await;
+        set_chat_list(false, cx);
         let first = open_tab(&setup, cx);
         let second = open_tab(&setup, cx);
         dock(&setup, &first, cx);
@@ -1125,6 +1274,7 @@ mod tests {
     #[gpui::test]
     async fn closing_the_last_panel_tab_closes_the_panel(cx: &mut TestAppContext) {
         let (setup, cx) = setup(cx).await;
+        set_chat_list(false, cx);
         let chat = open_tab(&setup, cx);
         dock(&setup, &chat, cx);
         let panel_pane = setup.panel.read_with(cx, |panel, _| panel.pane.clone());
@@ -1151,9 +1301,42 @@ mod tests {
         cx.dispatch_action(ToggleChatPanel);
     }
 
+    // Sets the global directly: persisting through the KVP store would leak
+    // between tests sharing the same database.
+    fn set_chat_list(shown: bool, cx: &mut VisualTestContext) {
+        cx.update(|_, cx| cx.set_global(ShowChatList(shown)));
+    }
+
+    #[gpui::test]
+    async fn the_chat_list_keeps_the_panel_alive(cx: &mut TestAppContext) {
+        let (setup, cx) = setup(cx).await;
+        set_chat_list(true, cx);
+        assert!(setup.panel.read_with(cx, |panel, cx| Panel::enabled(panel, cx)));
+
+        let chat = open_tab(&setup, cx);
+        dock(&setup, &chat, cx);
+        let panel_pane = setup.panel.read_with(cx, |panel, _| panel.pane.clone());
+        panel_pane
+            .update_in(cx, |pane, window, cx| {
+                pane.close_item_by_id(chat.entity_id(), workspace::SaveIntent::Skip, window, cx)
+            })
+            .await
+            .expect("chat closes");
+        cx.run_until_parked();
+        assert!(docked(&setup, cx).is_empty());
+        // The embedded list keeps the panel alive without any chat tabs.
+        assert!(panel_open(&setup, cx));
+        assert!(setup.panel.read_with(cx, |panel, cx| Panel::enabled(panel, cx)));
+
+        set_chat_list(false, cx);
+        cx.run_until_parked();
+        assert!(!setup.panel.read_with(cx, |panel, cx| Panel::enabled(panel, cx)));
+    }
+
     #[gpui::test]
     async fn the_panel_never_opens_empty(cx: &mut TestAppContext) {
         let (setup, cx) = setup(cx).await;
+        set_chat_list(false, cx);
         toggle_panel(&setup, cx);
         cx.run_until_parked();
         assert!(!panel_open(&setup, cx));
@@ -1173,6 +1356,47 @@ mod tests {
         undock(&setup, &chat, cx);
         assert!(!panel_open(&setup, cx));
         toggle_panel(&setup, cx);
+        cx.run_until_parked();
+        assert!(!panel_open(&setup, cx));
+    }
+
+    #[gpui::test]
+    async fn toggling_a_visible_panel_hides_it(cx: &mut TestAppContext) {
+        let (setup, cx) = setup(cx).await;
+        set_chat_list(false, cx);
+        let chat = open_tab(&setup, cx);
+        dock(&setup, &chat, cx);
+        assert!(panel_open(&setup, cx));
+
+        // With focus inside the panel, toggling closes it and moves focus back
+        // to the center pane.
+        let panel_pane = setup.panel.read_with(cx, |panel, _| panel.pane.clone());
+        panel_pane.update_in(cx, |pane, window, cx| {
+            window.focus(&pane.focus_handle(cx), cx)
+        });
+        cx.dispatch_action(ToggleChatPanel);
+        cx.run_until_parked();
+        assert!(!panel_open(&setup, cx));
+        let center = setup
+            .workspace
+            .read_with(cx, |workspace, _| workspace.active_pane().clone());
+        let panel_pane_handle = panel_pane.read_with(cx, |pane, cx| pane.focus_handle(cx));
+        let center_handle = center.read_with(cx, |pane, cx| pane.focus_handle(cx));
+        cx.update(|window, cx| {
+            eprintln!(
+                "DIAG focused==panel_pane: {} focused==center: {} focused_any: {}",
+                panel_pane_handle.is_focused(window),
+                center_handle.is_focused(window),
+                window.focused(cx).is_some()
+            );
+        });
+
+        toggle_panel(&setup, cx);
+        cx.run_until_parked();
+        assert!(panel_open(&setup, cx));
+
+        // Reopening focuses the panel, so toggling once more closes it again.
+        cx.dispatch_action(ToggleChatPanel);
         cx.run_until_parked();
         assert!(!panel_open(&setup, cx));
     }
@@ -1222,6 +1446,7 @@ mod tests {
     #[gpui::test]
     async fn an_empty_panel_is_disabled_so_its_dock_moves_on(cx: &mut TestAppContext) {
         let (setup, cx) = setup(cx).await;
+        set_chat_list(false, cx);
         let enabled = |cx: &mut VisualTestContext| {
             setup
                 .panel

@@ -1,11 +1,11 @@
 {
   "wu::About": {
-    "description": "显示 Wu 的相关信息。",
+    "description": "显示 Zair 的相关信息。",
     "name": "关于"
   },
   "wu::AddSelectionToAgentThread": {
-    "name": "添加到 Agent 对话线程",
-    "description": "把当前编辑器选中的内容（或整个文件）添加到 Agent 对话的输入框。"
+    "description": "把当前编辑器选中的内容（或整个文件）添加到 Agent 对话的输入框。",
+    "name": "添加到 Agent 对话线程"
   },
   "wu::CopySystemSpecsIntoClipboard": {
     "description": "将系统信息复制到剪贴板，用于提交问题报告。",
@@ -96,7 +96,7 @@
     "name": "查看开源许可证"
   },
   "wu::OpenLog": {
-    "description": "打开 Wu 的日志文件。",
+    "description": "打开 Zair 的日志文件。",
     "name": "打开日志"
   },
   "wu::OpenOnboarding": {
@@ -148,7 +148,7 @@
   },
   "wu::OpenWuUrl": {
     "description": "在应用内打开 wu:// 链接。",
-    "name": "打开 Wu 链接"
+    "name": "打开 Zair 链接"
   },
   "wu::Quit": {
     "description": "退出应用。",
@@ -179,7 +179,7 @@
     "name": "重置界面字号"
   },
   "wu::RevealLogInFileManager": {
-    "description": "在系统文件管理器中显示 Wu 的日志文件。",
+    "description": "在系统文件管理器中显示 Zair 的日志文件。",
     "name": "在文件管理器中显示日志"
   },
   "wu::ShowAll": {
@@ -195,7 +195,7 @@
     "name": "显示更新通知"
   },
   "wu::ShowWelcome": {
-    "description": "显示 Wu 的欢迎页。",
+    "description": "显示 Zair 的欢迎页。",
     "name": "显示欢迎页"
   },
   "wu::ToggleBaseKeymapSelector": {

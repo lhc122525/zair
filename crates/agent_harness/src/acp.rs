@@ -254,7 +254,7 @@ fn initialize_params() -> Value {
         },
         "clientInfo": {
             "name": "wu",
-            "title": "Wu",
+            "title": "Zair",
             "version": env!("CARGO_PKG_VERSION"),
         },
     })

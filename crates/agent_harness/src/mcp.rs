@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 ///
 /// Wu never connects to these servers itself: Claude Code and Codex read
 /// their own configuration files, and the ACP agents are told about the
-/// servers in Wu's store via the `mcpServers` field of `session/new`.
+/// servers in Zair's store via the `mcpServers` field of `session/new`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct McpServer {
     pub name: String,
@@ -36,7 +36,7 @@ pub enum McpServerKind {
 /// Which file a server is stored in, and therefore where edits are written.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum McpScope {
-    /// Wu's own store, passed to ACP agents in `session/new`.
+    /// Zair's own store, passed to ACP agents in `session/new`.
     #[default]
     WuStore,
     /// Claude Code's per-project `.mcp.json`.
@@ -66,7 +66,7 @@ impl McpServer {
 impl McpScope {
     pub fn label(self) -> &'static str {
         match self {
-            McpScope::WuStore => "Wu",
+            McpScope::WuStore => "Zair",
             McpScope::ClaudeProject => "Claude",
             McpScope::ClaudeUser => "Claude",
             McpScope::Codex => "Codex",
@@ -124,7 +124,7 @@ pub fn list_servers(cwd: &Path) -> Vec<McpServer> {
     servers
 }
 
-/// `mcpServers` entries for ACP `session/new`, taken from Wu's own store.
+/// `mcpServers` entries for ACP `session/new`, taken from Zair's own store.
 pub fn acp_servers_json() -> Vec<Value> {
     read_json_map(&wu_store_path(), "mcpServers", McpScope::WuStore)
         .into_iter()

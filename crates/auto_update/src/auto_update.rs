@@ -376,7 +376,7 @@ pub fn check(_: &Check, window: &mut Window, cx: &mut App) {
     {
         drop(window.prompt(
             gpui::PromptLevel::Info,
-            &t!("Wu was installed via a package manager."),
+            &t!("Zair was installed via a package manager."),
             Some(&message),
             &[PromptButton::ok(t!("OK"))],
             cx,
@@ -1265,7 +1265,7 @@ async fn install_release_linux(
 
     anyhow::ensure!(
         output.status.success(),
-        "failed to copy Wu update from {:?} to {:?}: {:?}",
+        "failed to copy Zair update from {:?} to {:?}: {:?}",
         from,
         to,
         String::from_utf8_lossy(&output.stderr)

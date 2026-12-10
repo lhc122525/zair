@@ -11,7 +11,7 @@
     </developer>
     <description>
         <p>
-            Wu is a code editor for people who want the speed of a native app and the familiarity of VS Code. Built on the Zed engine, it keeps the editor core, GPU rendering, and language tooling, then strips out everything that isn't editing.
+            Zair is a code editor for people who want the speed of a native app and the familiarity of VS Code. Built on the Zed engine, it keeps the editor core, GPU rendering, and language tooling, then strips out everything that isn't editing.
         </p>
         <p>Features:</p>
         <ul>
@@ -48,7 +48,7 @@
 
     <screenshots>
         <screenshot type="default">
-            <caption>Wu with a project open</caption>
+            <caption>Zair with a project open</caption>
             <image>https://wu.dstrml.org/screenshot.png</image>
         </screenshot>
     </screenshots>

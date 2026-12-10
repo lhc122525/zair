@@ -1380,7 +1380,7 @@ fn handle_control_request(
         "elicitation" => return answer_elicitation(req, request_input, stdin_tx),
         subtype => {
             log::warn!("claude sent an unsupported {subtype} request; answering with an error");
-            let error = format!("Wu can't answer {subtype} requests.");
+            let error = format!("Zair can't answer {subtype} requests.");
             let line = control_error_line(&req.request_id, &error);
             stdin_tx.send(StdinMsg::Line(line)).ok();
             return None;
