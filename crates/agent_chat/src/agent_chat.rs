@@ -4,10 +4,12 @@ mod chat_panel;
 mod chat_style;
 mod chat_view;
 mod commit_message;
+mod mcp_modal;
 mod model_picker;
 mod notifications;
 mod saved_chats;
 mod session;
+mod skills_modal;
 mod slash_commands;
 mod usage_rings;
 
@@ -59,6 +61,16 @@ actions!(
         AcceptCommand,
         /// Closes the slash command menu.
         DismissCommands,
+        /// Recalls the previous message you sent in this chat.
+        RecallPreviousPrompt,
+        /// Recalls the next message you sent in this chat, or restores your draft.
+        RecallNextPrompt,
+        /// Switches to the next permission mode offered by the current agent.
+        CyclePermissionMode,
+        /// Creates a new skill from the skills management modal.
+        ConfirmSkillName,
+        /// Adds an MCP server from the MCP management modal.
+        ConfirmMcpServer,
         /// Starts or stops dictation in the chat box.
         ToggleDictation,
         /// Renames the chat from its tab.

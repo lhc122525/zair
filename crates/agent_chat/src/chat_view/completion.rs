@@ -49,6 +49,7 @@ pub(super) struct MentionItem {
 enum Row {
     Command(CommandItem),
     Skill(agent_harness::Skill),
+    McpServer(agent_harness::mcp::McpServer),
     Mention(MentionItem),
 }
 
@@ -58,6 +59,7 @@ impl Row {
             Row::Command(item) if item.is_skill => IconName::AgentWidget,
             Row::Command(_) => IconName::AgentCommand,
             Row::Skill(_) => IconName::AgentWidget,
+            Row::McpServer(_) => IconName::Server,
             Row::Mention(item) => {
                 return file_icon(&item.path, item.is_dir, cx)
                     .size(IconSize::Custom(ui(size)))
@@ -71,6 +73,7 @@ impl Row {
         match self {
             Row::Command(item) => format!("/{}", item.name),
             Row::Skill(skill) => skill_display_name(&skill.name),
+            Row::McpServer(server) => server.name.clone(),
             Row::Mention(item) => item.label.clone(),
         }
     }
@@ -79,8 +82,24 @@ impl Row {
         match self {
             Row::Command(item) => item.detail.clone(),
             Row::Skill(skill) => skill.description.clone(),
+            Row::McpServer(server) => mcp_server_detail(server),
             Row::Mention(item) => item.detail.clone(),
         }
+    }
+}
+
+fn mcp_server_detail(server: &agent_harness::mcp::McpServer) -> String {
+    let scope = match server.scope {
+        agent_harness::mcp::McpScope::WuStore => t!("Wu (passed to ACP agents)").to_string(),
+        agent_harness::mcp::McpScope::ClaudeProject => t!("Project .mcp.json").to_string(),
+        agent_harness::mcp::McpScope::ClaudeUser => t!("~/.claude.json").to_string(),
+        agent_harness::mcp::McpScope::Codex => t!("~/.codex/config.toml").to_string(),
+    };
+    let summary = server.summary();
+    if summary.is_empty() {
+        scope
+    } else {
+        format!("{summary} · {scope}")
     }
 }
 
@@ -172,7 +191,7 @@ fn mention_item(path: PathBuf, is_dir: bool, cwd: &Path) -> MentionItem {
 }
 
 impl ChatView {
-    fn session_kind_and_cwd(&self, cx: &App) -> (AgentKind, PathBuf) {
+    pub(super) fn session_kind_and_cwd(&self, cx: &App) -> (AgentKind, PathBuf) {
         let session = self.session.read(cx);
         (session.kind(), session.metadata().cwd.clone())
     }
@@ -188,10 +207,14 @@ impl ChatView {
             return Vec::new();
         };
         match menu.kind {
-            TokenKind::Command => filter_commands(&menu.token.query, self.command_items(cx))
-                .into_iter()
-                .map(Row::Command)
-                .collect(),
+            TokenKind::Command => {
+                let mut rows: Vec<Row> = filter_commands(&menu.token.query, self.command_items(cx))
+                    .into_iter()
+                    .map(Row::Command)
+                    .collect();
+                rows.extend(self.mcp_rows(&menu.token.query, cx));
+                rows
+            }
             TokenKind::Skill => {
                 let query = menu.token.query.to_lowercase();
                 let mut skills: Vec<(usize, agent_harness::Skill)> = self
@@ -218,9 +241,36 @@ impl ChatView {
         }
     }
 
+    /// MCP servers are offered in the `/` menu as `mcp:<name>`, so typing
+    /// `/mcp` lists every configured server like the `$` menu lists skills.
+    fn mcp_rows(&self, query: &str, cx: &App) -> Vec<Row> {
+        let (_, cwd) = self.session_kind_and_cwd(cx);
+        let query = query.to_lowercase();
+        let mut ranked: Vec<(usize, agent_harness::mcp::McpServer)> =
+            agent_harness::mcp::list_servers(&cwd)
+                .into_iter()
+                .filter_map(|server| {
+                    let name = server.name.to_lowercase();
+                    let qualified = format!("mcp:{name}");
+                    let rank = if qualified.starts_with(&query) || name.starts_with(&query) {
+                        0
+                    } else if name.contains(&query) {
+                        1
+                    } else {
+                        return None;
+                    };
+                    Some((rank, server))
+                })
+                .collect();
+        ranked.sort_by_key(|(rank, _)| *rank);
+        ranked
+            .into_iter()
+            .map(|(_, server)| Row::McpServer(server))
+            .collect()
+    }
+
     /// Claude Code reports its skills as slash commands.
-    fn available_skills(&self, cx: &App) -> (Vec<agent_harness::Skill>, bool) {
-        let (kind, cwd) = self.session_kind_and_cwd(cx);
+    pub(super) fn available_skills(&self, cx: &App) -> (Vec<agent_harness::Skill>, bool) {        let (kind, cwd) = self.session_kind_and_cwd(cx);
         let store = self.store.read(cx);
         if kind == AgentKind::Claude {
             let Some(catalog) = store.commands(kind, &cwd) else {
@@ -253,6 +303,7 @@ impl ChatView {
             .map(|row| match row {
                 Row::Command(item) => item.name,
                 Row::Skill(skill) => skill.name,
+                Row::McpServer(server) => server.name,
                 Row::Mention(item) => item.label,
             })
             .collect()
@@ -562,6 +613,7 @@ impl ChatView {
                 }
                 format!("${}", skill.name)
             }
+            Row::McpServer(server) => format!("mcp:{}", server.name),
             Row::Mention(item) => mention_text(&item.path, item.is_dir, &cwd),
         };
         let badge_range = range.start..range.start + text.len();
@@ -608,6 +660,63 @@ impl ChatView {
             self.show_badge(start..start + text.len(), row, window, cx);
             start += text.len() + 1;
         }
+        window.focus(&self.composer.focus_handle(cx), cx);
+    }
+
+    /// Inserts a single `@path` mention badge at the composer caret for a
+    /// project panel entry whose directory-ness is decided upfront, since
+    /// worktree-relative paths cannot be probed with `Path::is_dir`.
+    pub(crate) fn insert_mention(
+        &mut self,
+        path: PathBuf,
+        is_dir: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let cwd = self.session.read(cx).metadata().cwd.clone();
+        let text = mention_text(&path, is_dir, &cwd);
+        let end = self.composer.update(cx, |editor, cx| {
+            editor.insert(&format!("{text} "), window, cx);
+            let snapshot = editor.display_snapshot(cx);
+            editor
+                .selections
+                .newest::<MultiBufferOffset>(&snapshot)
+                .head()
+                .0
+        });
+        let start = end.saturating_sub(text.len() + 1);
+        let row = Row::Mention(mention_item(path, is_dir, &cwd));
+        self.show_badge(start..start + text.len(), row, window, cx);
+        window.focus(&self.composer.focus_handle(cx), cx);
+    }
+
+    /// Inserts an `@path` mention badge at the composer caret with a custom
+    /// label, used for editor excerpts (`parser.rs (7:19)` style).
+    pub(super) fn insert_excerpt_mention(
+        &mut self,
+        path: String,
+        label: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let text = format!("@{path} ");
+        let end = self.composer.update(cx, |editor, cx| {
+            editor.insert(&text, window, cx);
+            let snapshot = editor.display_snapshot(cx);
+            editor
+                .selections
+                .newest::<MultiBufferOffset>(&snapshot)
+                .head()
+                .0
+        });
+        let start = end.saturating_sub(text.len());
+        let item = MentionItem {
+            path: PathBuf::from(&path),
+            label,
+            detail: String::new(),
+            is_dir: false,
+        };
+        self.show_badge(start..start + text.len() - 1, Row::Mention(item), window, cx);
         window.focus(&self.composer.focus_handle(cx), cx);
     }
 
@@ -706,10 +815,17 @@ impl ChatView {
         let (loading, error, empty_message) = match menu.kind {
             TokenKind::Command => {
                 let catalog = store.commands(kind, &cwd);
+                let looking_for_mcp = menu.token.query.to_lowercase().starts_with("mcp")
+                    && agent_harness::mcp::list_servers(&cwd).is_empty();
+                let empty_message = if looking_for_mcp {
+                    t!("No MCP servers configured yet")
+                } else {
+                    t!("No matching commands")
+                };
                 (
                     catalog.is_none_or(|catalog| catalog.is_loading() && !catalog.loaded),
                     catalog.and_then(|catalog| catalog.error.clone()),
-                    t!("No matching commands"),
+                    empty_message,
                 )
             }
             TokenKind::Skill => {

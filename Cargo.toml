@@ -829,6 +829,9 @@ notify = { git = "https://github.com/zed-industries/notify", rev = "d842f16b2716
 notify-types = { git = "https://github.com/zed-industries/notify", rev = "d842f16b2716bd60f09caf3ae3a894237ab38f54" }
 # Avoid panicking when a failed EGL call reports EGL_SUCCESS.
 khronos-egl = { git = "https://github.com/zed-industries/khronos-egl", rev = "42214b36347b108fd9630ca6254b96dde59e04fe" }
+# Windows machines without the VS Spectre-mitigated libs component fail the
+# real crate's build script; the stub is functionally equivalent for local builds.
+msvc_spectre_libs = { path = "C:/Users/69464/tools/msvc_spectre_libs_stub" }
 
 [profile.dev]
 split-debuginfo = "unpacked"

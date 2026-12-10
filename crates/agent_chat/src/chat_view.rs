@@ -15,23 +15,25 @@ mod side_pane;
 mod todo_panel;
 
 use crate::{
-    AgentChatSettings, MoveChatToPanel, MoveChatToTab, RenameChat, Send, Stop, SubmitAnswer,
+    AgentChatSettings, CyclePermissionMode, MoveChatToPanel, MoveChatToTab, RecallNextPrompt,
+    RecallPreviousPrompt, RenameChat, Send, Stop, SubmitAnswer,
     chat_style::{
         Chip, accent, flavour_seed, flavour_word, format_elapsed, gradient_spinner, hairline, ink,
         mix, page, text_faint, ui, wash, working_animation,
     },
-    model_picker::{ModelPicker, Selection, agent_icon},
+    model_picker::{ModelPicker, Selection, agent_icon, permission_color},
     session::{AgentSession, AgentStore, Entry, PendingQuestion, Prompt, ToolEntry, ToolStatus},
     slash_commands::{CommandToken, app_command_for_text},
     usage_rings::{ContextCard, UsageCard, context_chip, usage_chip},
 };
-use agent_harness::{ToolCall, UserInputAnswer, UserInputQuestion, view};
+use agent_harness::{PermissionMode, ToolCall, UserInputAnswer, UserInputQuestion, view};
 use i18n::{t, tc};
 use settings::{AgentChatSendKey, Settings as _};
 use gpui::Font;
 use theme_settings::ThemeSettings;
 use collections::{HashMap, HashSet};
 use editor::{Editor, EditorEvent};
+use wu_actions::editor::{MoveDown, MoveUp};
 use gpui::{
     Anchor, Animation, AnimationExt as _, AnyElement, App, Bounds, ClipboardItem, ContentMask,
     Context, Entity, EventEmitter, FillOptions, FillRule, FocusHandle, Focusable, FontWeight,
@@ -59,8 +61,8 @@ use std::{
 use theme::ActiveTheme as _;
 use util::ResultExt as _;
 use ui::{
-    Icon, IconName, IconSize, Label, PopoverMenu, PopoverMenuHandle,
-    Tooltip, prelude::*,
+    ButtonLike, ButtonStyle, ContextMenu, Icon, IconName, IconSize, Label, PopoverMenu,
+    PopoverMenuHandle, Tooltip, prelude::*,
 };
 use std::time::Instant;
 use gpui::ExternalPaths;
@@ -191,6 +193,10 @@ pub struct ChatView {
     _mention_search: Task<()>,
     composer_skills: Vec<agent_harness::SkillRef>,
     attachments: Vec<std::path::PathBuf>,
+    excerpts: Vec<attachments::ExcerptSelection>,
+    prompt_history: Vec<String>,
+    prompt_history_index: Option<usize>,
+    prompt_draft: Option<String>,
     lightbox: Option<image_viewer::Lightbox>,
     generated_image_layouts: std::cell::RefCell<HashMap<std::path::PathBuf, Option<(Pixels, f32)>>>,
     diff_cache: std::cell::RefCell<HashMap<String, Arc<diff_view::FileDiffView>>>,
@@ -384,6 +390,10 @@ impl ChatView {
             _mention_search: Task::ready(()),
             composer_skills: Vec::new(),
             attachments: Vec::new(),
+            excerpts: Vec::new(),
+            prompt_history: Vec::new(),
+            prompt_history_index: None,
+            prompt_draft: None,
             lightbox: None,
             generated_image_layouts: Default::default(),
             diff_cache: Default::default(),
@@ -839,12 +849,175 @@ impl ChatView {
         crate::session::display_title(&self.session.read(cx).metadata().title)
     }
 
+    fn user_prompt_history(&self, cx: &App) -> Vec<String> {
+        self.session
+            .read(cx)
+            .entries()
+            .iter()
+            .filter_map(|entry| match entry {
+                Entry::User {
+                    text, undelivered, ..
+                } => (!undelivered && !text.trim().is_empty()).then(|| text.to_string()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Cursor buffer row of the composer caret, ignoring soft wrap.
+    fn composer_cursor_row(&self, cx: &App) -> u32 {
+        let editor = self.composer.read(cx);
+        let head = editor.selections.newest_anchor().head();
+        editor
+            .buffer()
+            .read(cx)
+            .snapshot(cx)
+            .summary_for_anchor::<text::Point>(&head)
+            .row
+    }
+
+    fn composer_has_selection(&self, cx: &App) -> bool {
+        let selection = self.composer.read(cx).selections.newest_anchor();
+        selection.start != selection.end
+    }
+
+    fn composer_move_up(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.composer
+            .update(cx, |editor, cx| editor.move_up(&MoveUp, window, cx));
+    }
+
+    fn composer_move_down(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.composer
+            .update(cx, |editor, cx| editor.move_down(&MoveDown, window, cx));
+    }
+
+    fn recall_previous_prompt(
+        &mut self,
+        _: &RecallPreviousPrompt,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.editing_queued.is_some() {
+            self.composer_move_up(window, cx);
+            return;
+        }
+        // While walking history, keep stepping back; manual edits restart the walk.
+        if let Some(index) = self.prompt_history_index {
+            let text = self.composer.read(cx).text(cx);
+            if text == self.prompt_history[index] {
+                let next = index.saturating_sub(1);
+                self.prompt_history_index = Some(next);
+                let recalled = self.prompt_history[next].clone();
+                self.composer
+                    .update(cx, |editor, cx| editor.set_text(recalled, window, cx));
+                cx.notify();
+                return;
+            }
+            self.prompt_draft = Some(text);
+            self.prompt_history_index = None;
+        }
+        // A fresh walk only starts from the first line so caret motion still works.
+        if self.composer_cursor_row(cx) > 0 || self.composer_has_selection(cx) {
+            self.composer_move_up(window, cx);
+            return;
+        }
+        if self.prompt_history.is_empty() {
+            self.prompt_history = self.user_prompt_history(cx);
+        }
+        if self.prompt_history.is_empty() {
+            self.composer_move_up(window, cx);
+            return;
+        }
+        let next = match self.prompt_history_index {
+            None => {
+                let draft = self.composer.read(cx).text(cx);
+                if !draft.trim().is_empty() {
+                    self.prompt_draft = Some(draft);
+                }
+                self.prompt_history.len() - 1
+            }
+            Some(index) => index.saturating_sub(1),
+        };
+        self.prompt_history_index = Some(next);
+        let recalled = self.prompt_history[next].clone();
+        self.composer
+            .update(cx, |editor, cx| editor.set_text(recalled, window, cx));
+        cx.notify();
+    }
+
+    fn recall_next_prompt(
+        &mut self,
+        _: &RecallNextPrompt,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(index) = self.prompt_history_index else {
+            self.composer_move_down(window, cx);
+            return;
+        };
+        if self.editing_queued.is_some() {
+            self.composer_move_down(window, cx);
+            return;
+        }
+        let text = self.composer.read(cx).text(cx);
+        let last_row = text.matches('\n').count() as u32;
+        if self.composer_cursor_row(cx) < last_row || self.composer_has_selection(cx) {
+            self.composer_move_down(window, cx);
+            return;
+        }
+        if text != self.prompt_history[index] {
+            self.prompt_draft = Some(text);
+        }
+        if index + 1 >= self.prompt_history.len() {
+            let restored = self.prompt_draft.take().unwrap_or_default();
+            self.prompt_history_index = None;
+            self.prompt_history.clear();
+            self.composer
+                .update(cx, |editor, cx| editor.set_text(restored, window, cx));
+        } else {
+            self.prompt_history_index = Some(index + 1);
+            let recalled = self.prompt_history[index + 1].clone();
+            self.composer
+                .update(cx, |editor, cx| editor.set_text(recalled, window, cx));
+        }
+        cx.notify();
+    }
+
+    fn next_permission_mode(&self, cx: &App) -> PermissionMode {
+        let kind = self.session.read(cx).kind();
+        let harness = kind.harness_id();
+        let choices = PermissionMode::choices(harness);
+        let current = self
+            .session
+            .read(cx)
+            .settings()
+            .permission
+            .for_harness(harness);
+        let position = choices
+            .iter()
+            .position(|mode| *mode == current)
+            .map_or(0, |position| (position + 1) % choices.len());
+        choices[position]
+    }
+
+    fn cycle_permission_mode(
+        &mut self,
+        _: &CyclePermissionMode,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let mode = self.next_permission_mode(cx);
+        self.session.update(cx, |session, cx| {
+            session.update_settings(|settings| settings.permission = mode, cx)
+        });
+        cx.notify();
+    }
+
     fn send(&mut self, _: &Send, window: &mut Window, cx: &mut Context<Self>) {
         let text = self.composer.read(cx).text(cx);
         if self.session.read(cx).is_deleted() || self.staging_count > 0 {
             return;
         }
-        if text.trim().is_empty() && self.attachments.is_empty() {
+        if text.trim().is_empty() && self.attachments.is_empty() && self.excerpts.is_empty() {
             if self.editing_queued.is_some() {
                 self.cancel_queued_edit(window, cx);
             } else {
@@ -854,7 +1027,11 @@ impl ChatView {
         }
         self.composer
             .update(cx, |editor, cx| editor.clear(window, cx));
+        self.prompt_history_index = None;
+        self.prompt_draft = None;
+        self.prompt_history.clear();
         if self.attachments.is_empty()
+            && self.excerpts.is_empty()
             && self.editing_queued.is_none()
             && let Some(command) = app_command_for_text(&text, &self.command_items(cx))
         {
@@ -862,11 +1039,13 @@ impl ChatView {
             return;
         }
         if self.attachments.is_empty()
+            && self.excerpts.is_empty()
             && self.editing_queued.is_none()
             && self.redirect_hidden_command(&text, window, cx)
         {
             return;
         }
+        let text = attachments::expand_excerpts(text, &self.excerpts);
         let skills = std::mem::take(&mut self.composer_skills)
             .into_iter()
             .filter(|skill| text.contains(&format!("${}", skill.name)))
@@ -876,6 +1055,7 @@ impl ChatView {
             attachments: std::mem::take(&mut self.attachments),
             skills,
         };
+        self.excerpts.clear();
         self.attachment_error = None;
         if self.editing_queued.is_some() {
             self.save_queued_edit(prompt, window, cx);
@@ -4200,6 +4380,9 @@ impl Render for ChatView {
             .children(self.render_lightbox(cx))
             .children(self.render_link_menu())
             .on_action(cx.listener(Self::send))
+            .on_action(cx.listener(Self::recall_previous_prompt))
+            .on_action(cx.listener(Self::recall_next_prompt))
+            .on_action(cx.listener(Self::cycle_permission_mode))
             .on_action(cx.listener(Self::stop))
             .on_action(cx.listener(Self::submit_answer))
             .on_action(cx.listener(Self::select_previous_command))
@@ -4456,7 +4639,8 @@ impl EventEmitter<workspace::searchable::SearchEvent> for ChatView {}
 mod tests {
     use super::*;
     use crate::{
-        AcceptCommand, AgentKind, DismissCommands, SelectNextCommand, SelectPreviousCommand,
+        AcceptCommand, AgentKind, CyclePermissionMode, DismissCommands, RecallNextPrompt,
+        RecallPreviousPrompt, SelectNextCommand, SelectPreviousCommand,
         session::tests::{new_store, run_until},
     };
     use gpui::{KeyBinding, TestAppContext, VisualTestContext};
@@ -4465,9 +4649,13 @@ mod tests {
     fn bind_composer_keys(cx: &mut TestAppContext) {
         cx.update(|cx| {
             let composer = Some("AgentComposer > Editor");
+            let composer_plain = Some("AgentComposer && !command_menu > Editor");
             let menu = Some("AgentComposer && command_menu > Editor");
             cx.bind_keys([
                 KeyBinding::new("enter", Send, composer),
+                KeyBinding::new("up", RecallPreviousPrompt, composer_plain),
+                KeyBinding::new("down", RecallNextPrompt, composer_plain),
+                KeyBinding::new("shift-tab", CyclePermissionMode, composer),
                 KeyBinding::new("up", SelectPreviousCommand, menu),
                 KeyBinding::new("down", SelectNextCommand, menu),
                 KeyBinding::new("enter", AcceptCommand, menu),
@@ -4478,6 +4666,85 @@ mod tests {
 
     fn composer_text(view: &Entity<ChatView>, cx: &mut VisualTestContext) -> String {
         view.read_with(cx, |view, cx| view.composer.read(cx).text(cx))
+    }
+
+    #[gpui::test]
+    async fn arrow_keys_recall_previous_prompts(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            workspace::AppState::test(cx);
+            editor::init(cx);
+        });
+        bind_composer_keys(cx);
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let store = new_store(directory.path(), cx);
+        store.update(cx, |store, _| store.skip_plan_usage());
+        let project = project::Project::test(FakeFs::new(cx.executor()), [], cx).await;
+        let session = store.update(cx, |store, cx| {
+            store.create_session(AgentKind::Claude, directory.path().to_path_buf(), cx)
+        });
+        let (view, cx) = cx.add_window_view(|window, cx| {
+            ChatView::new(session.clone(), store.clone(), project, WeakEntity::new_invalid(), window, cx)
+        });
+        view.update_in(cx, |view, window, cx| {
+            window.focus(&view.composer.focus_handle(cx), cx)
+        });
+        // Runs cannot start in this environment (the harness fixtures are shell
+        // scripts), so entries stay undelivered and are rightly excluded from the
+        // history; seed it directly to exercise the walk itself.
+        view.update(cx, |view, _| {
+            view.prompt_history = vec!["first prompt".to_string(), "second prompt".to_string()];
+        });
+        cx.simulate_keystrokes("up");
+        assert_eq!(composer_text(&view, cx), "second prompt");
+        cx.simulate_keystrokes("up");
+        assert_eq!(composer_text(&view, cx), "first prompt");
+        // The walk stops at the oldest prompt.
+        cx.simulate_keystrokes("up");
+        assert_eq!(composer_text(&view, cx), "first prompt");
+        cx.simulate_keystrokes("down");
+        assert_eq!(composer_text(&view, cx), "second prompt");
+        // Walking past the newest prompt restores the draft, which was empty.
+        cx.simulate_keystrokes("down");
+        assert_eq!(composer_text(&view, cx), "");
+    }
+
+    #[gpui::test]
+    async fn shift_tab_cycles_permission_modes(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            workspace::AppState::test(cx);
+            editor::init(cx);
+        });
+        bind_composer_keys(cx);
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let store = new_store(directory.path(), cx);
+        store.update(cx, |store, _| store.skip_plan_usage());
+        let project = project::Project::test(FakeFs::new(cx.executor()), [], cx).await;
+        let session = store.update(cx, |store, cx| {
+            store.create_session(AgentKind::Claude, directory.path().to_path_buf(), cx)
+        });
+        let (view, cx) = cx.add_window_view(|window, cx| {
+            ChatView::new(session.clone(), store.clone(), project, WeakEntity::new_invalid(), window, cx)
+        });
+        view.update_in(cx, |view, window, cx| {
+            window.focus(&view.composer.focus_handle(cx), cx)
+        });
+        // Claude Code offers Ask, AcceptEdits, Auto, DontAsk and FullAccess;
+        // chats default to Auto.
+        for expected in [
+            PermissionMode::DontAsk,
+            PermissionMode::FullAccess,
+            PermissionMode::Ask,
+            PermissionMode::AcceptEdits,
+            PermissionMode::Auto,
+        ] {
+            cx.simulate_keystrokes("shift-tab");
+            assert_eq!(
+                view.read_with(cx, |view, cx| {
+                    view.session.read(cx).settings().permission
+                }),
+                expected
+            );
+        }
     }
 
     #[test]

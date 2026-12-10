@@ -690,6 +690,7 @@
       "ctrl-k ctrl-shift-f": "project_panel::NewSearchInDirectory",
       "menu": "project_panel::OpenContextMenu",
       "shift-f10": "project_panel::OpenContextMenu",
+      "ctrl-shift-.": ["wu::AddEntryToAgentThread", { "path": "", "is_dir": false }],
       "shift-down": "menu::SelectNext",
       "shift-up": "menu::SelectPrevious",
       "escape": "menu::Cancel",
@@ -1305,6 +1306,14 @@
     },
   },
   {
+    "context": "AgentComposer && !command_menu > Editor",
+    "bindings": {
+      "up": "agent_chat::RecallPreviousPrompt",
+      "down": "agent_chat::RecallNextPrompt",
+      "shift-tab": "agent_chat::CyclePermissionMode",
+    },
+  },
+  {
     "context": "AgentComposer && command_menu > Editor",
     "bindings": {
       "up": "agent_chat::SelectPreviousCommand",
@@ -1312,6 +1321,33 @@
       "enter": "agent_chat::AcceptCommand",
       "tab": "agent_chat::AcceptCommand",
       "escape": "agent_chat::DismissCommands",
+    },
+  },
+  {
+    "context": "SkillsModal > Editor",
+    "bindings": {
+      "escape": "menu::Cancel",
+      "enter": "agent_chat::ConfirmSkillName",
+    },
+  },
+  {
+    "context": "SkillsModal",
+    "bindings": {
+      "escape": "menu::Cancel",
+      "enter": "agent_chat::ConfirmSkillName",
+    },
+  },
+  {
+    "context": "McpModal",
+    "bindings": {
+      "escape": "menu::Cancel",
+      "enter": "agent_chat::ConfirmMcpServer",
+    },
+  },
+  {
+    "context": "Editor",
+    "bindings": {
+      "ctrl-shift-.": "wu::AddSelectionToAgentThread",
     },
   },
 ]

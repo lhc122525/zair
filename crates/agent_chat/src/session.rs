@@ -144,6 +144,21 @@ fn attachment_paths(attachments: &[PathBuf]) -> Vec<String> {
         .collect()
 }
 
+/// The CLIs spawn with this as their working directory, so it must be one.
+/// Chats created while a lone file was open may carry that file's path in
+/// `cwd` (a single-file worktree); fall back to its parent, or let the
+/// harness pick its scratch directory when nothing usable remains.
+fn run_cwd(metadata: &SessionMetadata) -> String {
+    let cwd = &metadata.cwd;
+    if cwd.is_dir() {
+        return cwd.to_string_lossy().into_owned();
+    }
+    if let Some(parent) = cwd.parent().filter(|parent| parent.is_dir()) {
+        return parent.to_string_lossy().into_owned();
+    }
+    String::new()
+}
+
 fn turn_settings(settings: &RunSettings) -> TurnSettings {
     TurnSettings {
         model: settings.model.clone(),
@@ -1926,7 +1941,7 @@ impl AgentSession {
             model: settings.model,
             reasoning: settings.reasoning,
             model_options: settings.options,
-            cwd: self.metadata.cwd.to_string_lossy().into_owned(),
+            cwd: run_cwd(&self.metadata),
             permission: settings.permission,
             resume: self.metadata.native_session_id.clone(),
             fork,
@@ -2899,6 +2914,12 @@ pub struct SkillCatalog {
     pub loaded: bool,
     fetched_at: Option<Instant>,
     _task: Option<Task<()>>,
+}
+
+impl SkillCatalog {
+    pub fn is_loading(&self) -> bool {
+        self._task.is_some()
+    }
 }
 
 #[derive(Default)]

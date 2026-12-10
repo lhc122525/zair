@@ -199,6 +199,7 @@ pub mod claude;
 pub mod codex;
 pub(crate) mod executable;
 pub(crate) mod jsonrpc;
+pub mod mcp;
 mod model_context;
 pub mod opencode;
 pub mod process;

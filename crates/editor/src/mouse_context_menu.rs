@@ -219,6 +219,8 @@ pub fn deploy_context_menu(
         let evaluate_selection = window.is_action_available(&EvaluateSelectedText, cx);
         let run_to_cursor = window.is_action_available(&RunToCursor, cx);
         let format_selections = window.is_action_available(&FormatSelections, cx);
+        let add_to_agent_thread =
+            window.is_action_available(&wu_actions::AddSelectionToAgentThread, cx);
 
         let is_markdown = editor
             .buffer()
@@ -294,6 +296,12 @@ pub fn deploy_context_menu(
                 .action(t!("Copy"), Box::new(Copy))
                 .action(t!("Copy and Trim"), Box::new(CopyAndTrim))
                 .action(t!("Paste"), Box::new(Paste))
+                .when(has_selections && add_to_agent_thread, |builder| {
+                    builder.action(
+                        t!("Add to Agent Thread"),
+                        Box::new(wu_actions::AddSelectionToAgentThread),
+                    )
+                })
                 .separator()
                 .action_disabled_when(
                     !has_reveal_target,

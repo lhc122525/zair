@@ -1211,6 +1211,17 @@ impl ProjectPanel {
             };
 
             let has_pasteable_content = self.has_pasteable_content(cx);
+            let add_to_agent_thread = window.is_action_available(
+                &wu_actions::AddEntryToAgentThread {
+                    path: Default::default(),
+                    is_dir: false,
+                },
+                cx,
+            );
+            // Captured upfront: the menu closure takes a mutable borrow of
+            // `self`, which conflicts with the immutable `entry` borrow.
+            let agent_thread_entry_path: Arc<str> = entry.path.to_string().into();
+            let agent_thread_entry_is_dir = is_dir;
             let context_menu = ContextMenu::build(window, cx, |menu, _, _| {
                 menu.context(self.focus_handle.clone()).map(|menu| {
                     if is_read_only {
@@ -1289,6 +1300,15 @@ impl ProjectPanel {
                                 t!("Copy Relative Path"),
                                 Box::new(wu_actions::workspace::CopyRelativePath),
                             )
+                            .when(add_to_agent_thread, |menu| {
+                                menu.separator().action(
+                                    t!("Add to Agent Thread"),
+                                    Box::new(wu_actions::AddEntryToAgentThread {
+                                        path: agent_thread_entry_path.clone(),
+                                        is_dir: agent_thread_entry_is_dir,
+                                    }),
+                                )
+                            })
                             .when(has_git_repo, |menu| {
                                 menu.separator()
                                     .when(!is_dir && self.has_git_changes(entry_id), |menu| {

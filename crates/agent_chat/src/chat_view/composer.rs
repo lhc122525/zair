@@ -158,36 +158,160 @@ impl ChatView {
             .into_any_element()
     }
 
-    fn render_attach_button(&self, dictating: bool, cx: &Context<Self>) -> impl IntoElement {
+    fn render_attach_button(&self, dictating: bool, cx: &Context<Self>) -> AnyElement {
         let hover = ink(0.10, cx);
         let muted = cx.theme().colors().text_muted;
+        if dictating {
+            return div()
+                .id("agent-dictation-stop")
+                .size(px(ACTION_BUTTON_SIZE))
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded_full()
+                .cursor_pointer()
+                .hover(move |style| style.bg(hover))
+                .tooltip(Tooltip::text(t!("Cancel dictation")))
+                .child(icon(IconName::AgentClose, px(16.), muted))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.cancel_dictation(cx);
+                }))
+                .into_any_element();
+        }
+        let this = self.this.clone();
+        let composer = self.composer.clone();
+        PopoverMenu::new("agent-attach-menu")
+            .trigger(
+                ButtonLike::new("agent-attach")
+                    .style(ButtonStyle::Subtle)
+                    .size(ButtonSize::None)
+                    .width(px(ACTION_BUTTON_SIZE))
+                    .height(px(ACTION_BUTTON_SIZE).into())
+                    .tooltip(Tooltip::text(t!("Add context")))
+                    .child(icon(IconName::Plus, px(18.), muted)),
+            )
+            .menu(move |window, cx| {
+                let this = this.clone();
+                let composer = composer.clone();
+                Some(ContextMenu::build(window, cx, move |menu, _, _| {
+                    let menu = menu.entry(t!("Attach images"), None, {
+                        let this = this.clone();
+                        move |window, cx| {
+                            this.update(cx, |chat, cx| chat.pick_images(window, cx))
+                                .log_err();
+                        }
+                    });
+                    let menu = menu.entry(t!("Mention file"), None, {
+                        let composer = composer.clone();
+                        move |window, cx| {
+                            Self::insert_completion_token(&composer, "@", window, cx);
+                        }
+                    });
+                    menu.entry(t!("Add skill"), None, {
+                        let composer = composer.clone();
+                        move |window, cx| {
+                            Self::insert_completion_token(&composer, "$", window, cx);
+                        }
+                    }).entry(t!("Manage skills…"), None, {
+                        let this = this.clone();
+                        move |window, cx| {
+                            window.defer(cx, {
+                                let this = this.clone();
+                                move |window, cx| {
+                                    this.update(cx, |chat, cx| {
+                                        let (kind, cwd) = chat.session_kind_and_cwd(cx);
+                                        crate::skills_modal::SkillsModal::open(
+                                            kind,
+                                            cwd,
+                                            chat.store.clone(),
+                                            chat.workspace.clone(),
+                                            chat.project.clone(),
+                                            window,
+                                            cx,
+                                        );
+                                    })
+                                    .log_err();
+                                }
+                            });
+                        }
+                    }).entry(t!("Manage MCP…"), None, {
+                        move |window, cx| {
+                            window.defer(cx, {
+                                let this = this.clone();
+                                move |window, cx| {
+                                    this.update(cx, |chat, cx| {
+                                        let (kind, cwd) = chat.session_kind_and_cwd(cx);
+                                        crate::mcp_modal::McpModal::open(
+                                            kind,
+                                            cwd,
+                                            chat.workspace.clone(),
+                                            window,
+                                            cx,
+                                        );
+                                    })
+                                    .log_err();
+                                }
+                            });
+                        }
+                    })
+                }))
+            })
+            .anchor(Anchor::BottomLeft)
+            .attach(Anchor::TopLeft)
+            .into_any_element()
+    }
+
+    pub(super) fn render_permission_chip(&self, cx: &Context<Self>) -> impl IntoElement {
+        let kind = self.session.read(cx).kind();
+        let harness = kind.harness_id();
+        let current = self
+            .session
+            .read(cx)
+            .settings()
+            .permission
+            .for_harness(harness);
+        let muted = cx.theme().colors().text_muted;
+        let hover = ink(0.10, cx);
         div()
-            .id("agent-attach")
-            .size(px(ACTION_BUTTON_SIZE))
+            .id("agent-permission-chip")
+            .h(px(32.))
+            .px(px(MODEL_CHIP_PADDING))
             .flex_none()
+            .min_w_0()
+            .max_w(px(160.))
             .flex()
             .items_center()
-            .justify_center()
-            .rounded_full()
+            .rounded(px(10.))
             .cursor_pointer()
             .hover(move |style| style.bg(hover))
-            .tooltip(Tooltip::text(if dictating {
-                t!("Cancel dictation")
-            } else {
-                t!("Attach images")
+            .tooltip(Tooltip::text(t!("Permission mode (shift-tab to cycle)")))
+            .on_click(cx.listener(|this, _, window, cx| {
+                this.cycle_permission_mode(&CyclePermissionMode, window, cx);
             }))
-            .child(if dictating {
-                icon(IconName::AgentClose, px(16.), muted)
-            } else {
-                icon(IconName::Plus, px(18.), muted)
-            })
-            .on_click(cx.listener(move |this, _, window, cx| {
-                if dictating {
-                    this.cancel_dictation(cx);
-                } else {
-                    this.pick_images(window, cx);
-                }
-            }))
+            .child(
+                div()
+                    .min_w_0()
+                    .truncate()
+                    .text_size(ui(12.))
+                    .text_color(permission_color(current, muted, cx))
+                    .child(view::permission_label(current, harness)),
+            )
+    }
+
+    /// Inserts a completion token at the caret so the existing completion menu takes over.
+    pub(super) fn insert_completion_token(
+        composer: &Entity<Editor>,
+        token: &'static str,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        window.focus(&composer.focus_handle(cx), cx);
+        composer.update(cx, |editor, cx| {
+            let selection = editor.selections.newest_anchor();
+            let range = selection.start..selection.end;
+            editor.edit([(range, token)], cx);
+        });
     }
 
     pub(super) fn render_pill(
@@ -271,7 +395,8 @@ impl ChatView {
                             .min_w_0()
                             .gap(px(ACTION_PRIMARY_GAP))
                             .child(self.render_attach_button(dictating, cx))
-                            .children(model_picker),
+                            .children(model_picker)
+                            .child(self.render_permission_chip(cx)),
                     )
                     .child(trailing),
             );

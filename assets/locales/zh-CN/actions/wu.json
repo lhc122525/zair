@@ -3,6 +3,10 @@
     "description": "显示 Wu 的相关信息。",
     "name": "关于"
   },
+  "wu::AddSelectionToAgentThread": {
+    "name": "添加到 Agent 对话线程",
+    "description": "把当前编辑器选中的内容（或整个文件）添加到 Agent 对话的输入框。"
+  },
   "wu::CopySystemSpecsIntoClipboard": {
     "description": "将系统信息复制到剪贴板，用于提交问题报告。",
     "name": "复制系统信息到剪贴板"

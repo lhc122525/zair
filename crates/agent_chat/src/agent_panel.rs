@@ -99,11 +99,23 @@ pub(crate) fn agent_chat_enabled(cx: &App) -> bool {
 }
 
 pub(crate) fn chat_roots(project: &Entity<Project>, cx: &App) -> Vec<PathBuf> {
-    let roots: Vec<PathBuf> = project
-        .read(cx)
-        .visible_worktrees(cx)
-        .map(|worktree| worktree.read(cx).abs_path().to_path_buf())
-        .collect();
+    // A lone file opened outside any worktree gets a single-file worktree
+    // whose abs path is the file itself; the CLIs need a directory, so those
+    // contribute their parent and sort after real worktrees.
+    let mut roots: Vec<PathBuf> = Vec::new();
+    let mut single_file_roots: Vec<PathBuf> = Vec::new();
+    for worktree in project.read(cx).visible_worktrees(cx) {
+        let worktree = worktree.read(cx);
+        let path = worktree.abs_path().to_path_buf();
+        if worktree.is_single_file() {
+            if let Some(parent) = path.parent() {
+                single_file_roots.push(parent.to_path_buf());
+            }
+        } else {
+            roots.push(path);
+        }
+    }
+    roots.extend(single_file_roots);
     if roots.is_empty() {
         vec![paths::home_dir().clone()]
     } else {

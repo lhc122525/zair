@@ -35,6 +35,16 @@ pub struct ChangeKeybinding {
     pub action: String,
 }
 
+/// Adds a project panel entry (file or folder) to the agent chat thread.
+#[derive(Clone, PartialEq, Deserialize, JsonSchema, Action)]
+#[action(namespace = wu)]
+#[serde(deny_unknown_fields)]
+pub struct AddEntryToAgentThread {
+    /// The entry's worktree-relative path.
+    pub path: Arc<str>,
+    pub is_dir: bool,
+}
+
 actions!(
     wu,
     [
@@ -75,6 +85,8 @@ actions!(
         OpenOnboarding,
         /// Shows the auto-update notification for testing.
         ShowUpdateNotification,
+        /// Adds the current editor selection to the agent chat thread.
+        AddSelectionToAgentThread,
     ]
 );
 

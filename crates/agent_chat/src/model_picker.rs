@@ -122,7 +122,7 @@ fn menu_row(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
         .hover(move |style| style.bg(hover).text_color(text))
 }
 
-fn permission_color(mode: PermissionMode, resting: Hsla, cx: &App) -> Hsla {
+pub(crate) fn permission_color(mode: PermissionMode, resting: Hsla, cx: &App) -> Hsla {
     if mode == PermissionMode::FullAccess {
         cx.theme().status().error
     } else {

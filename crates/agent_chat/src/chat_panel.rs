@@ -16,6 +16,7 @@ use i18n::{n, t};
 use project::Project;
 use serde::{Deserialize, Serialize};
 use settings::{DockSide, Settings as _};
+use std::path::PathBuf;
 use std::sync::Arc;
 use ui::{ContextMenu, IconButton, IconName, PopoverMenu, Tooltip, prelude::*};
 use util::ResultExt as _;
@@ -115,7 +116,15 @@ pub fn init(cx: &mut App) {
                 if let Some(view) = active_chat {
                     move_chat_to_tab(workspace, view, window, cx);
                 }
-            });
+            })
+            .register_action(|workspace, _: &wu_actions::AddSelectionToAgentThread, window, cx| {
+                add_selection_to_thread(workspace, window, cx);
+            })
+            .register_action(
+                |workspace, action: &wu_actions::AddEntryToAgentThread, window, cx| {
+                    add_entry_to_thread(workspace, action.path.clone(), action.is_dir, window, cx);
+                },
+            );
     })
     .detach();
 }
@@ -126,6 +135,136 @@ fn panel_is_visible(workspace: &Workspace, cx: &App) -> bool {
             .visible_panel()
             .is_some_and(|panel| panel.panel_key() == CHAT_PANEL_KEY)
     })
+}
+
+/// Adds the active editor's selection (or whole file) to the visible chat's
+/// composer, opening a new Claude chat when none is visible.
+fn add_selection_to_thread(
+    workspace: &mut Workspace,
+    window: &mut Window,
+    cx: &mut Context<Workspace>,
+) {
+    if !agent_chat_enabled(cx) {
+        return;
+    }
+    let Some(editor) = workspace
+        .active_item(cx)
+        .and_then(|item| item.downcast::<editor::Editor>())
+    else {
+        return;
+    };
+    let gathered = editor.update(cx, |editor, cx| {
+        let display_map = editor.display_snapshot(cx);
+        let selection = editor.selections.newest::<text::Point>(&display_map);
+        let excerpt = if selection.is_empty() {
+            None
+        } else {
+            let buffer = editor.buffer().read(cx).snapshot(cx);
+            let text = buffer
+                .text_for_range(selection.start..selection.end)
+                .collect::<String>();
+            // 1-based, inclusive line numbers for the chip label.
+            let end_row = if selection.end.column == 0 {
+                selection.end.row
+            } else {
+                selection.end.row + 1
+            };
+            Some((text, (selection.start.row + 1, end_row)))
+        };
+        let singleton = editor.buffer().read(cx).as_singleton();
+        let language = singleton
+            .as_ref()
+            .and_then(|buffer| buffer.read(cx).language())
+            .map(|language| language.name().to_string());
+        let path = singleton.and_then(|buffer| {
+            let file = buffer.read(cx).file()?.clone();
+            // Prefer the worktree-relative path: the agent's cwd is the
+            // worktree root, so `@relative` matches what it can actually open.
+            let relative = file.path().as_std_path().to_path_buf();
+            if relative.as_os_str().is_empty() {
+                file.file_system_abs_path(cx).or(Some(relative))
+            } else {
+                Some(relative)
+            }
+        });
+        (path, language, excerpt)
+    });
+    let Some(path) = gathered.0 else {
+        return;
+    };
+    let (rows, text) = gathered
+        .2
+        .map_or((None, String::new()), |(text, rows)| (Some(rows), text));
+    let path = path.to_string_lossy().into_owned();
+    let chat = match visible_chat(workspace, cx) {
+        Some(chat) => chat,
+        None => {
+            let Some(session) = create_session(workspace, AgentKind::Claude, cx) else {
+                return;
+            };
+            let store = store_for(workspace, cx);
+            let view = crate::agent_panel::chat_view_for(workspace, &session, cx).unwrap_or_else(
+                || {
+                    let project = workspace.project().clone();
+                    let weak_workspace = cx.entity().downgrade();
+                    let session = session.clone();
+                    cx.new(|cx| {
+                        ChatView::new(session, store, project, weak_workspace, window, cx)
+                    })
+                },
+            );
+            view.update(cx, |chat, cx| {
+                chat.add_excerpt_selection(path.clone(), gathered.1, rows, text.clone(), window, cx);
+            });
+            crate::agent_panel::open_chat(workspace, session, window, cx);
+            return;
+        }
+    };
+    chat.update(cx, |chat, cx| {
+        chat.add_excerpt_selection(path, gathered.1, rows, text, window, cx);
+    });
+}
+
+/// Adds a project panel entry (file or folder) to the visible chat's composer
+/// as an `@path` mention, opening a new Claude chat when none is visible.
+fn add_entry_to_thread(
+    workspace: &mut Workspace,
+    path: Arc<str>,
+    is_dir: bool,
+    window: &mut Window,
+    cx: &mut Context<Workspace>,
+) {
+    if !agent_chat_enabled(cx) {
+        return;
+    }
+    let path = PathBuf::from(path.to_string());
+    let chat = match visible_chat(workspace, cx) {
+        Some(chat) => chat,
+        None => {
+            let Some(session) = create_session(workspace, AgentKind::Claude, cx) else {
+                return;
+            };
+            let store = store_for(workspace, cx);
+            let view = crate::agent_panel::chat_view_for(workspace, &session, cx).unwrap_or_else(
+                || {
+                    let project = workspace.project().clone();
+                    let weak_workspace = cx.entity().downgrade();
+                    let session = session.clone();
+                    cx.new(|cx| {
+                        ChatView::new(session, store, project, weak_workspace, window, cx)
+                    })
+                },
+            );
+            view.update(cx, |chat, cx| {
+                chat.insert_mention(path, is_dir, window, cx);
+            });
+            crate::agent_panel::open_chat(workspace, session, window, cx);
+            return;
+        }
+    };
+    chat.update(cx, |chat, cx| {
+        chat.insert_mention(path, is_dir, window, cx);
+    });
 }
 
 pub(crate) fn show_chat_in_panel(

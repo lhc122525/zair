@@ -2,8 +2,8 @@ use super::{ChatView, ui};
 use crate::chat_style::{hairline, icon};
 use anyhow::{Context as _, Result, bail};
 use gpui::{
-    ClipboardEntry, Context, ExternalPaths, Image, ImageFormat, IntoElement, ObjectFit,
-    ParentElement, PathPromptOptions, SharedString, Styled, Window, div, img, px,
+    ClipboardEntry, Context, ExternalPaths, Image, ImageFormat, IntoElement,
+    ObjectFit, ParentElement, PathPromptOptions, SharedString, Styled, Window, div, img, px,
 };
 use i18n::t;
 use std::path::{Path, PathBuf};
@@ -158,6 +158,59 @@ enum Pending {
     Clipboard(Vec<Image>),
 }
 
+/// An editor selection staged with the composer. Its `@path` mention badge
+/// sits inline in the message text; the selection content expands into a
+/// fenced block when the message is sent.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct ExcerptSelection {
+    pub(crate) path: String,
+    pub(crate) language: Option<String>,
+    pub(crate) start_row: Option<u32>,
+    pub(crate) end_row: Option<u32>,
+    pub(crate) text: String,
+}
+
+impl ExcerptSelection {
+    /// Label shown on the inline mention badge: file name plus row range.
+    fn badge_label(&self) -> String {
+        let name = self
+            .path
+            .rsplit(['/', '\\'])
+            .next()
+            .unwrap_or(&self.path)
+            .to_owned();
+        match (self.start_row, self.end_row) {
+            (Some(start), Some(end)) if start == end => format!("{name} ({start})"),
+            (Some(start), Some(end)) => format!("{name} ({start}:{end})"),
+            _ => name,
+        }
+    }
+}
+
+/// Appends fenced blocks for the excerpts whose mention survived in the
+/// composer text, so the agent sees the content the user selected.
+pub(crate) fn expand_excerpts(text: String, excerpts: &[ExcerptSelection]) -> String {
+    let blocks = excerpts
+        .iter()
+        // An empty message keeps every staged excerpt; otherwise the mention
+        // must still be in the text for its block to travel.
+        .filter(|excerpt| text.is_empty() || text.contains(&format!("@{}", excerpt.path)))
+        .filter(|excerpt| !excerpt.text.is_empty())
+        .map(|excerpt| {
+            let tag = excerpt.language.clone().unwrap_or_default();
+            format!("```{tag}\n{}\n```", excerpt.text)
+        })
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    if blocks.is_empty() {
+        text
+    } else if text.trim().is_empty() {
+        blocks
+    } else {
+        format!("{text}\n\n{blocks}")
+    }
+}
+
 impl ChatView {
     fn stage(&mut self, pending: Pending, cx: &mut Context<Self>) {
         let task = cx.background_spawn(async move {
@@ -274,8 +327,42 @@ impl ChatView {
         cx.notify();
     }
 
-    pub(super) fn dropped_paths(&self, dropped: &dyn std::any::Any, cx: &App) -> Vec<PathBuf> {
-        if let Some(paths) = dropped.downcast_ref::<ExternalPaths>() {
+    /// Stages an editor selection (or whole file) and inserts its `@path`
+    /// mention badge inline at the composer caret; the selection content
+    /// travels with the next message as a fenced block.
+    pub(crate) fn add_excerpt_selection(
+        &mut self,
+        path: String,
+        language: Option<String>,
+        rows: Option<(u32, u32)>,
+        text: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let (start_row, end_row) = rows.map_or((None, None), |(start, end)| (Some(start), Some(end)));
+        let label = ExcerptSelection {
+            path: path.clone(),
+            language: language.clone(),
+            start_row,
+            end_row,
+            text: text.clone(),
+        }
+        .badge_label();
+        let excerpt = ExcerptSelection {
+            path: path.clone(),
+            language,
+            start_row,
+            end_row,
+            text,
+        };
+        if !self.excerpts.contains(&excerpt) {
+            self.excerpts.push(excerpt);
+        }
+        self.insert_excerpt_mention(path, label, window, cx);
+        cx.notify();
+    }
+
+    pub(super) fn dropped_paths(&self, dropped: &dyn std::any::Any, cx: &App) -> Vec<PathBuf> {        if let Some(paths) = dropped.downcast_ref::<ExternalPaths>() {
             paths.paths().to_vec()
         } else if let Some(selection) = dropped.downcast_ref::<workspace::DraggedSelection>() {
             self.selection_paths(selection, cx)
@@ -300,7 +387,10 @@ impl ChatView {
     }
 
     pub(super) fn render_attachment_strip(&self, cx: &Context<Self>) -> Option<AnyElement> {
-        if self.attachments.is_empty() && self.attachment_error.is_none() && self.staging_count == 0 {
+        if self.attachments.is_empty()
+            && self.attachment_error.is_none()
+            && self.staging_count == 0
+        {
             return None;
         }
         let colors = cx.theme().colors();
@@ -487,8 +577,43 @@ mod tests {
     }
 
     #[test]
-    fn supported_images_are_used_in_place_and_others_become_png() {
-        let directory = tempfile::tempdir().expect("temporary directory");
+    fn excerpt_mentions_expand_into_fenced_blocks() {
+        let selection = ExcerptSelection {
+            path: "src/lib/parser.rs".to_owned(),
+            language: Some("Rust".to_owned()),
+            start_row: Some(7),
+            end_row: Some(19),
+            text: "fn main() {}".to_owned(),
+        };
+        assert_eq!(selection.badge_label(), "parser.rs (7:19)");
+
+        let single_row = ExcerptSelection {
+            path: "package.json".to_owned(),
+            language: None,
+            start_row: Some(3),
+            end_row: Some(3),
+            text: String::new(),
+        };
+        assert_eq!(single_row.badge_label(), "package.json (3)");
+
+        // Mentions already sit inline in the message text; only excerpts whose
+        // mention survived expand into fenced blocks.
+        let text = "look at @src/lib/parser.rs please".to_owned();
+        let expanded = expand_excerpts(text.clone(), std::slice::from_ref(&selection));
+        assert_eq!(expanded, "look at @src/lib/parser.rs please\n\n```Rust\nfn main() {}\n```");
+
+        // A deleted mention drops its block.
+        assert_eq!(
+            expand_excerpts(text, std::slice::from_ref(&single_row)),
+            "look at @src/lib/parser.rs please"
+        );
+
+        let standalone = expand_excerpts(String::new(), &[selection]);
+        assert_eq!(standalone, "```Rust\nfn main() {}\n```");
+    }
+
+    #[test]
+    fn supported_images_are_used_in_place_and_others_become_png() {        let directory = tempfile::tempdir().expect("temporary directory");
         let uploads = directory.path().join("uploads");
         let png = directory.path().join("shot.png");
         image::RgbImage::new(2, 2).save(&png).expect("write png");

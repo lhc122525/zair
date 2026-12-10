@@ -168,6 +168,8 @@ pub(crate) fn claude_keychain_service(config_dir: Option<&Path>) -> String {
 /// Keychain first, matching Claude Code's own precedence.
 async fn read_claude_credentials() -> Result<Option<Value>, String> {
     let config_dir = env_dir("CLAUDE_CONFIG_DIR");
+    // The clone only serves the macOS keychain lookup below, which reads the
+    // raw `CLAUDE_CONFIG_DIR` value even after the fallback joins `.claude`.
     let file = config_dir
         .clone()
         .unwrap_or_else(|| crate::executable::home_or_current_dir().join(".claude"))
@@ -180,6 +182,10 @@ async fn read_claude_credentials() -> Result<Option<Value>, String> {
             Ok(None) => {}
             Err(warning) => return read_json(&file).map(Some).ok_or(warning),
         }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        drop(config_dir);
     }
     Ok(read_json(&file))
 }
