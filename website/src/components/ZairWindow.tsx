@@ -34,7 +34,7 @@ const GUTTER_FOLD_AREA = 26;
 export const text = '#f0eef4';
 export const muted = '#aaa8b7';
 export const placeholder = '#727080';
-export const accent = '#7aa2f7';
+export const accent = '#e0af68';
 export const claude = '#d97757';
 
 const tokenStyles: Record<TokenKind, CSSProperties> = {
@@ -157,7 +157,7 @@ function InlineMarkdown({ source, codeClassName }: { source: string; codeClassNa
   );
 }
 
-const inlineCode = 'rounded-[4px] bg-[#7aa2f71f] px-px font-zair-mono text-[#7aa2f7]';
+const inlineCode = 'rounded-[4px] bg-[#e0af681f] px-px font-zair-mono text-[#e0af68]';
 
 function CodeBlock({ language, code }: { language: string; code: string }) {
   return (
@@ -795,7 +795,7 @@ function DiffView({ target }: { target: string }) {
                 className="group/header relative h-12 bg-[#181a21] p-[4.22px]"
               >
                 <div className={`flex h-full items-center gap-[6.33px] rounded-[4.22px] border border-[#2c2f3a] pr-[8.44px] pl-[4.22px] ${hover}`}>
-                  <span className="grid size-[29.5px] place-items-center rounded-[2px] hover:bg-[#7aa2f72e]">
+                  <span className="grid size-[29.5px] place-items-center rounded-[2px] hover:bg-[#e0af682e]">
                     <Icon name="chevron_down" size={17} color={text} />
                   </span>
                   <span className="grid size-5 place-items-center">
@@ -1025,7 +1025,7 @@ export function ZairWindow() {
         <button
           key={node}
           type="button"
-          className={`${rowClass} ${isMarked ? 'bg-[#7aa2f72e]' : hover}`}
+          className={`${rowClass} ${isMarked ? 'bg-[#e0af682e]' : hover}`}
           style={{ paddingLeft: 6 + depth * 20, color }}
           onClick={() => openFile(node)}
         >
@@ -1081,7 +1081,7 @@ export function ZairWindow() {
               <span className={`grid w-4 shrink-0 place-items-center rounded-[4px] ${hover}`}>
                 <Icon name="chevron_right" size={14} color={muted} />
               </span>
-              <div className="flex h-7 min-w-0 flex-1 items-center gap-1 rounded-[6px] border border-[#23262f] bg-[#181a21] pr-0.5 pl-2 focus-within:border-[#7aa2f7b2]">
+              <div className="flex h-7 min-w-0 flex-1 items-center gap-1 rounded-[6px] border border-[#23262f] bg-[#181a21] pr-0.5 pl-2 focus-within:border-[#e0af68b2]">
                 <input
                   className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#727080]"
                   style={{ color: text }}
@@ -1132,7 +1132,7 @@ export function ZairWindow() {
                       >
                         <span className="truncate whitespace-pre">
                           {trimmed.slice(0, start)}
-                          <span className="bg-[#7aa2f74c]" style={{ color: text }}>
+                          <span className="bg-[#e0af684c]" style={{ color: text }}>
                             {trimmed.slice(start, start + needle.length)}
                           </span>
                           {trimmed.slice(start + needle.length)}
@@ -1235,7 +1235,7 @@ export function ZairWindow() {
                     <button
                       key={`${item.line}:${item.label}`}
                       type="button"
-                      className={`flex h-[26px] w-full cursor-pointer items-center gap-1 border border-transparent pr-[2px] text-left ${isActive ? 'bg-[#7aa2f72e]' : hover}`}
+                      className={`flex h-[26px] w-full cursor-pointer items-center gap-1 border border-transparent pr-[2px] text-left ${isActive ? 'bg-[#e0af682e]' : hover}`}
                       style={{ paddingLeft: 6 + item.depth * 20 }}
                       onClick={() => openFile(activeFile.path, item.line, 1)}
                     >
