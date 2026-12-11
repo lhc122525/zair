@@ -1,1 +1,1 @@
-See [README](https://github.com/dstrml/zair#download) for installation instructions.
+See [README](https://github.com/lhc122525/zair#download) for installation instructions.

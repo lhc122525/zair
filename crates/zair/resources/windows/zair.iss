@@ -3,9 +3,9 @@ AppId={#AppId}
 AppName={#AppName}
 AppVerName={#AppDisplayName}
 AppPublisher=Farshed
-AppPublisherURL=https://github.com/dstrml/zair
-AppSupportURL=https://github.com/dstrml/zair/issues
-AppUpdatesURL=https://github.com/dstrml/zair/releases
+AppPublisherURL=https://github.com/lhc122525/zair
+AppSupportURL=https://github.com/lhc122525/zair/issues
+AppUpdatesURL=https://github.com/lhc122525/zair/releases
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
@@ -1592,7 +1592,7 @@ begin
     exit;
   RegWriteStringValue(HKCU, 'Software\{#RegValueName}', StaleInstallDirValue, ExtractFileDir(ExpandConstant('{src}')));
   if MsgBox(CustomMessage('UpdateNeedsReinstall'), mbInformation, MB_YESNO) = IDYES then
-    ShellExec('open', 'https://github.com/dstrml/zair/releases/latest', '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
+    ShellExec('open', 'https://github.com/lhc122525/zair/releases/latest', '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
   Abort;
 end;
 

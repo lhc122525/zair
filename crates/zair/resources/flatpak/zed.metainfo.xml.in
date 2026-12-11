@@ -32,10 +32,10 @@
     <content_rating type="oars-1.1" />
 
     <url type="homepage">https://zair.dstrml.org</url>
-    <url type="bugtracker">https://github.com/dstrml/zair/issues</url>
+    <url type="bugtracker">https://github.com/lhc122525/zair/issues</url>
     <url type="help">https://zair.dstrml.org/docs</url>
-    <url type="contact">https://github.com/dstrml/zair/issues</url>
-    <url type="vcs-browser">https://github.com/dstrml/zair</url>
+    <url type="contact">https://github.com/lhc122525/zair/issues</url>
+    <url type="vcs-browser">https://github.com/lhc122525/zair</url>
 
     <supports>
         <internet>offline-only</internet>

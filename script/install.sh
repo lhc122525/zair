@@ -9,7 +9,7 @@ main() {
     platform="$(uname -s)"
     arch="$(uname -m)"
     channel="${ZAIR_CHANNEL:-${ZED_CHANNEL:-stable}}"
-    repo="dstrml/zair"
+    repo="lhc122525/zair"
     version="${ZAIR_VERSION:-${ZED_VERSION:-latest}}"
     bundle_path="${ZAIR_BUNDLE_PATH:-${ZED_BUNDLE_PATH:-}}"
     if [ "$version" = "latest" ]; then

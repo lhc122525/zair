@@ -4,7 +4,7 @@ export const SITE_TITLE = 'Zair';
 export const SITE_DESCRIPTION =
   'Zair is the fast, native code editor, written in Rust. Batteries included, with coding agents built in. No account, no telemetry.';
 
-export const REPO_URL = 'https://github.com/dstrml/zair';
+export const REPO_URL = 'https://github.com/lhc122525/zair';
 export const RELEASES_URL = `${REPO_URL}/releases`;
 export const ISSUES_URL = `${REPO_URL}/issues`;
 export const INSTALL_GUIDE_URL = `${REPO_URL}/blob/main/docs/INSTALL.md`;

@@ -350,7 +350,7 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
                 MenuItem::action(
                     t!("Zair Repository"),
                     super::OpenBrowser {
-                        url: "https://github.com/dstrml/zair".into(),
+                        url: "https://github.com/lhc122525/zair".into(),
                     },
                 ),
             ],

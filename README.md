@@ -10,12 +10,12 @@
 
 ---
 
-Zair is a rebranded fork of [Zair](https://github.com/dstrml/zair), a fast, native code editor written in Rust, with a clean, modern design and coding agents built in. Zair is itself a fork of [Zed](https://github.com/zed-industries/zed) but diverges heavily from it.
+Zair is a rebranded fork of [Zair](https://github.com/lhc122525/zair), a fast, native code editor written in Rust, with a clean, modern design and coding agents built in. Zair is itself a fork of [Zed](https://github.com/zed-industries/zed) but diverges heavily from it.
 
 ## Features
 
 - ⚡ **Native and fast.** No Electron or webviews. Renders on the GPU.
-- 🍃 **Lightweight.** Lower memory footprint than VS Code and Zed. See [benchmarks](https://github.com/dstrml/zair/blob/main/docs/memory-benchmark.md).
+- 🍃 **Lightweight.** Lower memory footprint than VS Code and Zed. See [benchmarks](https://github.com/lhc122525/zair/blob/main/docs/memory-benchmark.md).
 - 👾 **Coding agents included.** Built-in support for Claude Code, Codex, OpenCode, and Antigravity.
 - ✨ **Beautiful by default.** Clean, modern look with a delightful UX.
 - 🤫 **Completely private.** No account or telemetry. Zair never sends your usage data anywhere.
@@ -31,21 +31,21 @@ curl -fsSL https://zair.dstrml.org/install.sh | sh
 Or with [Homebrew](https://brew.sh) on macOS:
 
 ```sh
-brew install dstrml/zair/zair
+brew install lhc122525/zair/zair
 ```
 
-For Windows, download the [installer](https://github.com/dstrml/zair/releases/latest/download/Zair-x86_64.exe).
+For Windows, download the [installer](https://github.com/lhc122525/zair/releases/latest/download/Zair-x86_64.exe).
 
 <details>
 <summary>Or install manually</summary>
 
-- [macOS (Apple Silicon)](https://github.com/dstrml/zair/releases/latest/download/Zair-aarch64.dmg)
-- [macOS (Intel)](https://github.com/dstrml/zair/releases/latest/download/Zair-x86_64.dmg)
-- [Windows x86-64](https://github.com/dstrml/zair/releases/latest/download/Zair-x86_64.exe)
-- [Linux x86-64](https://github.com/dstrml/zair/releases/latest/download/zair-linux-x86_64.tar.gz)
-- [Linux AArch64](https://github.com/dstrml/zair/releases/latest/download/zair-linux-aarch64.tar.gz)
+- [macOS (Apple Silicon)](https://github.com/lhc122525/zair/releases/latest/download/Zair-aarch64.dmg)
+- [macOS (Intel)](https://github.com/lhc122525/zair/releases/latest/download/Zair-x86_64.dmg)
+- [Windows x86-64](https://github.com/lhc122525/zair/releases/latest/download/Zair-x86_64.exe)
+- [Linux x86-64](https://github.com/lhc122525/zair/releases/latest/download/zair-linux-x86_64.tar.gz)
+- [Linux AArch64](https://github.com/lhc122525/zair/releases/latest/download/zair-linux-aarch64.tar.gz)
 
-See [INSTALL.md](https://github.com/dstrml/zair/blob/main/docs/INSTALL.md) for more.
+See [INSTALL.md](https://github.com/lhc122525/zair/blob/main/docs/INSTALL.md) for more.
 </details>
 
 ---
