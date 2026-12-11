@@ -84,7 +84,7 @@ jobs:
       matrix:
         arch: ${{ fromJSON(needs.prepare.outputs.mac) }}
     # Intel builds are cross-compiled on the Apple Silicon runner.
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4

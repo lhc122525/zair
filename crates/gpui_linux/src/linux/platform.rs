@@ -1,4 +1,5 @@
 use std::{
+    cell::RefCell,
     env,
     path::{Path, PathBuf},
     rc::Rc,
@@ -335,11 +336,11 @@ impl<P: LinuxClient + 'static> Platform for LinuxPlatform<P> {
     }
 
     fn power_mode(&self) -> PowerMode {
-        self.with_common(|common| common.power_mode)
+        self.inner.with_common(|common| common.power_mode)
     }
 
     fn on_power_mode_change(&self, callback: Box<dyn FnMut()>) {
-        self.with_common(|common| {
+        self.inner.with_common(|common| {
             common.callbacks.power_mode_change = Some(callback);
             #[cfg(any(feature = "wayland", feature = "x11"))]
             if common.power_mode_listener.is_none() {
