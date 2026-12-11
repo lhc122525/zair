@@ -67,3 +67,36 @@ echo "v1.28.0" > script/UPSTREAM_VERSION
   "上游改动"，实际 port 时需要人工甄别哪些适用。
 - 间隔越久，一次 port 的 diff 阅读量越大。建议每个版本发布后至少跑一次
   `script/upstream-diff` 扫一眼，决定跟或不跟，不要积压。
+
+## 跨版本 cherry-pick 记录
+
+基线仍为 v1.27.0（`script/UPSTREAM_VERSION` 不动）。2026-12-11 对 v1.28.0–v1.32.0
+做过一轮逐版本价值分析后，cherry-pick 了以下修复：
+
+**已移植**：
+
+- `2eb2928c15`（v1.28.0）不受信任 worktree 不再执行其任务钩子（安全洞，我们确实带着）
+- `2529740084`（v1.28.0）gpui 实体 arena 别名 UB（Miri 发现，框架最热路径）
+- `0bcde15048`（v1.29.1）带分屏 diff 的项目移动到新窗口时崩溃
+- `779e9fc437`（v1.29.1）排除指向项目内的 symlink 时 worktree 索引损坏
+- `10c56fa0c6`（v1.31.0）正则替换捕获组后跟非 ASCII 文本丢字（`第(\d+)回`→`第$1章` 只剩 `第`）
+- `1ee5d079e0` + `65ca41bc48`（v1.32.0）settings_json CRLF panic + 深层短键遮蔽
+- `1dcf2e7fab`（v1.32.0）git "可疑所有权"误报重构（GitAccess 移入 crates/git，trait 签名变更）
+- `e4fa164225`（v1.32.0）FIFO 阻塞 worktree 扫描器与 git 任务的防护
+- `fc04812408`（v1.30.2）resvg/usvg 0.46→0.49（SVG 过滤器崩溃，第三方输入）
+- `f99c53f4f6`（v1.30.2）以打开路径方式启动时恢复上个会话（防数据丢失，Windows）
+
+**验证后跳过**：
+
+- `78f5d7446c`（v1.30.2）显示器切换崩溃——所修代码依赖上游 #65059 显示追踪，本 fork 没有，无法触发。
+  将来若移植 #65059，需连同此修复一起、直接取修复后的形态。
+
+**已知测试失败**（基线同样失败，与本轮移植无关）：
+
+- `project --lib` 的 `git_store::tests::test_merge_base_status_uses_worktree_contents`
+- agent_chat 约 19 个测试（fake-claude fixture 环境问题）
+
+**下一轮候选**（价值已确认、未移植）：Windows 剪贴板 CRLF 归一、markdown 后台解析后不再整窗刷新、
+文本截断保留 grapheme 簇（CJK）、git 自动 fetch、blanket IntoElement 与 repo_identity_path 两个
+API 变更（拖久了会污染后续补丁）；渲染管线大改 + 布局持久化 + GPU 图集防泄漏需要先把
+toolchain 升到 1.100 并单独安排一轮。
