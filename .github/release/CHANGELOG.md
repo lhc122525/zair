@@ -4,10 +4,11 @@ All notable user-facing changes to Zair are listed here, newest first.
 
 ## Unreleased
 
+## 1.7.0 - 2026-12-11
+
+- Change the default theme accent to amber gold.
 - Fix Cmd+Delete not discarding a file diff in the git panel.
 - Reduce redraws in the agent chat.
-
-## 1.7.0 - 2026-12-06
 
 - Notify users on Zair <1.1.17 installed outside the default folder to manually update once.
 - Fix files dragged in from another app being ignored.
