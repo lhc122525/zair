@@ -25,6 +25,10 @@ use ashpd::{
     enumflags2::BitFlags,
 };
 use calloop::{LoopSignal, channel::Sender};
+#[cfg(test)]
+use calloop::EventLoop;
+#[cfg(test)]
+use std::cell::RefCell;
 use futures::channel::oneshot;
 use gpui_util::{ResultExt as _, new_std_command};
 #[cfg(any(feature = "wayland", feature = "x11"))]
@@ -35,7 +39,7 @@ use gpui::{
     Action, ActivityGuard, AnyWindowHandle, BackgroundExecutor, ClipboardItem, CursorStyle,
     DisplayId, ForegroundExecutor, Keymap, Menu, MenuItem, OwnedMenu, PathPromptOptions, Platform,
     PlatformDisplay, PlatformKeyboardLayout, PlatformKeyboardMapper, PlatformTextSystem,
-    PlatformWindow, Result, RunnableVariant, Task, ThermalState, WindowAppearance,
+    PlatformWindow, PowerMode, Result, RunnableVariant, Task, ThermalState, WindowAppearance,
     WindowButtonLayout, WindowParams,
 };
 #[cfg(any(feature = "wayland", feature = "x11"))]
@@ -103,6 +107,16 @@ pub(crate) struct PlatformHandlers {
     pub(crate) validate_app_menu_command: Option<Box<dyn FnMut(&dyn Action) -> bool>>,
     pub(crate) keyboard_layout_change: Option<Box<dyn FnMut()>>,
     pub(crate) system_wake: Option<Box<dyn FnMut()>>,
+    pub(crate) power_mode_change: Option<Box<dyn FnMut()>>,
+}
+
+/// A system power change, forwarded from D-Bus to the client's event loop.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
+pub(crate) enum SystemPowerEvent {
+    Sleep,
+    Wake,
+    ModeChanged(PowerMode),
 }
 
 pub(crate) struct LinuxCommon {
@@ -123,6 +137,16 @@ pub(crate) struct LinuxCommon {
     )]
     wake_sender: Sender<()>,
     wake_listener_started: bool,
+    /// Receives [`SystemPowerEvent`]s for delivery on the client's event loop;
+    /// the client inserts it as a calloop source and dispatches via
+    /// [`LinuxCommon::handle_system_power_event`].
+    #[cfg(any(feature = "wayland", feature = "x11"))]
+    pub(crate) power_receiver: calloop::channel::Channel<SystemPowerEvent>,
+    #[cfg(any(feature = "wayland", feature = "x11"))]
+    power_sender: Sender<SystemPowerEvent>,
+    power_mode: PowerMode,
+    #[cfg(any(feature = "wayland", feature = "x11"))]
+    power_mode_listener: Option<Task<()>>,
 }
 
 impl LinuxCommon {
@@ -135,6 +159,8 @@ impl LinuxCommon {
     ) {
         let (main_sender, main_receiver) = PriorityQueueCalloopReceiver::new();
         let (wake_sender, wake_receiver) = calloop::channel::channel();
+        #[cfg(any(feature = "wayland", feature = "x11"))]
+        let (power_sender, power_receiver) = calloop::channel::channel::<SystemPowerEvent>();
 
         #[cfg(any(feature = "wayland", feature = "x11"))]
         let text_system = Arc::new(crate::linux::CosmicTextSystem::new("Inter"));
@@ -162,6 +188,13 @@ impl LinuxCommon {
             ),
             wake_sender,
             wake_listener_started: false,
+            #[cfg(any(feature = "wayland", feature = "x11"))]
+            power_receiver,
+            #[cfg(any(feature = "wayland", feature = "x11"))]
+            power_sender,
+            power_mode: PowerMode::Unknown,
+            #[cfg(any(feature = "wayland", feature = "x11"))]
+            power_mode_listener: None,
         };
 
         (common, main_receiver, wake_receiver)
@@ -188,6 +221,42 @@ impl LinuxCommon {
         if let Some(mut callback) = self.callbacks.system_wake.take() {
             callback();
             self.callbacks.system_wake = Some(callback);
+        }
+    }
+
+    /// Runs the app's power callback, without `common` borrowed, since the callback
+    /// can call back into the platform.
+    pub(crate) fn handle_system_power_event(common: &RefCell<Self>, event: SystemPowerEvent) {
+        if let SystemPowerEvent::ModeChanged(mode) = event {
+            let mut common = common.borrow_mut();
+            if common.power_mode == mode {
+                return;
+            }
+            common.power_mode = mode;
+        }
+        fn slot(
+            callbacks: &mut PlatformHandlers,
+            event: SystemPowerEvent,
+        ) -> Option<&mut Option<Box<dyn FnMut()>>> {
+            match event {
+                // The fork has no dedicated sleep callback; sleep events carry no
+                // payload the client can act on separately from wake.
+                SystemPowerEvent::Sleep => None,
+                SystemPowerEvent::Wake => Some(&mut callbacks.system_wake),
+                SystemPowerEvent::ModeChanged(_) => Some(&mut callbacks.power_mode_change),
+            }
+        }
+        let callback = slot(&mut common.borrow_mut().callbacks, event).and_then(|slot| slot.take());
+        if let Some(mut callback) = callback {
+            callback();
+            let mut common = common.borrow_mut();
+            let slot = slot(&mut common.callbacks, event);
+            // The callback may have replaced itself.
+            if let Some(slot) = slot {
+                if slot.is_none() {
+                    *slot = Some(callback);
+                }
+            }
         }
     }
 }
@@ -221,6 +290,17 @@ pub(crate) struct LinuxPlatform<P> {
 }
 
 impl<P: LinuxClient + 'static> Platform for LinuxPlatform<P> {
+    fn platform_info(&self) -> gpui::PlatformInfo {
+        gpui::PlatformInfo {
+            os: if cfg!(target_os = "freebsd") {
+                gpui::OperatingSystem::FreeBsd
+            } else {
+                gpui::OperatingSystem::Linux
+            },
+            target: gpui::PlatformTarget::Native,
+        }
+    }
+
     fn background_executor(&self) -> BackgroundExecutor {
         self.inner
             .with_common(|common| common.background_executor.clone())
@@ -252,6 +332,34 @@ impl<P: LinuxClient + 'static> Platform for LinuxPlatform<P> {
 
     fn thermal_state(&self) -> ThermalState {
         ThermalState::Nominal
+    }
+
+    fn power_mode(&self) -> PowerMode {
+        self.with_common(|common| common.power_mode)
+    }
+
+    fn on_power_mode_change(&self, callback: Box<dyn FnMut()>) {
+        self.with_common(|common| {
+            common.callbacks.power_mode_change = Some(callback);
+            #[cfg(any(feature = "wayland", feature = "x11"))]
+            if common.power_mode_listener.is_none() {
+                let sender = common.power_sender.clone();
+                common.power_mode_listener = Some(common.background_executor.spawn(async move {
+                    let result = async {
+                        let connection = ashpd::zbus::Connection::system().await?;
+                        crate::linux::power::monitor_power_mode(&connection, |mode| {
+                            sender.send(SystemPowerEvent::ModeChanged(mode))?;
+                            Ok(())
+                        })
+                        .await
+                    }
+                    .await;
+                    if let Err(error) = result {
+                        log::debug!("failed to monitor system power mode: {error:?}");
+                    }
+                }));
+            }
+        });
     }
 
     #[cfg(not(any(feature = "wayland", feature = "x11")))]
@@ -1339,6 +1447,43 @@ async fn await_idle_sleep_prevention(
 mod tests {
     use super::*;
     use gpui::{Point, px};
+
+    #[test]
+    fn power_mode_callbacks_can_reenter_and_replace_themselves() -> anyhow::Result<()> {
+        let event_loop = EventLoop::<()>::try_new()?;
+        let (common, _, _) = LinuxCommon::new(event_loop.get_signal());
+        let common = Rc::new(RefCell::new(common));
+        let calls = Rc::new(RefCell::new(Vec::new()));
+        common.borrow_mut().callbacks.power_mode_change = Some(Box::new({
+            let common = Rc::downgrade(&common);
+            let calls = calls.clone();
+            move || {
+                let common = common.upgrade().expect("common is alive");
+                calls.borrow_mut().push((common.borrow().power_mode, false));
+                common.borrow_mut().callbacks.power_mode_change = Some(Box::new({
+                    let common = Rc::downgrade(&common);
+                    let calls = calls.clone();
+                    move || {
+                        let common = common.upgrade().expect("common is alive");
+                        calls.borrow_mut().push((common.borrow().power_mode, true));
+                    }
+                }));
+            }
+        }));
+        // Repeated reports of the same mode must not invoke the callback again.
+        for mode in [
+            PowerMode::LowPower,
+            PowerMode::LowPower,
+            PowerMode::Balanced,
+        ] {
+            LinuxCommon::handle_system_power_event(&common, SystemPowerEvent::ModeChanged(mode));
+        }
+        assert_eq!(
+            *calls.borrow(),
+            [(PowerMode::LowPower, false), (PowerMode::Balanced, true)]
+        );
+        Ok(())
+    }
 
     #[cfg(any(feature = "wayland", feature = "x11"))]
     #[test]

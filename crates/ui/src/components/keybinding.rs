@@ -4,7 +4,7 @@ use crate::PlatformStyle;
 use crate::utils::capitalize;
 use crate::{Icon, IconName, IconSize, h_flex, prelude::*};
 use gpui::{
-    Action, AnyElement, App, FocusHandle, IntoElement, KeybindingKeystroke, Keystroke,
+    Action, AnyElement, App, FocusHandle, Global, IntoElement, KeybindingKeystroke, Keystroke,
     Modifiers, Window, relative,
 };
 use itertools::Itertools;
@@ -52,7 +52,27 @@ pub struct KeyBinding {
     disabled: bool,
 }
 
+struct KeyBindingVisibility(bool);
+impl Global for KeyBindingVisibility {}
+
+impl Default for KeyBindingVisibility {
+    fn default() -> Self {
+        Self(true)
+    }
+}
+
 impl KeyBinding {
+    /// Sets the application-wide visibility of keybindings.
+    pub fn set_default_visibility(cx: &mut App, visible: bool) {
+        cx.set_global(KeyBindingVisibility(visible));
+        cx.refresh_windows();
+    }
+
+    /// Returns whether keybindings are visible application-wide.
+    pub fn default_visibility(cx: &mut App) -> bool {
+        cx.default_global::<KeyBindingVisibility>().0
+    }
+
     /// Returns the highest precedence keybinding for an action. This is the last binding added to
     /// the keymap. User bindings are added after built-in bindings so that they take precedence.
     pub fn for_action(action: &dyn Action, cx: &App) -> Self {
@@ -559,7 +579,7 @@ impl Component for KeyBinding {
     }
 
     fn preview(_window: &mut Window, _cx: &mut App) -> AnyElement {
-        fn keybinding(input: &str) -> KeyBinding {
+        fn keybinding(input: &'static str) -> KeyBinding {
             let keystrokes: Rc<[KeybindingKeystroke]> = input
                 .split_whitespace()
                 .filter_map(|chunk| Keystroke::parse(chunk).ok())

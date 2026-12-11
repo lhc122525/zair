@@ -1055,6 +1055,7 @@ impl VsCodeSettings {
             }),
             zoomed_padding: None,
             focus_follows_mouse: None,
+            on_new_window: None,
         }
     }
 

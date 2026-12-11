@@ -60,15 +60,12 @@ const MPS_IMAGE_EDGE_MODE_CLAMP: u64 = 1;
 pub type Context = Arc<Mutex<InstanceBufferPool>>;
 pub type Renderer = MetalRenderer;
 
-pub unsafe fn new_renderer(
+pub fn new_renderer(
     context: self::Context,
-    _native_window: *mut c_void,
-    _native_view: *mut c_void,
-    _bounds: gpui::Size<f32>,
     transparent: bool,
     use_display_p3: bool,
-) -> Renderer {
-    MetalRenderer::new(context, transparent, use_display_p3)
+) -> Result<Renderer> {
+    Ok(MetalRenderer::new(context, transparent, use_display_p3))
 }
 
 pub struct InstanceBufferPool {

@@ -2526,7 +2526,7 @@ impl Terminal {
         cx: &mut Context<Self>,
     ) {
         if self.selection_phase == SelectionPhase::Selecting
-            || !modifiers.secondary()
+            || !modifiers.secondary(cx)
             || !self.last_content.terminal_bounds.bounds.contains(&position)
         {
             self.clear_hyperlink(cx);
@@ -2659,7 +2659,7 @@ impl Terminal {
         );
 
         if e.button == MouseButton::Left
-            && e.modifiers.secondary()
+            && e.modifiers.secondary(cx)
             && (TerminalSettings::get_global(cx).open_links_in_mouse_mode
                 || !self.mouse_mode(e.modifiers.shift))
         {
@@ -2791,7 +2791,7 @@ impl Terminal {
                     .and_then(|cell| cell.hyperlink())
                 {
                     cx.open_url(link.uri());
-                } else if e.modifiers.secondary() {
+                } else if e.modifiers.secondary(cx) {
                     self.events
                         .push_back(InternalEvent::FindHyperlink(position, true));
                 }
@@ -5029,7 +5029,7 @@ mod tests {
             let mouse_down = MouseDownEvent {
                 button: MouseButton::Left,
                 position,
-                modifiers: Modifiers::secondary_key(),
+                modifiers: Modifiers::secondary_key(cx),
                 click_count: 1,
                 first_mouse: true,
             };
@@ -5045,7 +5045,7 @@ mod tests {
             let drag_event = MouseMoveEvent {
                 position,
                 pressed_button: Some(MouseButton::Left),
-                modifiers: Modifiers::secondary_key(),
+                modifiers: Modifiers::secondary_key(cx),
             };
             terminal.mouse_drag(&drag_event, terminal_bounds, cx);
         }
@@ -5058,7 +5058,7 @@ mod tests {
             let mouse_up = MouseUpEvent {
                 button: MouseButton::Left,
                 position,
-                modifiers: Modifiers::secondary_key(),
+                modifiers: Modifiers::secondary_key(cx),
                 click_count: 1,
             };
             terminal.mouse_up(&mouse_up, cx);
@@ -5129,7 +5129,7 @@ mod tests {
                 &MouseMoveEvent {
                     position: up_position,
                     pressed_button: Some(MouseButton::Left),
-                    modifiers: Modifiers::secondary_key(),
+                    modifiers: Modifiers::secondary_key(cx),
                 },
                 cx,
             );
@@ -5408,7 +5408,7 @@ mod tests {
             }
 
             fn ctrl_mouse_move_to(&mut self, position: GpuiPoint<Pixels>) {
-                let modifiers = Modifiers::secondary_key();
+                let modifiers = Modifiers::secondary_key(self.cx);
                 let move_event = MouseMoveEvent {
                     position,
                     modifiers,
@@ -5454,7 +5454,7 @@ mod tests {
             }
 
             fn set_window_secondary_key(&mut self) {
-                self.window.set_modifiers(Modifiers::secondary_key());
+                self.window.set_modifiers(Modifiers::secondary_key(self.cx));
             }
 
             fn clear_window_secondary_key(&mut self) {
@@ -5761,7 +5761,8 @@ mod tests {
                     // Existing hovered_word cleared when secondary not held
                     cx.assert_hovered_word(None);
 
-                    cx.try_modifiers_change(Modifiers::secondary_key());
+                    let modifiers = Modifiers::secondary_key(cx.cx);
+                    cx.try_modifiers_change(modifiers);
                     Some(Expected(Wakeups(0), Notifies(2)))
                 });
                 update_test_entities(&test_entities, cx, |cx: &mut HyperlinkVisualTestContext| {

@@ -46,6 +46,7 @@ pub struct WorkspaceSettings {
     pub zoomed_padding: bool,
     pub window_decorations: settings::WindowDecorations,
     pub focus_follows_mouse: FocusFollowsMouse,
+    pub on_new_window: settings::OnNewWindow,
 }
 
 #[cfg(target_os = "macos")]
@@ -164,6 +165,7 @@ impl Settings for WorkspaceSettings {
                         .unwrap_or(250),
                 ),
             },
+            on_new_window: workspace.on_new_window.unwrap(),
         }
     }
 }

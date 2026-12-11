@@ -109,6 +109,7 @@ use wu_actions::{
 
 const GIT_PANEL_KEY: &str = "GitPanel";
 const UPDATE_DEBOUNCE: Duration = Duration::from_millis(50);
+const RECENT_COMMIT_COUNT: usize = 3;
 // TODO: We should revise this part. It seems the indentation width is not aligned with the one in project panel
 const TREE_INDENT: f32 = 16.0;
 const MAX_HISTORY_TAG_CHIPS: usize = 3;
@@ -1323,11 +1324,27 @@ impl GitStatusEntry {
 
 const MAX_COMMIT_DIFF_BYTES: usize = 20_000;
 
-fn build_commit_message_prompt(instructions: Option<&str>, draft: &str, diff: &str) -> String {
+fn build_commit_message_prompt(
+    instructions: Option<&str>,
+    recent_commit_messages: &[String],
+    draft: &str,
+    diff: &str,
+) -> String {
     let mut prompt = include_str!("commit_message_prompt.txt").to_owned();
     if let Some(instructions) = instructions {
         prompt.push_str(&format!(
             "\nThe user has provided the following instructions for writing commit messages that you should follow:\n<commit_message_instructions>\n{instructions}\n</commit_message_instructions>\n"
+        ));
+    }
+    if !recent_commit_messages.is_empty() {
+        let recent_commit_messages = recent_commit_messages
+            .iter()
+            .enumerate()
+            .map(|(index, message)| format!("Commit {}:\n{}", index + 1, message.trim()))
+            .join("\n\n---\n\n");
+        prompt.push_str(&format!(
+            "\nUse the following recent commit messages only as style examples. Keep the generated message consistent with them:\n\
+            <recent_commit_messages>\n{recent_commit_messages}\n</recent_commit_messages>\n"
         ));
     }
     if !draft.trim().is_empty() {
@@ -2327,7 +2344,7 @@ impl GitPanel {
     }
 
     fn dispatch_context(&self, window: &mut Window, cx: &Context<Self>) -> KeyContext {
-        let mut dispatch_context = KeyContext::new_with_defaults();
+        let mut dispatch_context = KeyContext::new_with_defaults(cx.platform_info().os);
         dispatch_context.add("GitPanel");
 
         if self.commit_editor.read(cx).is_focused(window) {
@@ -3991,6 +4008,18 @@ impl GitPanel {
             DiffType::HeadToWorktree
         };
         let diff = repo.update(cx, |repo, cx| repo.diff(diff_type, cx));
+        let recent_commit_tasks = repo.update(cx, |repo, _| {
+            (0..RECENT_COMMIT_COUNT)
+                .map(|index| {
+                    let revision = if index == 0 {
+                        "HEAD".to_string()
+                    } else {
+                        format!("HEAD~{index}")
+                    };
+                    repo.show(revision)
+                })
+                .collect::<Vec<_>>()
+        });
         let work_directory = repo.read(cx).work_directory_abs_path.to_path_buf();
         let languages = self.project.read(cx).languages().clone();
         let instructions = agent_chat::AgentChatSettings::get_global(cx)
@@ -4003,8 +4032,32 @@ impl GitPanel {
             let result = async {
                 let diff_text = diff.await??;
                 let diff_text = compress_commit_diff(&diff_text, MAX_COMMIT_DIFF_BYTES);
-                let prompt =
-                    build_commit_message_prompt(instructions.as_deref(), &draft, &diff_text);
+                let recent_commit_messages = futures::future::join_all(recent_commit_tasks)
+                    .await
+                    .into_iter()
+                    .enumerate()
+                    .filter_map(|(index, result)| match result {
+                        Ok(Ok(commit)) => Some(commit.message.to_string()),
+                        Ok(Err(error)) => {
+                            if index == 0 {
+                                log::debug!("failed to load recent commit messages: {error:?}");
+                            }
+                            None
+                        }
+                        Err(error) => {
+                            if index == 0 {
+                                log::debug!("failed to receive recent commit message: {error:?}");
+                            }
+                            None
+                        }
+                    })
+                    .collect::<Vec<_>>();
+                let prompt = build_commit_message_prompt(
+                    instructions.as_deref(),
+                    &recent_commit_messages,
+                    &draft,
+                    &diff_text,
+                );
                 cx.update(|cx| {
                     agent_chat::generate_commit_message(prompt, work_directory, languages, cx)
                 })
@@ -9815,7 +9868,7 @@ impl GitPanel {
                         this.apply_range_gesture(anchor_ix, ix);
                         this.selected_entry = Some(ix);
                         cx.notify();
-                    } else if event.modifiers().secondary() {
+                    } else if event.modifiers().secondary(cx) {
                         this.toggle_mark(ix, cx);
                     } else {
                         this.clear_marks_and_select(ix, cx);
@@ -10020,7 +10073,7 @@ impl GitPanel {
                         this.apply_range_gesture(anchor_ix, ix);
                         this.selected_entry = Some(ix);
                         cx.notify();
-                    } else if event.modifiers().secondary() {
+                    } else if event.modifiers().secondary(cx) {
                         this.toggle_mark(ix, cx);
                     } else {
                         this.clear_marks();
@@ -17527,13 +17580,35 @@ mod tests {
 
     #[test]
     fn commit_message_prompt_includes_instructions_and_draft() {
-        let prompt = build_commit_message_prompt(Some("Write in Chinese"), "Fix crash\n", "DIFF");
+        let prompt = build_commit_message_prompt(
+            Some("Write in Chinese"),
+            &[
+                "fix: preserve commit context".to_string(),
+                "feat: improve commit generation\n\nRelease Notes:\n\n- Improved commit suggestions"
+                    .to_string(),
+            ],
+            "Fix crash\n",
+            "DIFF",
+        );
         assert!(prompt.contains("<commit_message_instructions>\nWrite in Chinese\n"));
+        assert!(prompt.contains("fix: preserve commit context"));
+        assert!(prompt.contains("- Improved commit suggestions"));
         assert!(prompt.contains("<draft>\nFix crash\n</draft>"));
         assert!(prompt.ends_with("Here are the changes in this commit:\nDIFF"));
 
-        let bare = build_commit_message_prompt(None, "  ", "DIFF");
+        let instructions_index = prompt.find("<commit_message_instructions>").unwrap();
+        let recent_commits_index = prompt.find("<recent_commit_messages>").unwrap();
+        let draft_index = prompt.find("<draft>").unwrap();
+        assert!(instructions_index < recent_commits_index);
+        assert!(recent_commits_index < draft_index);
+        assert!(
+            prompt.find("fix: preserve commit context").unwrap()
+                < prompt.find("feat: improve commit generation").unwrap()
+        );
+
+        let bare = build_commit_message_prompt(None, &[], "  ", "DIFF");
         assert!(!bare.contains("<commit_message_instructions>"));
+        assert!(!bare.contains("<recent_commit_messages>"));
         assert!(!bare.contains("<draft>"));
     }
 }

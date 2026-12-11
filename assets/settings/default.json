@@ -230,6 +230,17 @@
   //  2. Open projects in a new window
   //         "default_open_behavior": "new_window"
   "default_open_behavior": "existing_window",
+  // What to show when opening a new window
+  //
+  // May take 3 values:
+  //  1. Show an empty untitled buffer when opening a new window
+  //         "on_new_window": "empty_tab"
+  //  2. Show the launchpad with recent projects when opening a new window
+  //         "on_new_window": "launchpad"
+  //  3. Open a root-level README in a preview tab when opening a project with no open items.
+  //     Leave the pane empty if no README is found.
+  //         "on_new_window": "readme"
+  "on_new_window": "launchpad",
   // Whether to attempt to restore previous file's state when opening it again.
   // The state is stored per pane.
   // When disabled, defaults are applied instead of the state restoration.

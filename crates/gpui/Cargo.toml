@@ -50,7 +50,6 @@ bitflags.workspace = true
 
 collections.workspace = true
 criterion = { workspace = true, optional = true }
-ctor.workspace = true
 derive_more.workspace = true
 etagere.workspace = true
 futures.workspace = true
@@ -88,7 +87,7 @@ async-channel.workspace = true
 stacksafe = { workspace = true, optional = true }
 strum.workspace = true
 sum_tree.workspace = true
-taffy = "=0.13.0"
+taffy = "=0.15.0"
 thiserror.workspace = true
 tracing.workspace = true
 gpui_util.workspace = true

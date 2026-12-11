@@ -71,6 +71,66 @@ mod tests {
         );
     }
 
+    fn forbidden_objc_dependency_violations(workspace: &Metadata) -> Result<Vec<String>> {
+        let mut violations = Vec::new();
+        let mut reported_dependencies = BTreeSet::new();
+        for package in workspace.workspace_packages() {
+            for dependency in &package.dependencies {
+                let Some((_, reason)) = FORBIDDEN_OBJC_DEPENDENCIES
+                    .iter()
+                    .find(|(name, _)| *name == dependency.name)
+                else {
+                    continue;
+                };
+                violations.push(format!(
+                    "{} directly depends on `{}`; {reason}",
+                    package.name, dependency.name
+                ));
+                reported_dependencies.insert(dependency.name.as_str());
+            }
+        }
+        for package in &workspace.packages {
+            let Some((_, reason)) = FORBIDDEN_OBJC_DEPENDENCIES
+                .iter()
+                .find(|(name, _)| *name == package.name.as_str())
+            else {
+                continue;
+            };
+            if reported_dependencies.insert(package.name.as_str()) {
+                violations.push(format!(
+                    "dependency graph contains `{}`; {reason}",
+                    package.name,
+                ));
+            }
+        }
+
+        let manifest_path = workspace.workspace_root.join("Cargo.toml");
+        let contents = fs::read_to_string(&manifest_path)
+            .with_context(|| format!("failed to read {manifest_path}"))?;
+        let manifest = toml::from_str::<toml::Value>(&contents)
+            .with_context(|| format!("failed to parse {manifest_path}"))?;
+        let dependencies = manifest
+            .get("workspace")
+            .and_then(|workspace| workspace.get("dependencies"))
+            .and_then(toml::Value::as_table);
+        for (alias, dependency) in dependencies.into_iter().flatten() {
+            let name = dependency
+                .get("package")
+                .and_then(toml::Value::as_str)
+                .unwrap_or(alias);
+            let Some((_, reason)) = FORBIDDEN_OBJC_DEPENDENCIES
+                .iter()
+                .find(|(forbidden, _)| *forbidden == name)
+            else {
+                continue;
+            };
+            violations.push(format!(
+                "Cargo.toml [workspace.dependencies]: `{alias}` uses `{name}`; {reason}"
+            ));
+        }
+        Ok(violations)
+    }
+
     fn dependency_path<'a>(
         graph: &BTreeMap<&'a str, BTreeSet<&'a str>>,
         from: &'a str,

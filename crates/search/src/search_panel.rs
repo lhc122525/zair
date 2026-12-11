@@ -960,8 +960,8 @@ impl SearchPanel {
         cx.notify();
     }
 
-    fn dispatch_context(&self, window: &Window) -> KeyContext {
-        let mut context = KeyContext::new_with_defaults();
+    fn dispatch_context(&self, window: &Window, cx: &App) -> KeyContext {
+        let mut context = KeyContext::new_with_defaults(cx.platform_info().os);
         context.add(SEARCH_PANEL_KEY);
         if self.focus_handle.is_focused(window) {
             context.add("menu");
@@ -1608,7 +1608,7 @@ impl Render for SearchPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         v_flex()
             .id("search-panel")
-            .key_context(self.dispatch_context(window))
+            .key_context(self.dispatch_context(window, cx))
             .track_focus(&self.focus_handle)
             .size_full()
             .bg(cx.theme().colors().panel_background)

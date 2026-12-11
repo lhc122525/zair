@@ -1356,7 +1356,7 @@ impl Element for TerminalElement {
                     terminal.set_size(dimensions);
                     terminal.sync(window, cx);
 
-                    if window.modifiers().secondary()
+                    if window.modifiers().secondary(cx)
                         && bounds.contains(&window.mouse_position())
                         && let Some(registered_hover) = self.terminal_view.read(cx).hover.as_ref()
                     {
@@ -1633,7 +1633,7 @@ impl Element for TerminalElement {
                 &layout.content_mode,
                 window,
             );
-            if window.modifiers().secondary()
+            if window.modifiers().secondary(cx)
                 && bounds.contains(&window.mouse_position())
                 && self.terminal_view.read(cx).hover.is_some()
             {

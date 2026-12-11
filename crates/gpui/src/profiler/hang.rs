@@ -462,8 +462,8 @@ mod tests {
 
     use crate::{
         self as gpui, Context, FocusHandle, InteractiveElement, IntoElement, Modifiers,
-        MouseButton, Render, Styled, TestAppContext, VisualTestContext, Window, WindowId, div,
-        point, px,
+        MouseButton, Render, Styled, TestAppContext, VisualTestContext, Window, WindowId, actions,
+        div, point, px,
     };
 
     use crate::profiler::{ActionTiming, FrameTiming, PresentTiming, TaskTiming, YieldTime};
