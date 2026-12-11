@@ -2,6 +2,7 @@
 **/*.proptest-regressions
 **/cargo-target
 **/target
+**/target-claude
 .webrtc-sys/
 **/venv
 **/.direnv
