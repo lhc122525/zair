@@ -27,7 +27,7 @@ use gpui_apple::process_info::{self, ProcessInfoObserver};
 use gpui_util::{ResultExt, new_std_command};
 use itertools::Itertools;
 use objc2::{
-    Encode, MainThreadMarker, class, msg_send,
+    Encode, MainThreadMarker, MainThreadOnly, class, msg_send,
     rc::{Retained, autoreleasepool},
     runtime::{AnyClass, AnyObject, Bool, ClassBuilder, Ivar, Sel},
     sel,
@@ -40,8 +40,8 @@ use objc2_app_kit::{
     NSSavePanel, NSScroller, NSScrollerStyle, NSWorkspace,
 };
 use objc2_foundation::{
-    NSActivityOptions, NSArray, NSBundle, NSError, NSInteger, NSProcessInfo, NSString, NSURL,
-    NSUTF8StringEncoding,
+    NSActivityOptions, NSArray, NSBundle, NSError, NSInteger, NSProcessInfo, NSString, NSUInteger,
+    NSURL, NSUTF8StringEncoding,
 };
 use parking_lot::Mutex;
 use semver::Version;
@@ -1451,7 +1451,7 @@ extern "C-unwind" fn should_terminate(this: &AnyObject, _: Sel, _: *mut AnyObjec
         }
         platform.0.lock().quit.get_or_insert(callback);
     }
-    NSApplicationTerminateReply::NSTerminateNow as NSUInteger
+    NSApplicationTerminateReply::TerminateNow.0
 }
 
 extern "C-unwind" fn will_terminate(this: &AnyObject, _: Sel, _: *mut AnyObject) {

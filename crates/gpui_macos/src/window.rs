@@ -5,7 +5,6 @@ use crate::{
     ns_string, renderer,
 };
 use anyhow::Result;
-use block::ConcreteBlock;
 use block2::RcBlock;
 use dispatch2::DispatchQueue;
 use gpui::{
@@ -28,7 +27,7 @@ use ctor::ctor;
 use futures::channel::oneshot;
 use gpui_util::ResultExt;
 use objc2::{
-    MainThreadMarker, class, msg_send,
+    AnyThread, MainThreadMarker, class, msg_send,
     rc::{Retained, autoreleasepool},
     runtime::{AnyClass, AnyObject, AnyProtocol, Bool, ClassBuilder, Sel},
     sel,
@@ -39,13 +38,13 @@ use objc2::{
 )]
 use objc2_app_kit::NSFilenamesPboardType;
 use objc2_app_kit::{
-    NSAlert, NSAlertStyle, NSAutoresizingMaskOptions, NSBackingStoreType, NSBeep, NSButton,
-    NSDragOperation, NSDraggingContext, NSDraggingImageComponentIconKey, NSEventModifierFlags,
-    NSEventType, NSRequestUserAttentionType, NSScreen, NSTrackingArea, NSTrackingAreaOptions,
-    NSView, NSViewLayerContentsRedrawPolicy, NSVisualEffectBlendingMode, NSVisualEffectMaterial,
-    NSVisualEffectState, NSWindow, NSWindowAnimationBehavior, NSWindowButton,
-    NSWindowCollectionBehavior, NSWindowOcclusionState, NSWindowOrderingMode, NSWindowStyleMask,
-    NSWindowTitleVisibility, NSWorkspace,
+    NSAlert, NSAlertStyle, NSAppearance, NSAutoresizingMaskOptions, NSBackingStoreType, NSBeep,
+    NSButton, NSColor, NSDragOperation, NSDraggingContext, NSDraggingImageComponentIconKey,
+    NSEventModifierFlags, NSEventType, NSRequestUserAttentionType, NSScreen, NSTrackingArea,
+    NSTrackingAreaOptions, NSView, NSViewLayerContentsRedrawPolicy, NSVisualEffectBlendingMode,
+    NSVisualEffectMaterial, NSVisualEffectState, NSWindow, NSWindowAnimationBehavior,
+    NSWindowButton, NSWindowCollectionBehavior, NSWindowOcclusionState, NSWindowOrderingMode,
+    NSWindowStyleMask, NSWindowTitleVisibility,
 };
 use objc2_foundation::{
     NSArray, NSInteger, NSNotFound, NSOperatingSystemVersion, NSPoint, NSProcessInfo, NSRect,
@@ -853,7 +852,8 @@ impl MacWindowState {
         let screen_frame = self
             .native_window()
             .screen()
-            .map_or_default(|screen| screen.visibleFrame());
+            .map(|screen| screen.visibleFrame())
+            .unwrap_or_default();
         bounds.size == rect_to_size(screen_frame)
     }
 
@@ -914,7 +914,8 @@ impl MacWindowState {
         let NSSize { width, height } = self
             .native_window()
             .contentView()
-            .map_or_default(|view| view.frame().size);
+            .map(|view| view.frame().size)
+            .unwrap_or_default();
         size(px(width as f32), px(height as f32))
     }
 
@@ -1022,7 +1023,8 @@ impl MacWindow {
             let target_screen = target_screen.or_else(|| NSScreen::mainScreen(marker));
             let screen_frame = target_screen
                 .as_ref()
-                .map_or_default(|screen| screen.frame());
+                .map(|screen| screen.frame())
+                .unwrap_or_default();
 
             let window_rect = NSRect::new(
                 NSPoint::new(
@@ -2348,8 +2350,8 @@ impl PlatformWindow for MacWindow {
 
                 let url: *mut AnyObject = msg_send![
                     class!(NSURL),
-                    fileURLWithFileSystemRepresentation: path_bytes.as_ptr()
-                    isDirectory: is_directory.to_objc()
+                    fileURLWithFileSystemRepresentation: path_bytes.as_ptr(),
+                    isDirectory: is_directory.to_objc(),
                     relativeToURL: ptr::null_mut::<AnyObject>()
                 ];
 
@@ -2379,7 +2381,7 @@ impl PlatformWindow for MacWindow {
                         .map(|extension| extension.to_string())
                         .unwrap_or_else(|| "public.data".to_string())
                 };
-                let provider = ConcreteBlock::new(move || -> *mut AnyObject {
+                let provider = RcBlock::new(move || -> *mut AnyObject {
                     let component: *mut AnyObject = msg_send![
                         class!(NSDraggingImageComponent),
                         draggingImageComponentWithKey: NSDraggingImageComponentIconKey
@@ -2394,9 +2396,9 @@ impl PlatformWindow for MacWindow {
                     ];
                     msg_send![class!(NSArray), arrayWithObject: component]
                 });
-                let provider = provider.copy();
                 let _: () = msg_send![item, setDraggingFrame: frame];
-                let _: () = msg_send![item, setImageComponentsProvider: provider];
+                // `setImageComponentsProvider:` copies the block, so a borrow is enough.
+                let _: () = msg_send![item, setImageComponentsProvider: &*provider];
                 let _: () = msg_send![dragging_items, addObject: item];
                 let _: () = msg_send![item, release];
             }
@@ -3906,7 +3908,7 @@ unsafe fn remove_layer_background(layer: *mut AnyObject) {
                 if hit == Bool::YES {
                     let radius: *mut AnyObject = msg_send![class!(NSNumber), numberWithDouble: 60.0f64];
                     let _: () =
-                        msg_send![filter, setValue: radius forKey: ns_string("inputRadius")];
+                        msg_send![filter, setValue: radius, forKey: ns_string("inputRadius")];
                     let _: () = msg_send![layer, setFilters: filters];
                     break;
                 }
