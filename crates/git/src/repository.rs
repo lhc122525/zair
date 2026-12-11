@@ -1168,6 +1168,11 @@ pub trait GitRepository: Send + Sync {
         unstaged_sha: String,
     ) -> BoxFuture<'_, Result<()>>;
 
+    /// Creates a checkpoint for the repository.
+    /// Fork extension: detached-commit snapshot of the full worktree (including
+    /// untracked files), captured via the archive checkpoint's unstaged tree.
+    fn checkpoint(&self) -> BoxFuture<'static, Result<GitRepositoryCheckpoint>>;
+
     fn load_commit_template(&self) -> BoxFuture<'_, Result<Option<GitCommitTemplate>>>;
 
     fn default_branch(
@@ -1277,6 +1282,57 @@ impl RefEdit {
 }
 
 impl RealGitRepository {
+    /// Captures the staged and unstaged state as two detached commits without
+    /// moving any branch. Shared by `create_archive_checkpoint` and the
+    /// fork-only `checkpoint`, which both own their `GitBinary`.
+    async fn archive_checkpoint_with(git: Result<GitBinary>) -> Result<(String, String)> {
+        let mut git = git?.envs(checkpoint_author_envs());
+        let head_sha = git
+            .run(&["rev-parse", "HEAD"])
+            .await
+            .context("failed to read HEAD")?;
+
+        // Capture the staged state: write-tree reads the current index
+        let staged_tree = git
+            .run(&["write-tree"])
+            .await
+            .context("failed to write staged tree")?;
+        let staged_sha = git
+            .run(&[
+                "commit-tree",
+                &staged_tree,
+                "-p",
+                &head_sha,
+                "-m",
+                "WIP staged",
+            ])
+            .await
+            .context("failed to create staged commit")?;
+
+        // Capture the full state (staged + unstaged + untracked) using
+        // a temporary index so we don't disturb the real one.
+        let unstaged_sha = git
+            .with_temp_index(async |git| {
+                git.run(&["add", "--all"]).await?;
+                let full_tree = git.run(&["write-tree"]).await?;
+                let sha = git
+                    .run(&[
+                        "commit-tree",
+                        &full_tree,
+                        "-p",
+                        &staged_sha,
+                        "-m",
+                        "WIP unstaged",
+                    ])
+                    .await?;
+                Ok(sha)
+            })
+            .await
+            .context("failed to create unstaged commit")?;
+
+        Ok((staged_sha, unstaged_sha))
+    }
+
     pub fn new(
         dotgit_path: &Path,
         bundled_git_binary_path: Option<PathBuf>,
@@ -3499,54 +3555,21 @@ impl GitRepository for RealGitRepository {
     fn create_archive_checkpoint(&self) -> BoxFuture<'_, Result<(String, String)>> {
         let git = self.git_binary_in_worktree();
         self.executor
-            .spawn(async move {
-                let mut git = git?.envs(checkpoint_author_envs());
-                let head_sha = git
-                    .run(&["rev-parse", "HEAD"])
-                    .await
-                    .context("failed to read HEAD")?;
-
-                // Capture the staged state: write-tree reads the current index
-                let staged_tree = git
-                    .run(&["write-tree"])
-                    .await
-                    .context("failed to write staged tree")?;
-                let staged_sha = git
-                    .run(&[
-                        "commit-tree",
-                        &staged_tree,
-                        "-p",
-                        &head_sha,
-                        "-m",
-                        "WIP staged",
-                    ])
-                    .await
-                    .context("failed to create staged commit")?;
-
-                // Capture the full state (staged + unstaged + untracked) using
-                // a temporary index so we don't disturb the real one.
-                let unstaged_sha = git
-                    .with_temp_index(async |git| {
-                        git.run(&["add", "--all"]).await?;
-                        let full_tree = git.run(&["write-tree"]).await?;
-                        let sha = git
-                            .run(&[
-                                "commit-tree",
-                                &full_tree,
-                                "-p",
-                                &staged_sha,
-                                "-m",
-                                "WIP unstaged",
-                            ])
-                            .await?;
-                        Ok(sha)
-                    })
-                    .await
-                    .context("failed to create unstaged commit")?;
-
-                Ok((staged_sha, unstaged_sha))
-            })
+            .spawn(Self::archive_checkpoint_with(git))
             .boxed()
+    }
+
+    fn checkpoint(&self) -> BoxFuture<'static, Result<GitRepositoryCheckpoint>> {
+        let git = self.git_binary_in_worktree();
+        let executor = self.executor.clone();
+        async move {
+            let (_, unstaged_sha) =
+                executor.spawn(RealGitRepository::archive_checkpoint_with(git)).await?;
+            let commit_sha =
+                Oid::from_str(&unstaged_sha).context("invalid unstaged checkpoint sha")?;
+            Ok(GitRepositoryCheckpoint { commit_sha })
+        }
+        .boxed()
     }
 
     fn restore_archive_checkpoint(

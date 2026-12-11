@@ -1512,6 +1512,23 @@ impl GitRepository for FakeGitRepository {
         .boxed()
     }
 
+    fn checkpoint(&self) -> BoxFuture<'static, Result<GitRepositoryCheckpoint>> {
+        let executor = self.executor.clone();
+        let fs = self.fs.clone();
+        let checkpoints = self.checkpoints.clone();
+        let repository_dir_path = self.repository_dir_path.parent().map(Path::to_path_buf);
+        async move {
+            executor.simulate_random_delay().await;
+            let repository_dir_path =
+                repository_dir_path.context("repository dir has no parent")?;
+            let oid = Oid::random(&mut *executor.rng().lock());
+            let entry = fs.entry(&repository_dir_path)?;
+            checkpoints.lock().insert(oid, entry);
+            Ok(GitRepositoryCheckpoint { commit_sha: oid })
+        }
+        .boxed()
+    }
+
     fn restore_checkpoint_paths(
         &self,
         checkpoint: GitRepositoryCheckpoint,
