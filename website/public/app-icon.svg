@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><mask id="c"><rect width="1024" height="1024" fill="#fff"/><path d="M500 342h24v214l-12 24-12-24z"/></mask><g fill="#F0EEF4" mask="url(#c)" transform="translate(0 38)"><path d="m470 476-92-82-66-40-72-86-42-92 54-24 48 104 34 30 10-112 58 4-18 166 116 82-30 50z"/><path d="m554 476 92-82 66-40 72-86 42-92-54-24-48 104-34 30-10-112-58 4 18 166-116 82 30 50z"/><path d="m438 412-118-54 28 114 92 38 20-56-22-42z"/><path d="m586 412 118-54-28 114-92 38-20-56 22-42z"/><path d="m512 300-92 94 22 252 70 150 70-150 22-252-92-94z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Faceted Z mark with caret</title>
+
+  <!-- Dark rounded tile, transparent outside the corners. -->
+  <path
+    fill="#181a21"
+    d="M292 64C160 64 64 160 64 292v440c0 132 96 228 228 228h440c132 0 228-96 228-228V292C960 160 864 64 732 64H292Z"
+  />
+
+  <!-- Both terminals are cut parallel to the diagonal so the mark reads as one blade. -->
+  <path
+    fill="#F0EEF4"
+    d="M347 226H756V322L444 702H756L677 798H268V702L580 322H268Z"
+  />
+
+  <!-- Editor caret cut into the diagonal, the shared DNA with the Zair mark. -->
+  <path fill="#181a21" d="M499 445h26v134l-13 26-13-26Z" />
+</svg>
