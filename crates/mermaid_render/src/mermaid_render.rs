@@ -759,7 +759,7 @@ mod tests {
 
     #[test]
     fn edge_labels_stay_clear_of_nodes_and_each_other() {
-        let donations = "flowchart TD\n    Donor[Donor] -->|card, one-time or monthly| OC[Wu on Open Collective]\n    OC --> Host[Open Source Collective]\n    Host -->|keeps host fee| Fee[Host fee]\n    Host -->|holds the rest| Balance[Wu balance]\n    Maintainer[Maintainer] -->|submits expense| Balance\n    Balance -->|bank transfer via Wise| Bank[Pakistani bank account, PKR]\n";
+        let donations = "flowchart TD\n    Donor[Donor] -->|card, one-time or monthly| OC[Zair on Open Collective]\n    OC --> Host[Open Source Collective]\n    Host -->|keeps host fee| Fee[Host fee]\n    Host -->|holds the rest| Balance[Zair balance]\n    Maintainer[Maintainer] -->|submits expense| Balance\n    Balance -->|bank transfer via Wise| Bank[Pakistani bank account, PKR]\n";
         let sideways = "flowchart LR\n    A[Client] -->|sends a long request| B[Server]\n    B -->|replies| C[Cache]\n    C -->|stores the answer| D[Disk]";
         for source in [donations, sideways, FLOWCHART] {
             let options = render_options(source, &Palette::new(&dark_theme()));

@@ -75,7 +75,7 @@ fn developer_page() -> SettingsPage {
     items.push(SettingsPageItem::SettingItem(SettingItem {
         title: n!("Performance Profiler"),
         description: n!(
-            "Collect timing data for foreground and background executor tasks so they can be inspected via `wu: open performance profiler`. May lead to increased memory usage."
+            "Collect timing data for foreground and background executor tasks so they can be inspected via `zair: open performance profiler`. May lead to increased memory usage."
         ),
         field: Box::new(SettingField {
             json_path: Some("instrumentation.performance_profiler.enabled"),
@@ -222,7 +222,7 @@ fn general_page(cx: &App) -> SettingsPage {
             }),
             SettingsPageItem::SettingItem(SettingItem {
                 title: n!("CLI Default Open Behavior"),
-                description: n!("How `wu <path>` opens directories when no flag is specified."),
+                description: n!("How `zair <path>` opens directories when no flag is specified."),
                 field: Box::new(SettingField {
                     json_path: Some("cli_default_open_behavior"),
                     pick: |settings_content| {
@@ -1477,7 +1477,7 @@ fn keymap_page() -> SettingsPage {
                     original_window
                         .update(cx, |_workspace, original_window, cx| {
                             original_window
-                                .dispatch_action(wu_actions::OpenKeymap.boxed_clone(), cx);
+                                .dispatch_action(zair_actions::OpenKeymap.boxed_clone(), cx);
                             original_window.activate_window();
                         })
                         .ok();

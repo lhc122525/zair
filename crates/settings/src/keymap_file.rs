@@ -1709,7 +1709,7 @@ mod tests {
                 [
                     {
                         "unbind": {
-                            "ctrl-a": ["wu::Unbind", "test_keymap_file::StringAction"]
+                            "ctrl-a": ["zair::Unbind", "test_keymap_file::StringAction"]
                         }
                     }
                 ]
@@ -1724,7 +1724,7 @@ mod tests {
                 assert!(
                     error_message
                         .0
-                        .contains("can't use `\"wu::Unbind\"` as an unbind target.")
+                        .contains("can't use `\"zair::Unbind\"` as an unbind target.")
                 );
             }
             other => panic!("expected SomeFailedToLoad, got {other:?}"),
@@ -1822,14 +1822,14 @@ mod tests {
             "[]",
             KeybindUpdateOperation::add(KeybindUpdateTarget {
                 keystrokes: &parse_keystrokes("ctrl-a"),
-                action_name: "wu::SomeAction",
+                action_name: "zair::SomeAction",
                 context: None,
                 action_arguments: None,
             }),
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -1840,14 +1840,14 @@ mod tests {
             "[]",
             KeybindUpdateOperation::add(KeybindUpdateTarget {
                 keystrokes: &parse_keystrokes("\\ a"),
-                action_name: "wu::SomeAction",
+                action_name: "zair::SomeAction",
                 context: None,
                 action_arguments: None,
             }),
             r#"[
                 {
                     "bindings": {
-                        "\\ a": "wu::SomeAction"
+                        "\\ a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -1858,14 +1858,14 @@ mod tests {
             "[]",
             KeybindUpdateOperation::add(KeybindUpdateTarget {
                 keystrokes: &parse_keystrokes("ctrl-a"),
-                action_name: "wu::SomeAction",
+                action_name: "zair::SomeAction",
                 context: None,
                 action_arguments: Some(""),
             }),
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -1876,26 +1876,26 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
             .unindent(),
             KeybindUpdateOperation::add(KeybindUpdateTarget {
                 keystrokes: &parse_keystrokes("ctrl-b"),
-                action_name: "wu::SomeOtherAction",
+                action_name: "zair::SomeOtherAction",
                 context: None,
                 action_arguments: None,
             }),
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 },
                 {
                     "bindings": {
-                        "ctrl-b": "wu::SomeOtherAction"
+                        "ctrl-b": "zair::SomeOtherAction"
                     }
                 }
             ]"#
@@ -1906,27 +1906,27 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
             .unindent(),
             KeybindUpdateOperation::add(KeybindUpdateTarget {
                 keystrokes: &parse_keystrokes("ctrl-b"),
-                action_name: "wu::SomeOtherAction",
+                action_name: "zair::SomeOtherAction",
                 context: None,
                 action_arguments: Some(r#"{"foo": "bar"}"#),
             }),
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 },
                 {
                     "bindings": {
                         "ctrl-b": [
-                            "wu::SomeOtherAction",
+                            "zair::SomeOtherAction",
                             {
                                 "foo": "bar"
                             }
@@ -1941,28 +1941,28 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
             .unindent(),
             KeybindUpdateOperation::add(KeybindUpdateTarget {
                 keystrokes: &parse_keystrokes("ctrl-b"),
-                action_name: "wu::SomeOtherAction",
+                action_name: "zair::SomeOtherAction",
                 context: Some("Zed > Editor && some_condition = true"),
                 action_arguments: Some(r#"{"foo": "bar"}"#),
             }),
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 },
                 {
                     "context": "Zed > Editor && some_condition = true",
                     "bindings": {
                         "ctrl-b": [
-                            "wu::SomeOtherAction",
+                            "zair::SomeOtherAction",
                             {
                                 "foo": "bar"
                             }
@@ -1977,7 +1977,7 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -1985,13 +1985,13 @@ mod tests {
             KeybindUpdateOperation::Replace {
                 target: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-a"),
-                    action_name: "wu::SomeAction",
+                    action_name: "zair::SomeAction",
                     context: None,
                     action_arguments: None,
                 },
                 source: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-b"),
-                    action_name: "wu::SomeOtherAction",
+                    action_name: "zair::SomeOtherAction",
                     context: None,
                     action_arguments: Some(r#"{"foo": "bar"}"#),
                 },
@@ -2000,13 +2000,13 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 },
                 {
                     "bindings": {
                         "ctrl-b": [
-                            "wu::SomeOtherAction",
+                            "zair::SomeOtherAction",
                             {
                                 "foo": "bar"
                             }
@@ -2015,7 +2015,7 @@ mod tests {
                 },
                 {
                     "unbind": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -2028,7 +2028,7 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -2036,13 +2036,13 @@ mod tests {
             KeybindUpdateOperation::Replace {
                 target: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-a"),
-                    action_name: "wu::SomeAction",
+                    action_name: "zair::SomeAction",
                     context: None,
                     action_arguments: None,
                 },
                 source: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-a"),
-                    action_name: "wu::SomeOtherAction",
+                    action_name: "zair::SomeOtherAction",
                     context: None,
                     action_arguments: None,
                 },
@@ -2051,12 +2051,12 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 },
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeOtherAction"
+                        "ctrl-a": "zair::SomeOtherAction"
                     }
                 }
             ]"#
@@ -2070,7 +2070,7 @@ mod tests {
                 {
                     "context": "SomeContext",
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -2078,13 +2078,13 @@ mod tests {
             KeybindUpdateOperation::Replace {
                 target: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-a"),
-                    action_name: "wu::SomeAction",
+                    action_name: "zair::SomeAction",
                     context: Some("SomeContext"),
                     action_arguments: None,
                 },
                 source: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-b"),
-                    action_name: "wu::SomeOtherAction",
+                    action_name: "zair::SomeOtherAction",
                     context: Some("SomeContext"),
                     action_arguments: None,
                 },
@@ -2094,19 +2094,19 @@ mod tests {
                 {
                     "context": "SomeContext",
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 },
                 {
                     "context": "SomeContext",
                     "bindings": {
-                        "ctrl-b": "wu::SomeOtherAction"
+                        "ctrl-b": "zair::SomeOtherAction"
                     }
                 },
                 {
                     "context": "SomeContext",
                     "unbind": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -2117,7 +2117,7 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "a": "wu::SomeAction"
+                        "a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -2125,13 +2125,13 @@ mod tests {
             KeybindUpdateOperation::Replace {
                 target: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("a"),
-                    action_name: "wu::SomeAction",
+                    action_name: "zair::SomeAction",
                     context: None,
                     action_arguments: None,
                 },
                 source: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-b"),
-                    action_name: "wu::SomeOtherAction",
+                    action_name: "zair::SomeOtherAction",
                     context: None,
                     action_arguments: Some(r#"{"foo": "bar"}"#),
                 },
@@ -2141,7 +2141,7 @@ mod tests {
                 {
                     "bindings": {
                         "ctrl-b": [
-                            "wu::SomeOtherAction",
+                            "zair::SomeOtherAction",
                             {
                                 "foo": "bar"
                             }
@@ -2156,7 +2156,7 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "\\ a": "wu::SomeAction"
+                        "\\ a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -2164,13 +2164,13 @@ mod tests {
             KeybindUpdateOperation::Replace {
                 target: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("\\ a"),
-                    action_name: "wu::SomeAction",
+                    action_name: "zair::SomeAction",
                     context: None,
                     action_arguments: None,
                 },
                 source: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("\\ b"),
-                    action_name: "wu::SomeOtherAction",
+                    action_name: "zair::SomeOtherAction",
                     context: None,
                     action_arguments: Some(r#"{"foo": "bar"}"#),
                 },
@@ -2180,7 +2180,7 @@ mod tests {
                 {
                     "bindings": {
                         "\\ b": [
-                            "wu::SomeOtherAction",
+                            "zair::SomeOtherAction",
                             {
                                 "foo": "bar"
                             }
@@ -2195,7 +2195,7 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "\\ a": "wu::SomeAction"
+                        "\\ a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -2203,13 +2203,13 @@ mod tests {
             KeybindUpdateOperation::Replace {
                 target: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("\\ a"),
-                    action_name: "wu::SomeAction",
+                    action_name: "zair::SomeAction",
                     context: None,
                     action_arguments: None,
                 },
                 source: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("\\ a"),
-                    action_name: "wu::SomeAction",
+                    action_name: "zair::SomeAction",
                     context: None,
                     action_arguments: None,
                 },
@@ -2218,7 +2218,7 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "\\ a": "wu::SomeAction"
+                        "\\ a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -2229,7 +2229,7 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 }
             ]"#
@@ -2237,13 +2237,13 @@ mod tests {
             KeybindUpdateOperation::Replace {
                 target: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-a"),
-                    action_name: "wu::SomeNonexistentAction",
+                    action_name: "zair::SomeNonexistentAction",
                     context: None,
                     action_arguments: None,
                 },
                 source: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-b"),
-                    action_name: "wu::SomeOtherAction",
+                    action_name: "zair::SomeOtherAction",
                     context: None,
                     action_arguments: None,
                 },
@@ -2252,12 +2252,12 @@ mod tests {
             r#"[
                 {
                     "bindings": {
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                     }
                 },
                 {
                     "bindings": {
-                        "ctrl-b": "wu::SomeOtherAction"
+                        "ctrl-b": "zair::SomeOtherAction"
                     }
                 }
             ]"#
@@ -2269,7 +2269,7 @@ mod tests {
                 {
                     "bindings": {
                         // some comment
-                        "ctrl-a": "wu::SomeAction"
+                        "ctrl-a": "zair::SomeAction"
                         // some other comment
                     }
                 }
@@ -2278,13 +2278,13 @@ mod tests {
             KeybindUpdateOperation::Replace {
                 target: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-a"),
-                    action_name: "wu::SomeAction",
+                    action_name: "zair::SomeAction",
                     context: None,
                     action_arguments: None,
                 },
                 source: KeybindUpdateTarget {
                     keystrokes: &parse_keystrokes("ctrl-b"),
-                    action_name: "wu::SomeOtherAction",
+                    action_name: "zair::SomeOtherAction",
                     context: None,
                     action_arguments: Some(r#"{"foo": "bar"}"#),
                 },
@@ -2295,7 +2295,7 @@ mod tests {
                     "bindings": {
                         // some comment
                         "ctrl-b": [
-                            "wu::SomeOtherAction",
+                            "zair::SomeOtherAction",
                             {
                                 "foo": "bar"
                             }

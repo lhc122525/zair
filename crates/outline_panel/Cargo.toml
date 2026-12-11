@@ -40,7 +40,7 @@ ui.workspace = true
 util.workspace = true
 workspace.workspace = true
 worktree.workspace = true
-wu_actions.workspace = true
+zair_actions.workspace = true
 
 [dev-dependencies]
 buffer_diff.workspace = true

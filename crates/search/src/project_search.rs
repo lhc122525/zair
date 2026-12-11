@@ -233,7 +233,7 @@ pub fn init(cx: &mut App) {
             cx.notify();
         });
         workspace.register_action(
-            move |workspace, action: &wu_actions::search::NewSearchInDirectory, window, cx| {
+            move |workspace, action: &zair_actions::search::NewSearchInDirectory, window, cx| {
                 ProjectSearchView::new_search_with_filter(
                     workspace,
                     action.directory.clone(),
@@ -5097,7 +5097,7 @@ pub mod tests {
         window
             .update(cx, |_, window, cx| {
                 window.dispatch_action(
-                    Box::new(wu_actions::search::NewSearchInDirectory { directory }),
+                    Box::new(zair_actions::search::NewSearchInDirectory { directory }),
                     cx,
                 );
             })

@@ -14,7 +14,7 @@ pub fn register(workspace: &mut Workspace) {
 
 pub fn open(
     workspace: &mut Workspace,
-    _: &wu_actions::git::SelectRepo,
+    _: &zair_actions::git::SelectRepo,
     window: &mut Window,
     cx: &mut Context<Workspace>,
 ) {

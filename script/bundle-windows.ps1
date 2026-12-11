@@ -58,14 +58,14 @@ if ($vsDevShell) {
 $workspace = (Resolve-Path "$PSScriptRoot\..").Path
 $env:ZED_WORKSPACE = $workspace
 
-Push-Location -Path "$workspace\crates\wu"
+Push-Location -Path "$workspace\crates\zair"
 $channel = Get-Content "RELEASE_CHANNEL"
 $env:ZED_RELEASE_CHANNEL = $channel
 $env:RELEASE_CHANNEL = $channel
 Pop-Location
 
 if ([string]::IsNullOrWhiteSpace($env:RELEASE_VERSION)) {
-    $cargoToml = Get-Content "$workspace\crates\wu\Cargo.toml"
+    $cargoToml = Get-Content "$workspace\crates\zair\Cargo.toml"
     $env:RELEASE_VERSION = ($cargoToml | Select-String -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches.Groups[1].Value
 }
 
@@ -76,7 +76,7 @@ function PrepareForBundle {
         Remove-Item -Path "$innoDir" -Recurse -Force
     }
     New-Item -Path "$innoDir" -ItemType Directory -Force
-    Copy-Item -Path "$workspace\crates\wu\resources\windows\*" -Destination "$innoDir" -Recurse -Force
+    Copy-Item -Path "$workspace\crates\zair\resources\windows\*" -Destination "$innoDir" -Recurse -Force
     New-Item -Path "$innoDir\make_appx" -ItemType Directory -Force
     New-Item -Path "$innoDir\appx" -ItemType Directory -Force
     New-Item -Path "$innoDir\bin" -ItemType Directory -Force
@@ -89,10 +89,10 @@ function GenerateLicenses {
     . $PSScriptRoot/generate-licenses.ps1
 }
 
-function BuildWuAndItsFriends {
+function BuildZairAndItsFriends {
     Write-Output "Building Zair and its friends, for channel: $channel"
-    cargo --config .cargo/bundle-config.toml build --release --package wu --package cli --package auto_update_helper --target $target
-    Copy-Item -Path ".\$CargoOutDir\wu.exe" -Destination "$innoDir\Wu.exe" -Force
+    cargo --config .cargo/bundle-config.toml build --release --package zair --package cli --package auto_update_helper --target $target
+    Copy-Item -Path ".\$CargoOutDir\zair.exe" -Destination "$innoDir\Zair.exe" -Force
     Copy-Item -Path ".\$CargoOutDir\cli.exe" -Destination "$innoDir\cli.exe" -Force
     Copy-Item -Path ".\$CargoOutDir\auto_update_helper.exe" -Destination "$innoDir\auto_update_helper.exe" -Force
     switch ($channel) {
@@ -111,7 +111,7 @@ function BuildRemoteServer {
     cargo --config .cargo/bundle-config.toml build --release --package remote_server --target $target
 
     $remoteServerSrc = (Resolve-Path ".\$CargoOutDir\remote_server.exe").Path
-    $remoteServerDst = "$workspace\target\wu-remote-server-windows-$Architecture.gz"
+    $remoteServerDst = "$workspace\target\zair-remote-server-windows-$Architecture.gz"
     Write-Output "Compressing remote_server to $remoteServerDst"
 
     $input = [System.IO.File]::OpenRead($remoteServerSrc)
@@ -155,8 +155,8 @@ function DownloadConpty {
 function CollectFiles {
     Move-Item -Path "$innoDir\zed_explorer_command_injector.appx" -Destination "$innoDir\appx\zed_explorer_command_injector.appx" -Force
     Move-Item -Path "$innoDir\zed_explorer_command_injector.dll" -Destination "$innoDir\appx\zed_explorer_command_injector.dll" -Force
-    Move-Item -Path "$innoDir\cli.exe" -Destination "$innoDir\bin\wu.exe" -Force
-    Move-Item -Path "$innoDir\zed.sh" -Destination "$innoDir\bin\wu" -Force
+    Move-Item -Path "$innoDir\cli.exe" -Destination "$innoDir\bin\zair.exe" -Force
+    Move-Item -Path "$innoDir\zed.sh" -Destination "$innoDir\bin\zair" -Force
     Move-Item -Path "$innoDir\auto_update_helper.exe" -Destination "$innoDir\tools\auto_update_helper.exe" -Force
     if($Architecture -eq "aarch64") {
         New-Item -Type Directory -Path "$innoDir\arm64" -Force
@@ -174,24 +174,24 @@ function CollectFiles {
 }
 
 function BuildInstaller {
-    $issFilePath = "$innoDir\wu.iss"
+    $issFilePath = "$innoDir\zair.iss"
     switch ($channel) {
         "stable" {
             $appId = "{{9BDBDF5C-B3B7-4F80-B831-98CFF7361C8A}"
-            # Wu used Zed's AppId before it got its own, so installs from then are registered under it.
+            # Zair used Zed's AppId before it got its own, so installs from then are registered under it.
             $oldAppId = "2DB0DA96-CA55-49BB-AF4F-64AF36A86712"
             $appIconName = "app-icon"
             $appName = "Zair"
             $appDisplayName = "Zair"
             $appSetupName = "Zair-$Architecture"
             # Must match `app_identifier()` in crates/release_channel/src/lib.rs plus the "-Instance-Mutex" suffix
-            # used by crates/wu/src/wu/windows_only_instance.rs.
-            $appMutex = "Wu-Editor-Stable-Instance-Mutex"
-            $appExeName = "Wu"
-            $regValueName = "Wu"
-            $appUserId = "Farshed.Wu"
+            # used by crates/zair/src/zair/windows_only_instance.rs.
+            $appMutex = "Zair-Editor-Stable-Instance-Mutex"
+            $appExeName = "Zair"
+            $regValueName = "Zair"
+            $appUserId = "Farshed.Zair"
             $appShellNameShort = "Z&air"
-            $appAppxFullName = "Farshed.Wu_1.0.0.0_neutral__japxn1gcva8rg"
+            $appAppxFullName = "Farshed.Zair_1.0.0.0_neutral__japxn1gcva8rg"
         }
         "dev" {
             $appId = "{{3EF9FC05-FE00-4BD0-941C-21F3BA4E6952}"
@@ -200,12 +200,12 @@ function BuildInstaller {
             $appName = "Zair Dev"
             $appDisplayName = "Zair Dev"
             $appSetupName = "Zair-$Architecture"
-            $appMutex = "Wu-Editor-Dev-Instance-Mutex"
-            $appExeName = "Wu"
-            $regValueName = "WuDev"
-            $appUserId = "Farshed.Wu.Dev"
+            $appMutex = "Zair-Editor-Dev-Instance-Mutex"
+            $appExeName = "Zair"
+            $regValueName = "ZairDev"
+            $appUserId = "Farshed.Zair.Dev"
             $appShellNameShort = "Z&air Dev"
-            $appAppxFullName = "Farshed.Wu_1.0.0.0_neutral__japxn1gcva8rg"
+            $appAppxFullName = "Farshed.Zair_1.0.0.0_neutral__japxn1gcva8rg"
         }
         default {
             Write-Error "can't bundle installer for $channel."
@@ -261,7 +261,7 @@ function BuildInstaller {
 Push-Location $workspace
 PrepareForBundle
 GenerateLicenses
-BuildWuAndItsFriends
+BuildZairAndItsFriends
 BuildRemoteServer
 MakeAppx
 DownloadAMDGpuServices

@@ -42,9 +42,9 @@ jobs:
       - name: Check that the tag matches the crate version
         if: github.event_name == 'push'
         run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/wu/Cargo.toml | head -1)
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/zair/Cargo.toml | head -1)
           if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
-            echo "Tag ${GITHUB_REF_NAME} does not match crates/wu/Cargo.toml version ${version}"
+            echo "Tag ${GITHUB_REF_NAME} does not match crates/zair/Cargo.toml version ${version}"
             exit 1
           fi
       - name: Check that the changelog has entries for this version
@@ -93,7 +93,7 @@ jobs:
       - name: Install lld
         run: brew install lld
       - name: Use the stable release channel
-        run: echo stable > crates/wu/RELEASE_CHANNEL
+        run: echo stable > crates/zair/RELEASE_CHANNEL
       # With MACOS_CERTIFICATE alone the bundle is signed but not notarized.
       # Without it the bundle is ad-hoc signed.
       - name: Prepare provisioning profile
@@ -117,18 +117,18 @@ jobs:
         run: script/bundle-mac ${{ matrix.arch }}-apple-darwin
       - name: Check that every string and command has its Chinese text
         if: matrix.arch == 'aarch64'
-        run: script/check-translations --binary target/aarch64-apple-darwin/release/wu
+        run: script/check-translations --binary target/aarch64-apple-darwin/release/zair
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.arch }}
           path: |
-            target/${{ matrix.arch }}-apple-darwin/release/Wu-${{ matrix.arch }}.dmg
-            target/wu-remote-server-macos-${{ matrix.arch }}.gz
+            target/${{ matrix.arch }}-apple-darwin/release/Zair-${{ matrix.arch }}.dmg
+            target/zair-remote-server-macos-${{ matrix.arch }}.gz
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.arch }}-dsym
-          path: target/${{ matrix.arch }}-apple-darwin/release/Wu.dSYM.zip
+          path: target/${{ matrix.arch }}-apple-darwin/release/Zair.dSYM.zip
           if-no-files-found: error
 
   bundle_linux:
@@ -150,15 +150,15 @@ jobs:
       - name: Install Rust toolchain
         run: rustup show
       - name: Use the stable release channel
-        run: echo stable > crates/wu/RELEASE_CHANNEL
+        run: echo stable > crates/zair/RELEASE_CHANNEL
       - name: Bundle
         run: ./script/bundle-linux
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ matrix.arch }}
           path: |
-            target/release/wu-linux-${{ matrix.arch }}.tar.gz
-            target/wu-remote-server-linux-${{ matrix.arch }}.gz
+            target/release/zair-linux-${{ matrix.arch }}.tar.gz
+            target/zair-remote-server-linux-${{ matrix.arch }}.gz
           if-no-files-found: error
 
   bundle_windows:
@@ -171,7 +171,7 @@ jobs:
       - name: Install Rust toolchain
         run: rustup show
       - name: Use the stable release channel
-        run: Set-Content -Path crates/wu/RELEASE_CHANNEL -Value stable -NoNewline
+        run: Set-Content -Path crates/zair/RELEASE_CHANNEL -Value stable -NoNewline
         shell: pwsh
       - name: Bundle
         run: script/bundle-windows.ps1 -Architecture x86_64
@@ -180,8 +180,8 @@ jobs:
         with:
           name: windows-x86_64
           path: |
-            target/Wu-x86_64.exe
-            target/wu-remote-server-windows-x86_64.gz
+            target/Zair-x86_64.exe
+            target/zair-remote-server-windows-x86_64.gz
           if-no-files-found: error
 
   release:

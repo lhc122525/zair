@@ -32,7 +32,7 @@ ui.workspace = true
 urlencoding.workspace = true
 util.workspace = true
 workspace.workspace = true
-wu_actions.workspace = true
+zair_actions.workspace = true
 
 [dev-dependencies]
 buffer_diff.workspace = true

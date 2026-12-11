@@ -17,8 +17,8 @@ use crate::{
     theme_preview::{ThemePreviewStyle, ThemePreviewTile},
 };
 
-const LIGHT_THEMES: [&str; 3] = ["Wu Light", "Catppuccin Latte", "One Light"];
-const DARK_THEMES: [&str; 3] = ["Wu Dark", "Catppuccin Mocha", "One Dark"];
+const LIGHT_THEMES: [&str; 3] = ["Zair Light", "Catppuccin Latte", "One Light"];
+const DARK_THEMES: [&str; 3] = ["Zair Dark", "Catppuccin Mocha", "One Dark"];
 const FAMILY_NAMES: [SharedString; 3] = [
     SharedString::new_static("Zair"),
     SharedString::new_static("Catppuccin"),
@@ -237,7 +237,7 @@ fn render_base_keymap_section(tab_index: &mut isize, cx: &mut App) -> impl IntoE
         ToggleButtonGroup::two_rows(
             "base_keymap_selection",
             [
-                ToggleButtonWithIcon::new("Zair", IconName::Wu, |_, _, cx| {
+                ToggleButtonWithIcon::new("Zair", IconName::Zair, |_, _, cx| {
                     write_keymap_base(BaseKeymap::Zed, cx);
                 }),
                 ToggleButtonWithIcon::new("VS Code", IconName::EditorVsCode, |_, _, cx| {
@@ -400,7 +400,7 @@ fn render_install_cli_section(tab_index: &mut isize) -> impl IntoElement {
                 .child(Label::new(t!("Terminal Command")))
                 .child(
                     Label::new(t!(
-                        "Open files and folders from the terminal with the wu command"
+                        "Open files and folders from the terminal with the zair command"
                     ))
                     .color(Color::Muted),
                 ),

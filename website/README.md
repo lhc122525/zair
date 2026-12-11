@@ -1,6 +1,6 @@
-# Wu website
+# Zair website
 
-The site at [wu.dstrml.org](https://wu.dstrml.org). React and Tailwind, prerendered to static HTML with Bun.
+The site at [zair.dstrml.org](https://zair.dstrml.org). React and Tailwind, prerendered to static HTML with Bun.
 
 ```sh
 bun install

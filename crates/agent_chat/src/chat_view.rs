@@ -35,7 +35,7 @@ use gpui::Font;
 use theme_settings::ThemeSettings;
 use collections::{HashMap, HashSet};
 use editor::{Editor, EditorEvent};
-use wu_actions::editor::{MoveDown, MoveUp};
+use zair_actions::editor::{MoveDown, MoveUp};
 use gpui::{
     Anchor, Animation, AnimationExt as _, AnyElement, App, Bounds, ClipboardItem, ContentMask,
     Context, Entity, EventEmitter, FillOptions, FillRule, FocusHandle, Focusable, FontWeight,
@@ -6386,7 +6386,7 @@ mod tests {
     }
 
     #[gpui::test]
-    async fn slash_menu_inserts_agent_commands_and_runs_wu_commands(cx: &mut TestAppContext) {
+    async fn slash_menu_inserts_agent_commands_and_runs_zair_commands(cx: &mut TestAppContext) {
         cx.update(|cx| {
             workspace::AppState::test(cx);
             editor::init(cx);

@@ -217,7 +217,7 @@ impl Component for AlertModal {
                             )
                             .child(
                                 "Untrusted workspaces are opened in Restricted Mode to protect your system.
-Review .wu/settings.json for any extensions or commands configured by this project.",
+Review .zair/settings.json for any extensions or commands configured by this project.",
                             )
                             .child(
                                 v_flex()

@@ -13,7 +13,7 @@ use util::ResultExt;
 use workspace::{ModalView, Workspace, ui::HighlightedLabel};
 
 actions!(
-    wu,
+    zair,
     [
         /// Toggles the base keymap selector modal.
         ToggleBaseKeymapSelector

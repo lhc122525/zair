@@ -23,7 +23,7 @@ pub(crate) fn home_dir() -> Option<PathBuf> {
 
 // The CLIs walk their working folder on startup; from Zair's `/` that reaches Desktop, Photos and friends.
 pub(crate) fn scratch_dir() -> PathBuf {
-    let dir = std::env::temp_dir().join("wu-agent");
+    let dir = std::env::temp_dir().join("zair-agent");
     match std::fs::create_dir_all(&dir) {
         Ok(()) => dir,
         Err(error) => {

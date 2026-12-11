@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-/// An MCP server as configured for one of the agents Wu drives.
+/// An MCP server as configured for one of the agents Zair drives.
 ///
-/// Wu never connects to these servers itself: Claude Code and Codex read
+/// Zair never connects to these servers itself: Claude Code and Codex read
 /// their own configuration files, and the ACP agents are told about the
 /// servers in Zair's store via the `mcpServers` field of `session/new`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -38,7 +38,7 @@ pub enum McpServerKind {
 pub enum McpScope {
     /// Zair's own store, passed to ACP agents in `session/new`.
     #[default]
-    WuStore,
+    ZairStore,
     /// Claude Code's per-project `.mcp.json`.
     ClaudeProject,
     /// Claude Code's user-level `~/.claude.json`.
@@ -66,7 +66,7 @@ impl McpServer {
 impl McpScope {
     pub fn label(self) -> &'static str {
         match self {
-            McpScope::WuStore => "Zair",
+            McpScope::ZairStore => "Zair",
             McpScope::ClaudeProject => "Claude",
             McpScope::ClaudeUser => "Claude",
             McpScope::Codex => "Codex",
@@ -74,7 +74,7 @@ impl McpScope {
     }
 }
 
-pub fn wu_store_path() -> PathBuf {
+pub fn zair_store_path() -> PathBuf {
     paths::data_dir().join("agent_mcp.json")
 }
 
@@ -97,11 +97,11 @@ pub fn codex_config_path() -> PathBuf {
         .join("config.toml")
 }
 
-/// Every server Wu can see across all configuration sources, best effort.
+/// Every server Zair can see across all configuration sources, best effort.
 /// Sources that fail to parse or don't exist are skipped.
 pub fn list_servers(cwd: &Path) -> Vec<McpServer> {
     let mut servers = Vec::new();
-    servers.extend(read_json_map(&wu_store_path(), "mcpServers", McpScope::WuStore));
+    servers.extend(read_json_map(&zair_store_path(), "mcpServers", McpScope::ZairStore));
     servers.extend(read_json_map(
         &claude_project_path(cwd),
         "mcpServers",
@@ -126,7 +126,7 @@ pub fn list_servers(cwd: &Path) -> Vec<McpServer> {
 
 /// `mcpServers` entries for ACP `session/new`, taken from Zair's own store.
 pub fn acp_servers_json() -> Vec<Value> {
-    read_json_map(&wu_store_path(), "mcpServers", McpScope::WuStore)
+    read_json_map(&zair_store_path(), "mcpServers", McpScope::ZairStore)
         .into_iter()
         .map(|server| match server.kind {
             McpServerKind::Stdio { command, args, env } => {
@@ -155,7 +155,7 @@ pub fn add_server(
     cwd: Option<&Path>,
 ) -> Result<(), String> {
     match scope {
-        McpScope::WuStore => write_json_map(&wu_store_path(), name, kind),
+        McpScope::ZairStore => write_json_map(&zair_store_path(), name, kind),
         McpScope::ClaudeProject => {
             let cwd = cwd.ok_or_else(|| "missing project directory".to_owned())?;
             write_json_map(&claude_project_path(cwd), name, kind)
@@ -172,7 +172,7 @@ pub fn add_server(
 /// `cwd` is required for `McpScope::ClaudeProject`.
 pub fn remove_server(name: &str, scope: McpScope, cwd: Option<&Path>) -> Result<(), String> {
     match scope {
-        McpScope::WuStore => remove_json_entry(&wu_store_path(), "mcpServers", name),
+        McpScope::ZairStore => remove_json_entry(&zair_store_path(), "mcpServers", name),
         McpScope::ClaudeProject => {
             let cwd = cwd.ok_or_else(|| "missing project directory".to_owned())?;
             remove_json_entry(&claude_project_path(cwd), "mcpServers", name)
@@ -189,7 +189,7 @@ fn json_kind(name: &str, kind: &McpServerKind) -> Result<Value, String> {
     serde_json::to_value(McpServer {
         name: name.to_owned(),
         kind: kind.clone(),
-        scope: McpScope::WuStore,
+        scope: McpScope::ZairStore,
     })
     .map_err(|error| error.to_string())
 }
@@ -389,7 +389,7 @@ fn write_atomically(path: &Path, content: &str) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
     }
-    let temporary = path.with_extension("wu-tmp");
+    let temporary = path.with_extension("zair-tmp");
     std::fs::write(&temporary, content).map_err(|error| error.to_string())?;
     std::fs::rename(&temporary, path).map_err(|error| error.to_string())
 }
@@ -422,7 +422,7 @@ mod tests {
         .unwrap();
         write_json_map(&path, "remote", &McpServerKind::Http { url: "https://x".to_owned() })
             .unwrap();
-        let servers = read_json_map(&path, "mcpServers", McpScope::WuStore);
+        let servers = read_json_map(&path, "mcpServers", McpScope::ZairStore);
         let by_name = |name: &str| servers.iter().find(|server| server.name == name);
         assert_eq!(servers.len(), 3);
         let chrome = by_name("chrome").unwrap();
@@ -452,7 +452,7 @@ mod tests {
     fn json_map_remove_keeps_other_entries() {
         let (dir, path) = temp_file(r#"{"other": 1, "mcpServers": {"a": {"command": "x"}, "b": {"url": "u"}}}"#);
         remove_json_entry(&path, "mcpServers", "a").unwrap();
-        let servers = read_json_map(&path, "mcpServers", McpScope::WuStore);
+        let servers = read_json_map(&path, "mcpServers", McpScope::ZairStore);
         assert_eq!(servers.len(), 1);
         assert_eq!(servers[0].name, "b");
         let content = std::fs::read_to_string(&path).unwrap();
@@ -496,7 +496,7 @@ mod tests {
         let (dir, path) = temp_file(
             r#"{"mcpServers": {"c": {"command": "npx", "args": ["m"], "env": {"K": "V"}}, "h": {"url": "https://x"}}}"#,
         );
-        let servers = read_json_map(&path, "mcpServers", McpScope::WuStore);
+        let servers = read_json_map(&path, "mcpServers", McpScope::ZairStore);
         let json: Vec<Value> = servers
             .iter()
             .map(|server| match server.kind.clone() {

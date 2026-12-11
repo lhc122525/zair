@@ -168,7 +168,7 @@ fn suggest_for_worktree(
                 .primary_icon_color(Color::Success)
                 .primary_on_click({
                     move |window, cx| {
-                        window.dispatch_action(Box::new(wu_actions::OpenDevContainer), cx);
+                        window.dispatch_action(Box::new(zair_actions::OpenDevContainer), cx);
                     }
                 })
                 .secondary_message(t!("Don't Show Again"))

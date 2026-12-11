@@ -163,7 +163,7 @@ impl CodexHarness {
                     "initialize",
                     json!({
                         "clientInfo": {
-                            "name": "wu",
+                            "name": "zair",
                             "title": "Zair",
                             "version": env!("CARGO_PKG_VERSION"),
                         },
@@ -1114,7 +1114,7 @@ async fn run_session(session: Session) {
                 "initialize",
                 json!({
                     "clientInfo": {
-                        "name": "wu",
+                        "name": "zair",
                         "title": "Zair",
                         "version": env!("CARGO_PKG_VERSION"),
                     },

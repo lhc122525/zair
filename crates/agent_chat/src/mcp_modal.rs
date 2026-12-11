@@ -24,10 +24,10 @@ fn scopes_for_kind(kind: AgentKind) -> &'static [McpScope] {
         AgentKind::Claude => &[
             McpScope::ClaudeProject,
             McpScope::ClaudeUser,
-            McpScope::WuStore,
+            McpScope::ZairStore,
         ],
-        AgentKind::Codex => &[McpScope::Codex, McpScope::WuStore],
-        AgentKind::Opencode | AgentKind::Antigravity => &[McpScope::WuStore],
+        AgentKind::Codex => &[McpScope::Codex, McpScope::ZairStore],
+        AgentKind::Opencode | AgentKind::Antigravity => &[McpScope::ZairStore],
     }
 }
 
@@ -237,7 +237,7 @@ impl McpModal {
             McpScope::ClaudeProject => t!("Project .mcp.json"),
             McpScope::ClaudeUser => t!("~/.claude.json"),
             McpScope::Codex => t!("~/.codex/config.toml"),
-            McpScope::WuStore => t!("Zair (passed to ACP agents)"),
+            McpScope::ZairStore => t!("Zair (passed to ACP agents)"),
         };
         v_flex()
             .px_2()
@@ -341,7 +341,7 @@ impl McpModal {
             McpScope::ClaudeProject => t!("Project .mcp.json"),
             McpScope::ClaudeUser => t!("~/.claude.json"),
             McpScope::Codex => t!("~/.codex/config.toml"),
-            McpScope::WuStore => t!("Zair (passed to ACP agents)"),
+            McpScope::ZairStore => t!("Zair (passed to ACP agents)"),
         };
         div()
             .id("mcp-scope-chip")

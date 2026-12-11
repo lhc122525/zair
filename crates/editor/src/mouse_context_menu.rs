@@ -12,7 +12,7 @@ use i18n::t;
 use std::ops::Range;
 use text::PointUtf16;
 use workspace::OpenInTerminal;
-use wu_actions::preview::{
+use zair_actions::preview::{
     markdown::OpenPreview as OpenMarkdownPreview, svg::OpenPreview as OpenSvgPreview,
 };
 
@@ -220,7 +220,7 @@ pub fn deploy_context_menu(
         let run_to_cursor = window.is_action_available(&RunToCursor, cx);
         let format_selections = window.is_action_available(&FormatSelections, cx);
         let add_to_agent_thread =
-            window.is_action_available(&wu_actions::AddSelectionToAgentThread, cx);
+            window.is_action_available(&zair_actions::AddSelectionToAgentThread, cx);
 
         let is_markdown = editor
             .buffer()
@@ -272,11 +272,11 @@ pub fn deploy_context_menu(
                 )
                 .action(
                     t!("Show Incoming Calls"),
-                    Box::new(wu_actions::ShowIncomingCalls),
+                    Box::new(zair_actions::ShowIncomingCalls),
                 )
                 .action(
                     t!("Show Outgoing Calls"),
-                    Box::new(wu_actions::ShowOutgoingCalls),
+                    Box::new(zair_actions::ShowOutgoingCalls),
                 )
                 .separator()
                 .action(t!("Rename Symbol"), Box::new(Rename))
@@ -299,7 +299,7 @@ pub fn deploy_context_menu(
                 .when(has_selections && add_to_agent_thread, |builder| {
                     builder.action(
                         t!("Add to Agent Thread"),
-                        Box::new(wu_actions::AddSelectionToAgentThread),
+                        Box::new(zair_actions::AddSelectionToAgentThread),
                     )
                 })
                 .separator()

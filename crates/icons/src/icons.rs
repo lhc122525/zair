@@ -243,7 +243,7 @@ pub enum IconName {
     Unpin,
     UserCheck,
     Warning,
-    Wu,
+    Zair,
     WholeWord,
     XCircle,
 }

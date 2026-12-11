@@ -26,12 +26,12 @@
       "shift-escape": "workspace::ToggleZoom",
       "ctrl-o": "workspace::OpenFiles",
       "ctrl-k ctrl-o": "workspace::Open",
-      "ctrl-=": ["wu::IncreaseBufferFontSize", { "persist": false }],
-      "ctrl-shift-=": ["wu::IncreaseBufferFontSize", { "persist": false }],
-      "ctrl--": ["wu::DecreaseBufferFontSize", { "persist": false }],
-      "ctrl-0": ["wu::ResetBufferFontSize", { "persist": false }],
-      "ctrl-alt-,": "wu::OpenSettingsFile",
-      "ctrl-q": "wu::Quit",
+      "ctrl-=": ["zair::IncreaseBufferFontSize", { "persist": false }],
+      "ctrl-shift-=": ["zair::IncreaseBufferFontSize", { "persist": false }],
+      "ctrl--": ["zair::DecreaseBufferFontSize", { "persist": false }],
+      "ctrl-0": ["zair::ResetBufferFontSize", { "persist": false }],
+      "ctrl-alt-,": "zair::OpenSettingsFile",
+      "ctrl-q": "zair::Quit",
       "f4": "debugger::Start",
       "shift-alt-l": "lsp_tool::ToggleMenu",
       "ctrl-shift-alt-s": "workspace::ToggleWorktreeSecurity",
@@ -410,7 +410,7 @@
       "ctrl-f6": "workspace::FocusNextPart",
       // Change the default action on `menu::Confirm` by setting the parameter
       // "ctrl-alt-o": ["projects::OpenRecent", { "create_new_window": true }],
-      "f11": "wu::ToggleFullScreen",
+      "f11": "zair::ToggleFullScreen",
       "ctrl-r": "projects::OpenRecent",
       // Change to open path modal for existing remote connection by setting the parameter
       // "ctrl-shift-alt-o": ["projects::OpenRemote", { "from_existing_connection": true }],
@@ -425,7 +425,7 @@
       "ctrl-n": "workspace::NewFile",
       "ctrl-shift-n": "workspace::NewWindow",
       "ctrl-`": "terminal_panel::Toggle",
-      "f10": ["app_menu::OpenApplicationMenu", "Wu"],
+      "f10": ["app_menu::OpenApplicationMenu", "Zair"],
       "alt-1": ["workspace::ActivatePane", 0],
       "alt-2": ["workspace::ActivatePane", 1],
       "alt-3": ["workspace::ActivatePane", 2],
@@ -448,7 +448,7 @@
       "ctrl-shift-h": ["pane::DeploySearch", { "replace_enabled": true }],
       "ctrl-shift-t": "pane::ReopenClosedItem",
       "ctrl-k ctrl-p": "workspace::ReopenLastPicker",
-      "ctrl-k ctrl-s": "wu::OpenKeymap",
+      "ctrl-k ctrl-s": "zair::OpenKeymap",
       "ctrl-k ctrl-t": "theme_selector::Toggle",
       "ctrl-k ctrl-shift-t": "theme::ToggleMode",
       "ctrl-alt-super-p": "settings_profile_selector::Toggle",
@@ -477,7 +477,7 @@
       "ctrl-k shift-right": "workspace::SwapPaneRight",
       "ctrl-k shift-up": "workspace::SwapPaneUp",
       "ctrl-k shift-down": "workspace::SwapPaneDown",
-      "ctrl-shift-x": "wu::Extensions",
+      "ctrl-shift-x": "zair::Extensions",
       // All task parameters are captured and unchanged between reruns by default.
       // Use the `"reevaluate_context"` parameter to control this.
       "ctrl-shift-r": ["task::Rerun", { "reevaluate_context": false }],
@@ -690,7 +690,7 @@
       "ctrl-k ctrl-shift-f": "project_panel::NewSearchInDirectory",
       "menu": "project_panel::OpenContextMenu",
       "shift-f10": "project_panel::OpenContextMenu",
-      "ctrl-shift-.": ["wu::AddEntryToAgentThread", { "path": "", "is_dir": false }],
+      "ctrl-shift-.": ["zair::AddEntryToAgentThread", { "path": "", "is_dir": false }],
       "shift-down": "menu::SelectNext",
       "shift-up": "menu::SelectPrevious",
       "escape": "menu::Cancel",
@@ -1080,7 +1080,7 @@
       "ctrl-c": "keymap_editor::CopyAction",
       "ctrl-shift-c": "keymap_editor::CopyContext",
       "ctrl-t": "keymap_editor::ShowMatchingKeybinds",
-      "ctrl-e": "wu::OpenKeymapFile",
+      "ctrl-e": "zair::OpenKeymapFile",
     },
   },
   {
@@ -1112,10 +1112,10 @@
     "context": "Onboarding",
     "use_key_equivalents": true,
     "bindings": {
-      "ctrl-=": ["wu::IncreaseUiFontSize", { "persist": false }],
-      "ctrl-+": ["wu::IncreaseUiFontSize", { "persist": false }],
-      "ctrl--": ["wu::DecreaseUiFontSize", { "persist": false }],
-      "ctrl-0": ["wu::ResetUiFontSize", { "persist": false }],
+      "ctrl-=": ["zair::IncreaseUiFontSize", { "persist": false }],
+      "ctrl-+": ["zair::IncreaseUiFontSize", { "persist": false }],
+      "ctrl--": ["zair::DecreaseUiFontSize", { "persist": false }],
+      "ctrl-0": ["zair::ResetUiFontSize", { "persist": false }],
       "ctrl-enter": "onboarding::Finish",
     },
   },
@@ -1124,10 +1124,10 @@
     "use_key_equivalents": true,
     "bindings": {
       "ctrl-n": "workspace::NewFile",
-      "ctrl-=": ["wu::IncreaseUiFontSize", { "persist": false }],
-      "ctrl-+": ["wu::IncreaseUiFontSize", { "persist": false }],
-      "ctrl--": ["wu::DecreaseUiFontSize", { "persist": false }],
-      "ctrl-0": ["wu::ResetUiFontSize", { "persist": false }],
+      "ctrl-=": ["zair::IncreaseUiFontSize", { "persist": false }],
+      "ctrl-+": ["zair::IncreaseUiFontSize", { "persist": false }],
+      "ctrl--": ["zair::DecreaseUiFontSize", { "persist": false }],
+      "ctrl-0": ["zair::ResetUiFontSize", { "persist": false }],
       "ctrl-1": ["welcome::OpenRecentProject", 0],
       "ctrl-2": ["welcome::OpenRecentProject", 1],
       "ctrl-3": ["welcome::OpenRecentProject", 2],
@@ -1141,7 +1141,7 @@
     "context": "!SettingsWindow",
     "use_key_equivalents": true,
     "bindings": {
-      "ctrl-,": "wu::OpenSettings",
+      "ctrl-,": "zair::OpenSettings",
     },
   },
   {
@@ -1239,7 +1239,7 @@
     "bindings": {
       "ctrl-shift-backspace": "worktree_picker::DeleteWorktree",
       "ctrl-alt-shift-backspace": "worktree_picker::ForceDeleteWorktree",
-      "ctrl-shift-,": "wu::OpenWorktreeSetupTasks",
+      "ctrl-shift-,": "zair::OpenWorktreeSetupTasks",
     },
   },
   {
@@ -1347,7 +1347,7 @@
   {
     "context": "Editor",
     "bindings": {
-      "ctrl-shift-.": "wu::AddSelectionToAgentThread",
+      "ctrl-shift-.": "zair::AddSelectionToAgentThread",
     },
   },
 ]

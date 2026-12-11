@@ -1,7 +1,7 @@
 <p align="center"><a href="README.md">English</a> | 中文</p>
 
 <div align="center">
-  <img src="crates/wu/resources/app-icon.png" alt="Zair" width="128">
+  <img src="crates/zair/resources/app-icon.png" alt="Zair" width="128">
   <h1>Zair</h1>
   <p>快速的原生代码编辑器和智能体工作区。</p>
   <p>用 Rust 编写，开箱即用。</p>
@@ -10,12 +10,12 @@
 
 ---
 
-Zair 是 [Wu](https://github.com/dstrml/wu) 的品牌化分支。Wu 是一款用 Rust 编写的快速原生代码编辑器，界面简洁现代，并内置了编程智能体；名字来自[无为](https://zh.wikipedia.org/wiki/无为)：不费力的行动。Wu 是 [Zed](https://github.com/zed-industries/zed) 的分支，但已经和它有了很大的不同。
+Zair 是 [Zair](https://github.com/dstrml/zair) 的品牌化分支。Zair 是一款用 Rust 编写的快速原生代码编辑器，界面简洁现代，并内置了编程智能体。Zair 是 [Zed](https://github.com/zed-industries/zed) 的分支，但已经和它有了很大的不同。
 
 ## 功能
 
 - ⚡ **原生、快速。** 不用 Electron，也没有网页视图。使用 GPU 渲染。
-- 🍃 **轻量。** 占用的内存比 VS Code 和 Zed 都少。查看[测试结果](https://github.com/dstrml/wu/blob/main/docs/memory-benchmark.md)。
+- 🍃 **轻量。** 占用的内存比 VS Code 和 Zed 都少。查看[测试结果](https://github.com/dstrml/zair/blob/main/docs/memory-benchmark.md)。
 - 👾 **内置编程智能体。** 直接支持 Claude Code、Codex、OpenCode 和 Antigravity。
 - ✨ **默认就好看。** 外观简洁现代，用起来也顺手。
 - 🤫 **完全私密。** 无需账号，没有遥测。Zair 从不把你的使用数据发送到任何地方。
@@ -25,30 +25,30 @@ Zair 是 [Wu](https://github.com/dstrml/wu) 的品牌化分支。Wu 是一款用
 在 macOS 和 Linux 上运行：
 
 ```sh
-curl -fsSL https://wu.dstrml.org/install.sh | sh
+curl -fsSL https://zair.dstrml.org/install.sh | sh
 ```
 
-Windows 用户请下载[安装程序](https://github.com/dstrml/wu/releases/latest/download/Wu-x86_64.exe)。
+Windows 用户请下载[安装程序](https://github.com/dstrml/zair/releases/latest/download/Zair-x86_64.exe)。
 
 <details>
 <summary>或者手动安装</summary>
 
-- [macOS（Apple 芯片）](https://github.com/dstrml/wu/releases/latest/download/Wu-aarch64.dmg)
-- [macOS（Intel 芯片）](https://github.com/dstrml/wu/releases/latest/download/Wu-x86_64.dmg)
-- [Windows x86-64](https://github.com/dstrml/wu/releases/latest/download/Wu-x86_64.exe)
-- [Linux x86-64](https://github.com/dstrml/wu/releases/latest/download/wu-linux-x86_64.tar.gz)
-- [Linux AArch64](https://github.com/dstrml/wu/releases/latest/download/wu-linux-aarch64.tar.gz)
+- [macOS（Apple 芯片）](https://github.com/dstrml/zair/releases/latest/download/Zair-aarch64.dmg)
+- [macOS（Intel 芯片）](https://github.com/dstrml/zair/releases/latest/download/Zair-x86_64.dmg)
+- [Windows x86-64](https://github.com/dstrml/zair/releases/latest/download/Zair-x86_64.exe)
+- [Linux x86-64](https://github.com/dstrml/zair/releases/latest/download/zair-linux-x86_64.tar.gz)
+- [Linux AArch64](https://github.com/dstrml/zair/releases/latest/download/zair-linux-aarch64.tar.gz)
 
-更多内容请看 [INSTALL.md](https://github.com/dstrml/wu/blob/main/docs/INSTALL.md)。
+更多内容请看 [INSTALL.md](https://github.com/dstrml/zair/blob/main/docs/INSTALL.md)。
 </details>
 
 ---
 
-![Zair 截图](https://wu.dstrml.org/screenshot.png)
+![Zair 截图](https://zair.dstrml.org/screenshot.png)
 
 ## 文档
 
-请看[文档](https://wu.dstrml.org/zh/)。
+请看[文档](https://zair.dstrml.org/zh/)。
 
 ## 构建
 
@@ -60,4 +60,4 @@ Zair 采用 GPL-3.0-or-later 许可证，标注的部分采用 Apache-2.0。请�
 
 ## 致谢
 
-感谢 Zed 团队打造了这样出色的编辑器并把它开源，也感谢 Wu 项目在这个分支上的工作。没有他们，就不会有 Zair。
+感谢 Zed 团队打造了这样出色的编辑器并把它开源，也感谢 Zair 项目在这个分支上的工作。没有他们，就不会有 Zair。

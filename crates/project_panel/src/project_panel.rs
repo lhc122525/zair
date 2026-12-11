@@ -82,7 +82,7 @@ use workspace::{
     open_file_permalink,
 };
 use worktree::CreatedEntry;
-use wu_actions::{
+use zair_actions::{
     project_panel::{Toggle, ToggleFocus},
     workspace::OpenWithSystem,
 };
@@ -1218,7 +1218,7 @@ impl ProjectPanel {
 
             let has_pasteable_content = self.has_pasteable_content(cx);
             let add_to_agent_thread = window.is_action_available(
-                &wu_actions::AddEntryToAgentThread {
+                &zair_actions::AddEntryToAgentThread {
                     path: Default::default(),
                     is_dir: false,
                 },
@@ -1301,15 +1301,15 @@ impl ProjectPanel {
                                     .action(t!("Download..."), Box::new(DownloadFromRemote))
                             })
                             .separator()
-                            .action(t!("Copy Path"), Box::new(wu_actions::workspace::CopyPath))
+                            .action(t!("Copy Path"), Box::new(zair_actions::workspace::CopyPath))
                             .action(
                                 t!("Copy Relative Path"),
-                                Box::new(wu_actions::workspace::CopyRelativePath),
+                                Box::new(zair_actions::workspace::CopyRelativePath),
                             )
                             .when(add_to_agent_thread, |menu| {
                                 menu.separator().action(
                                     t!("Add to Agent Thread"),
-                                    Box::new(wu_actions::AddEntryToAgentThread {
+                                    Box::new(zair_actions::AddEntryToAgentThread {
                                         path: agent_thread_entry_path.clone(),
                                         is_dir: agent_thread_entry_is_dir,
                                     }),
@@ -4192,7 +4192,7 @@ impl ProjectPanel {
 
     fn copy_path(
         &mut self,
-        _: &wu_actions::workspace::CopyPath,
+        _: &zair_actions::workspace::CopyPath,
         _: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -4220,7 +4220,7 @@ impl ProjectPanel {
 
     fn copy_relative_path(
         &mut self,
-        _: &wu_actions::workspace::CopyRelativePath,
+        _: &zair_actions::workspace::CopyRelativePath,
         _: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -4434,7 +4434,7 @@ impl ProjectPanel {
                     None => {
                         // File at root, open search with empty filter
                         window.dispatch_action(
-                            Box::new(wu_actions::search::NewSearchInDirectory::default()),
+                            Box::new(zair_actions::search::NewSearchInDirectory::default()),
                             cx,
                         );
                         return;
@@ -4453,7 +4453,7 @@ impl ProjectPanel {
                 .display(self.project.read(cx).path_style(cx))
                 .into_owned();
             window.dispatch_action(
-                Box::new(wu_actions::search::NewSearchInDirectory { directory }),
+                Box::new(zair_actions::search::NewSearchInDirectory { directory }),
                 cx,
             );
         }

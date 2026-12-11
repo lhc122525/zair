@@ -21,7 +21,7 @@ static OLDER: AcpAgent = AcpAgent {
     name: "Older",
     program: "fake-acp-agent.sh",
     args: &["acp", "--legacy"],
-    executable_env: "WU_TEST_OLDER_ACP_AGENT",
+    executable_env: "ZAIR_TEST_OLDER_ACP_AGENT",
     install_paths: Vec::new,
     searched: "nowhere",
     update_args: &[],
@@ -464,7 +464,7 @@ async fn messages_wait_for_the_turn_when_the_agent_cant_steer() {
 }
 
 #[tokio::test]
-async fn one_off_and_folderless_runs_open_in_wus_scratch_folder() {
+async fn one_off_and_folderless_runs_open_in_zairs_scratch_folder() {
     let dir = tempfile::Builder::new()
         .prefix("signed-out")
         .tempdir()

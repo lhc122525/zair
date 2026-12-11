@@ -1,0 +1,11 @@
+[
+  {
+    "label": "Debug Zair (CodeLLDB)",
+    "adapter": "CodeLLDB",
+    "build": {
+      "label": "Build Zair",
+      "command": "cargo",
+      "args": ["build", "-p", "zair", "--bin", "zair"],
+    },
+  },
+]

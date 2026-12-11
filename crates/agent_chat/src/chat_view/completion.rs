@@ -90,7 +90,7 @@ impl Row {
 
 fn mcp_server_detail(server: &agent_harness::mcp::McpServer) -> String {
     let scope = match server.scope {
-        agent_harness::mcp::McpScope::WuStore => t!("Zair (passed to ACP agents)").to_string(),
+        agent_harness::mcp::McpScope::ZairStore => t!("Zair (passed to ACP agents)").to_string(),
         agent_harness::mcp::McpScope::ClaudeProject => t!("Project .mcp.json").to_string(),
         agent_harness::mcp::McpScope::ClaudeUser => t!("~/.claude.json").to_string(),
         agent_harness::mcp::McpScope::Codex => t!("~/.codex/config.toml").to_string(),

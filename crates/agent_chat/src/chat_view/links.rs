@@ -13,7 +13,7 @@ use ui::{ContextMenu, prelude::*};
 use util::ResultExt as _;
 use workspace::{OpenOptions, OpenVisible};
 
-const FILE_SCHEME: &str = "wu-file:";
+const FILE_SCHEME: &str = "zair-file:";
 const RECHECK_MISSING: Duration = Duration::from_secs(5);
 const MAX_RECHECK_WAIT: Duration = Duration::from_secs(10 * 60);
 const MAX_KNOWN_PATHS: usize = 2000;
@@ -387,7 +387,7 @@ mod tests {
             })
         );
         assert_eq!(
-            file_target("wu-file:/abs/a.rs:3:9", cwd),
+            file_target("zair-file:/abs/a.rs:3:9", cwd),
             Some(FileTarget {
                 path: "/abs/a.rs".into(),
                 line: Some(3)

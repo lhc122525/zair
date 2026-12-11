@@ -29,7 +29,7 @@ update() { emit '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId
 text() { update '{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"'"$1"'"}}'; }
 
 read -r line || exit 1
-has "$line" '"method":"initialize"' && has "$line" '"protocolVersion":1' && has "$line" '"name":"wu"' || exit 1
+has "$line" '"method":"initialize"' && has "$line" '"protocolVersion":1' && has "$line" '"name":"zair"' || exit 1
 if $legacy; then
   emit '{"jsonrpc":"2.0","id":'$(rid "$line")',"result":{"protocolVersion":1,"agentCapabilities":{"loadSession":true},"authMethods":[]}}'
 else

@@ -410,26 +410,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn control_errors_are_read_only_for_wu_requests() {
-        let rejected = r#"{"type":"control_response","response":{"subtype":"error","request_id":"wu-set-mode-1","error":"auto mode unavailable for this model"}}"#;
+    fn control_errors_are_read_only_for_zair_requests() {
+        let rejected = r#"{"type":"control_response","response":{"subtype":"error","request_id":"zair-set-mode-1","error":"auto mode unavailable for this model"}}"#;
         assert_eq!(
-            control_error(rejected, "wu-set-mode-").as_deref(),
+            control_error(rejected, "zair-set-mode-").as_deref(),
             Some("auto mode unavailable for this model")
         );
-        let accepted = r#"{"type":"control_response","response":{"subtype":"success","request_id":"wu-set-mode-1"}}"#;
-        assert_eq!(control_error(accepted, "wu-set-mode-"), None);
+        let accepted = r#"{"type":"control_response","response":{"subtype":"success","request_id":"zair-set-mode-1"}}"#;
+        assert_eq!(control_error(accepted, "zair-set-mode-"), None);
         let other = r#"{"type":"control_response","response":{"subtype":"error","request_id":"int_1","error":"x"}}"#;
-        assert_eq!(control_error(other, "wu-set-mode-"), None);
+        assert_eq!(control_error(other, "zair-set-mode-"), None);
     }
 
     #[test]
     fn control_responses_are_matched_by_request_id() {
-        let answer = r#"{"type":"control_response","response":{"subtype":"success","request_id":"wu-run-initialize","response":{"commands":[]}}}"#;
-        let response = control_response_to(answer, "wu-run-initialize").expect("matched");
+        let answer = r#"{"type":"control_response","response":{"subtype":"success","request_id":"zair-run-initialize","response":{"commands":[]}}}"#;
+        let response = control_response_to(answer, "zair-run-initialize").expect("matched");
         assert_eq!(response["response"]["commands"], json!([]));
-        assert_eq!(control_response_to(answer, "wu-other"), None);
-        let echoed = r#"{"type":"user","message":{"content":"wu-run-initialize"}}"#;
-        assert_eq!(control_response_to(echoed, "wu-run-initialize"), None);
+        assert_eq!(control_response_to(answer, "zair-other"), None);
+        let echoed = r#"{"type":"user","message":{"content":"zair-run-initialize"}}"#;
+        assert_eq!(control_response_to(echoed, "zair-run-initialize"), None);
     }
 
     #[test]

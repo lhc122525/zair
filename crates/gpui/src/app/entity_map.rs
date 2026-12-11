@@ -1165,7 +1165,7 @@ impl fmt::Debug for BacktraceFormatter {
                         strip = false;
                         continue;
                     }
-                    "wu::main" => {
+                    "zair::main" => {
                         strip = true;
                         f.frame().backtrace_frame(frame)?;
                     }

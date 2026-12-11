@@ -8,7 +8,7 @@ use ui::{
     Window, h_flex, v_flex,
 };
 use util::paths::PathExt as _;
-use wu_actions::workspace::OpenWithSystem;
+use zair_actions::workspace::OpenWithSystem;
 
 use crate::{
     Item,

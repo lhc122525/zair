@@ -63,7 +63,7 @@ echo "v1.28.0" > script/UPSTREAM_VERSION
 
 ## 已知摩擦点
 
-- 我们改过的上游文件（gpui touch、`zed.iss`→`wu.iss` 等改名）在对照 diff 中会显示为
+- 我们改过的上游文件（gpui touch、`zed.iss`→`zair.iss` 等改名）在对照 diff 中会显示为
   "上游改动"，实际 port 时需要人工甄别哪些适用。
 - 间隔越久，一次 port 的 diff 阅读量越大。建议每个版本发布后至少跑一次
   `script/upstream-diff` 扫一眼，决定跟或不跟，不要积压。

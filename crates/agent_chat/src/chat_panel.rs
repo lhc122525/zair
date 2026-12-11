@@ -192,11 +192,11 @@ pub fn init(cx: &mut App) {
                     move_chat_to_tab(workspace, view, window, cx);
                 }
             })
-            .register_action(|workspace, _: &wu_actions::AddSelectionToAgentThread, window, cx| {
+            .register_action(|workspace, _: &zair_actions::AddSelectionToAgentThread, window, cx| {
                 add_selection_to_thread(workspace, window, cx);
             })
             .register_action(
-                |workspace, action: &wu_actions::AddEntryToAgentThread, window, cx| {
+                |workspace, action: &zair_actions::AddEntryToAgentThread, window, cx| {
                     add_entry_to_thread(workspace, action.path.clone(), action.is_dir, window, cx);
                 },
             );

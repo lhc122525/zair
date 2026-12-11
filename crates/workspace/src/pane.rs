@@ -3428,7 +3428,7 @@ impl Pane {
                                 .when_some(entry_abs_path, |menu, abs_path| {
                                     menu.entry(
                                         t!("Copy Path"),
-                                        Some(Box::new(wu_actions::workspace::CopyPath)),
+                                        Some(Box::new(zair_actions::workspace::CopyPath)),
                                         window.handler_for(&pane, move |_, _, cx| {
                                             cx.write_to_clipboard(ClipboardItem::new_string(
                                                 abs_path.to_string_lossy().into_owned(),
@@ -3439,7 +3439,7 @@ impl Pane {
                                 .when_some(relative_path, |menu, relative_path| {
                                     menu.entry(
                                         t!("Copy Relative Path"),
-                                        Some(Box::new(wu_actions::workspace::CopyRelativePath)),
+                                        Some(Box::new(zair_actions::workspace::CopyRelativePath)),
                                         window.handler_for(&pane, move |this, _, cx| {
                                             let Some(project) = this.project.upgrade() else {
                                                 return;
@@ -3503,7 +3503,7 @@ impl Pane {
                                     menu.when_some(reveal_path, |menu, reveal_path| {
                                         menu.separator().entry(
                                             ui::utils::reveal_in_file_manager_label(is_remote),
-                                            Some(Box::new(wu_actions::editor::RevealInFileManager)),
+                                            Some(Box::new(zair_actions::editor::RevealInFileManager)),
                                             window.handler_for(&pane, move |pane, _, cx| {
                                                 if let Some(project) = pane.project.upgrade() {
                                                     project.update(cx, |project, cx| {

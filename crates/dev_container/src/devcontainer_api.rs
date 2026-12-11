@@ -123,7 +123,7 @@ impl Display for DevContainerError {
                 DevContainerError::ContainerQueryFailed(message) => message.to_string(),
                 DevContainerError::MultipleMatchingContainers(ids) => format!(
                     "Multiple containers match this project's dev container labels ({}). \
-                     Wu can't decide which to connect to. Stop and remove the stale one(s) with \
+                     Zair can't decide which to connect to. Stop and remove the stale one(s) with \
                      `docker stop <id>` and `docker rm <id>`, then try again.",
                     ids.join(", ")
                 ),

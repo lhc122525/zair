@@ -3,7 +3,7 @@ use std::{sync::Arc, time::Duration};
 use gpui::{Action, SharedString};
 use i18n::t;
 use ui::{IconName, IconPosition};
-use wu_actions::OpenBrowser;
+use zair_actions::OpenBrowser;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorSeverity {

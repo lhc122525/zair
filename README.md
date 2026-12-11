@@ -1,7 +1,7 @@
 <p align="center">English | <a href="README.zh-CN.md">中文</a></p>
 
 <div align="center">
-  <img src="crates/wu/resources/app-icon.png" alt="Zair" width="128">
+  <img src="crates/zair/resources/app-icon.png" alt="Zair" width="128">
   <h1>Zair</h1>
   <p>The fast, native code editor and agent workspace.</p>
   <p>Written in Rust. Batteries included.</p>
@@ -10,12 +10,12 @@
 
 ---
 
-Zair is a rebranded fork of [Wu](https://github.com/dstrml/wu), a fast, native code editor written in Rust, with a clean, modern design and coding agents built in. Wu's name comes from [wu wei](https://en.wikipedia.org/wiki/Wu_wei): effortless action. Wu is itself a fork of [Zed](https://github.com/zed-industries/zed) but diverges heavily from it.
+Zair is a rebranded fork of [Zair](https://github.com/dstrml/zair), a fast, native code editor written in Rust, with a clean, modern design and coding agents built in. Zair is itself a fork of [Zed](https://github.com/zed-industries/zed) but diverges heavily from it.
 
 ## Features
 
 - ⚡ **Native and fast.** No Electron or webviews. Renders on the GPU.
-- 🍃 **Lightweight.** Lower memory footprint than VS Code and Zed. See [benchmarks](https://github.com/dstrml/wu/blob/main/docs/memory-benchmark.md).
+- 🍃 **Lightweight.** Lower memory footprint than VS Code and Zed. See [benchmarks](https://github.com/dstrml/zair/blob/main/docs/memory-benchmark.md).
 - 👾 **Coding agents included.** Built-in support for Claude Code, Codex, OpenCode, and Antigravity.
 - ✨ **Beautiful by default.** Clean, modern look with a delightful UX.
 - 🤫 **Completely private.** No account or telemetry. Zair never sends your usage data anywhere.
@@ -25,36 +25,36 @@ Zair is a rebranded fork of [Wu](https://github.com/dstrml/wu), a fast, native c
 On macOS and Linux, run:
 
 ```sh
-curl -fsSL https://wu.dstrml.org/install.sh | sh
+curl -fsSL https://zair.dstrml.org/install.sh | sh
 ```
 
 Or with [Homebrew](https://brew.sh) on macOS:
 
 ```sh
-brew install dstrml/wu/wu
+brew install dstrml/zair/zair
 ```
 
-For Windows, download the [installer](https://github.com/dstrml/wu/releases/latest/download/Wu-x86_64.exe).
+For Windows, download the [installer](https://github.com/dstrml/zair/releases/latest/download/Zair-x86_64.exe).
 
 <details>
 <summary>Or install manually</summary>
 
-- [macOS (Apple Silicon)](https://github.com/dstrml/wu/releases/latest/download/Wu-aarch64.dmg)
-- [macOS (Intel)](https://github.com/dstrml/wu/releases/latest/download/Wu-x86_64.dmg)
-- [Windows x86-64](https://github.com/dstrml/wu/releases/latest/download/Wu-x86_64.exe)
-- [Linux x86-64](https://github.com/dstrml/wu/releases/latest/download/wu-linux-x86_64.tar.gz)
-- [Linux AArch64](https://github.com/dstrml/wu/releases/latest/download/wu-linux-aarch64.tar.gz)
+- [macOS (Apple Silicon)](https://github.com/dstrml/zair/releases/latest/download/Zair-aarch64.dmg)
+- [macOS (Intel)](https://github.com/dstrml/zair/releases/latest/download/Zair-x86_64.dmg)
+- [Windows x86-64](https://github.com/dstrml/zair/releases/latest/download/Zair-x86_64.exe)
+- [Linux x86-64](https://github.com/dstrml/zair/releases/latest/download/zair-linux-x86_64.tar.gz)
+- [Linux AArch64](https://github.com/dstrml/zair/releases/latest/download/zair-linux-aarch64.tar.gz)
 
-See [INSTALL.md](https://github.com/dstrml/wu/blob/main/docs/INSTALL.md) for more.
+See [INSTALL.md](https://github.com/dstrml/zair/blob/main/docs/INSTALL.md) for more.
 </details>
 
 ---
 
-![Zair screenshot](https://wu.dstrml.org/screenshot.png)
+![Zair screenshot](https://zair.dstrml.org/screenshot.png)
 
 ## Docs
 
-See [docs](https://wu.dstrml.org).
+See [docs](https://zair.dstrml.org).
 
 ## Building
 
@@ -66,4 +66,4 @@ Zair is licensed under GPL-3.0-or-later with Apache-2.0 components where marked.
 
 ## Acknowledgements
 
-Thanks to the Zed team for building an excellent editor and releasing it as open source, and to the Wu project for its work on this fork. Zair would not exist without them.
+Thanks to the Zed team for building an excellent editor and releasing it as open source, and to the Zair project for its work on this fork. Zair would not exist without them.

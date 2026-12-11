@@ -63,7 +63,7 @@ use workspace::{
     Pane, RestoreOnStartupBehavior, TabBarSettings, WorkspaceSettings, item::ProjectItemKind,
     searchable::SearchOptions,
 };
-use wu_actions::preview::{
+use zair_actions::preview::{
     markdown::OpenPreview as OpenMarkdownPreview, svg::OpenPreview as OpenSvgPreview,
 };
 

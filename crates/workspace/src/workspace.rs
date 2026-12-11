@@ -158,7 +158,7 @@ pub use workspace_settings::{
     FocusFollowsMouse, RestoreOnStartupBehavior, StatusBarSettings, TabBarSettings,
     WorkspaceSettings, closing_last_window_quits_app, observe_accessible_mode,
 };
-use wu_actions::{Spawn, theme::ToggleMode};
+use zair_actions::{Spawn, theme::ToggleMode};
 
 use crate::{dock::PanelSizeState, item::ItemBufferKind, notifications::NotificationId};
 use crate::{
@@ -9152,11 +9152,11 @@ fn restore_native_window_state(
 }
 
 actions!(
-    wu,
+    zair,
     [
-        /// Opens the Wu log file.
+        /// Opens the Zair log file.
         OpenLog,
-        /// Reveals the Wu log file in the system file manager.
+        /// Reveals the Zair log file in the system file manager.
         RevealLogInFileManager
     ]
 );
@@ -10139,7 +10139,7 @@ pub async fn restart_and_restore_workspaces(
     Ok(true)
 }
 
-/// Names work that closing Wu would stop, so quitting and restarting ask first.
+/// Names work that closing Zair would stop, so quitting and restarting ask first.
 pub struct QuitWarning(pub fn(&App) -> Option<String>);
 
 impl Global for QuitWarning {}
@@ -17833,7 +17833,7 @@ mod tests {
     async fn test_toggle_theme_mode_persists_and_updates_active_theme(cx: &mut TestAppContext) {
         use settings::{ThemeName, ThemeSelection};
         use theme::SystemAppearance;
-        use wu_actions::theme::ToggleMode;
+        use zair_actions::theme::ToggleMode;
 
         init_test(cx);
 

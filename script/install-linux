@@ -5,18 +5,18 @@ set -euxo pipefail
 if [[ $# -gt 0 ]]; then
   echo "
   Usage: ${0##*/}
-  Builds and installs wu onto your system into ~/.local, making it available as ~/.local/bin/wu.
+  Builds and installs zair onto your system into ~/.local, making it available as ~/.local/bin/zair.
 
   Before running this you should ensure you have all the build dependencies installed with `./script/linux`.
   "
   exit 1
 fi
-export WU_CHANNEL=$(<crates/wu/RELEASE_CHANNEL)
-export ZED_UPDATE_EXPLANATION="You need to fetch and rebuild wu in $(pwd)"
+export ZAIR_CHANNEL=$(<crates/zair/RELEASE_CHANNEL)
+export ZED_UPDATE_EXPLANATION="You need to fetch and rebuild zair in $(pwd)"
 script/bundle-linux
 
 arch="$(uname -m)"
 commit=$(git rev-parse HEAD | cut -c 1-7)
-archive="wu-linux-${arch}.tar.gz"
-export WU_BUNDLE_PATH="${CARGO_TARGET_DIR:-target}/release/${archive}"
+archive="zair-linux-${arch}.tar.gz"
+export ZAIR_BUNDLE_PATH="${CARGO_TARGET_DIR:-target}/release/${archive}"
 script/install.sh

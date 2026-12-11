@@ -3,8 +3,8 @@
     "description": "将 Zair 命令行工具安装到系统 PATH。",
     "name": "安装命令行工具"
   },
-  "cli::RegisterWuScheme": {
-    "description": "注册 wu:// 链接的处理程序。",
-    "name": "注册 wu:// 链接"
+  "cli::RegisterZairScheme": {
+    "description": "注册 zair:// 链接的处理程序。",
+    "name": "注册 zair:// 链接"
   }
 }

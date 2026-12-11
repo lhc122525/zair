@@ -5,11 +5,11 @@ import type { Messages } from '../i18n/en';
 import { PageContext, messagesFor, type Locale } from '../i18n/locale';
 
 const paths: { id: keyof Messages['docs']['gettingStarted']['paths']; path: string }[] = [
-  { id: 'commandLine', path: 'wu' },
-  { id: 'settingsUnix', path: '~/.config/wu' },
-  { id: 'settingsWindows', path: '%APPDATA%\\Wu' },
-  { id: 'appDataMac', path: '~/Library/Application Support/Wu' },
-  { id: 'projectSettings', path: '.wu/' }
+  { id: 'commandLine', path: 'zair' },
+  { id: 'settingsUnix', path: '~/.config/zair' },
+  { id: 'settingsWindows', path: '%APPDATA%\\Zair' },
+  { id: 'appDataMac', path: '~/Library/Application Support/Zair' },
+  { id: 'projectSettings', path: '.zair/' }
 ];
 
 function List({ items }: { items: string[] }) {

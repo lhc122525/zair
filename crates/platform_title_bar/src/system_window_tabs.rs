@@ -65,7 +65,7 @@ impl SystemWindowTabs {
             was_use_system_window_tabs = use_system_window_tabs;
 
             let tabbing_identifier = if use_system_window_tabs {
-                Some(String::from("wu"))
+                Some(String::from("zair"))
             } else {
                 None
             };
@@ -484,7 +484,7 @@ impl Render for SystemWindowTabs {
                             .icon_color(Color::Muted)
                             .on_click(|_event, window, cx| {
                                 window.dispatch_action(
-                                    Box::new(wu_actions::OpenRecent {
+                                    Box::new(zair_actions::OpenRecent {
                                         create_new_window: Some(true),
                                     }),
                                     cx,
