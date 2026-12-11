@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# One-command upstream update check: fetch upstream, report unsynced
+# releases and per-crate churn, then print the suggested next step.
+#
+# Run this whenever upstream ships a new release (or periodically);
+# the porting workflow itself is documented in docs/upstream-sync.md.
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE_TAG="$(tail -1 "$SCRIPT_DIR/UPSTREAM_VERSION" | tr -d '[:space:]')"
+
+echo "Fetching upstream tags..."
+# --force: upstream moves its `nightly` tag on every release; without it
+# the clobbered-tag rejection makes every fetch fail.
+if ! git fetch upstream main --tags --force --quiet; then
+    echo "warning: fetch failed; reporting against locally known tags" >&2
+fi
+echo
+
+"$SCRIPT_DIR/upstream-diff"
+
+latest="$(git tag --sort=-v:refname --list 'v*' | grep -v -- '-pre' | head -1)"
+if [[ "$latest" == "$BASE_TAG" ]]; then
+    echo
+    echo "结论：已与上游对齐（基线 $BASE_TAG），无需移植。"
+else
+    next="$(git tag --sort=v:refname --list 'v*' \
+        | awk -v base="$BASE_TAG" 'found && $0 !~ /-pre$/ {print; exit} $0 == base {found=1}')"
+    echo
+    echo "结论：落后 $latest。建议按版本逐个移植，下一个目标是 $next。"
+    echo "移植方法与取舍标准见 docs/upstream-sync.md。"
+fi

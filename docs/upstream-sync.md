@@ -8,13 +8,22 @@
 - `upstream` remote：只读指向官方仓库，配置了 `blob:none` 部分克隆
   （提交和目录树全量，文件内容按需下载）。**永远不要 push 到 upstream，也不要 merge 它**。
 - `script/UPSTREAM_VERSION`：记录当前移植基线（如 `v1.26.2`）。每次移植完成后更新它。
-- `script/upstream-diff`：对照工具。
+- `script/upstream-check`：一键检查入口（fetch + 报告 + 建议）。
+- `script/upstream-diff`：对照工具，被 upstream-check 调用，也可单独细查。
 
 ## 日常流程
 
 ```bash
+# 0. 一键检查（拉取上游 + 列出落后版本 + 各 crate 改动量 + 下一步建议）
+#    推荐节奏：每次上游发版跑一次，扫一眼决定跟或不跟，不要积压
+script/upstream-check
+```
+
+需要细看时再用分步命令：
+
+```bash
 # 1. 拉取上游最新（含 release 标签），偶尔做一次即可
-git fetch upstream main --tags
+git fetch upstream main --tags --force
 
 # 2. 看落后了哪些版本 + 总体改动量
 script/upstream-diff
