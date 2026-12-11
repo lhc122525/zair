@@ -101,7 +101,7 @@ use zair_actions::{
     OpenZairUrl, Quit,
 };
 
-const DOCS_URL: &str = "https://zair.dstrml.org/docs";
+const DOCS_URL: &str = "https://lhc122525.github.io/zair/docs";
 
 actions!(
     zair,

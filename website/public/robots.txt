@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zair.dstrml.org/sitemap.xml
+Sitemap: https://lhc122525.github.io/zair/sitemap.xml

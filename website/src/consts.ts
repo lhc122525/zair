@@ -1,4 +1,5 @@
-export const SITE_URL = 'https://zair.dstrml.org';
+export const SITE_URL = 'https://lhc122525.github.io/zair';
+export const BASE_PATH = '/zair';
 export const INSTALL_COMMAND = `curl -fsSL ${SITE_URL}/install.sh | sh`;
 export const SITE_TITLE = 'Zair';
 export const SITE_DESCRIPTION =

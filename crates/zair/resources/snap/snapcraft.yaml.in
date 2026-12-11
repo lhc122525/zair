@@ -10,7 +10,7 @@ description: |
 grade: stable
 confinement: classic
 compression: lzo
-website: https://zair.dstrml.org/
+website: https://lhc122525.github.io/zair/
 source-code: https://github.com/lhc122525/zair
 issues: https://github.com/lhc122525/zair/issues
 contact: https://github.com/lhc122525/zair/issues

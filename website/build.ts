@@ -1,7 +1,7 @@
 import tailwind from 'bun-plugin-tailwind';
 import { cp, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { SITE_URL } from './src/consts';
+import { BASE_PATH, SITE_URL } from './src/consts';
 import { renderPage } from './src/render';
 import { routes } from './src/routes';
 
@@ -21,7 +21,7 @@ async function bundleAssets(): Promise<Map<string, string>> {
     entrypoints: [path.join(root, 'src/styles/index.css'), path.join(root, 'src/client/home.tsx')],
     outdir,
     plugins: [tailwind],
-    external: ['/fonts/*'],
+    external: [`${BASE_PATH}/fonts/*`],
     splitting: true,
     minify: true,
     target: 'browser',
@@ -39,7 +39,7 @@ async function bundleAssets(): Promise<Map<string, string>> {
     const isEntry = output.kind === 'entry-point' || (output.kind === 'asset' && output.path.endsWith('.css'));
     if (!isEntry) continue;
     const base = path.basename(output.path);
-    hrefs.set(base.slice(0, base.lastIndexOf('-')), '/' + path.relative(outdir, output.path).replaceAll(path.sep, '/'));
+    hrefs.set(base.slice(0, base.lastIndexOf('-')), BASE_PATH + '/' + path.relative(outdir, output.path).replaceAll(path.sep, '/'));
     logFile(output.path, output.size);
   }
   return hrefs;

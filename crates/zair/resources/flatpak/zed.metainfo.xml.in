@@ -31,9 +31,9 @@
 
     <content_rating type="oars-1.1" />
 
-    <url type="homepage">https://zair.dstrml.org</url>
+    <url type="homepage">https://lhc122525.github.io/zair</url>
     <url type="bugtracker">https://github.com/lhc122525/zair/issues</url>
-    <url type="help">https://zair.dstrml.org/docs</url>
+    <url type="help">https://lhc122525.github.io/zair/docs</url>
     <url type="contact">https://github.com/lhc122525/zair/issues</url>
     <url type="vcs-browser">https://github.com/lhc122525/zair</url>
 
@@ -49,7 +49,7 @@
     <screenshots>
         <screenshot type="default">
             <caption>Zair with a project open</caption>
-            <image>https://zair.dstrml.org/screenshot.png</image>
+            <image>https://lhc122525.github.io/zair/screenshot.png</image>
         </screenshot>
     </screenshots>
 

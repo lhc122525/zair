@@ -25,7 +25,7 @@ Zair 是 [Zair](https://github.com/lhc122525/zair) 的品牌化分支。Zair 是
 在 macOS 和 Linux 上运行：
 
 ```sh
-curl -fsSL https://zair.dstrml.org/install.sh | sh
+curl -fsSL https://lhc122525.github.io/zair/install.sh | sh
 ```
 
 Windows 用户请下载[安装程序](https://github.com/lhc122525/zair/releases/latest/download/Zair-x86_64.exe)。
@@ -44,11 +44,11 @@ Windows 用户请下载[安装程序](https://github.com/lhc122525/zair/releases
 
 ---
 
-![Zair 截图](https://zair.dstrml.org/screenshot.png)
+![Zair 截图](https://lhc122525.github.io/zair/screenshot.png)
 
 ## 文档
 
-请看[文档](https://zair.dstrml.org/zh/)。
+请看[文档](https://lhc122525.github.io/zair/zh/)。
 
 ## 构建
 

@@ -344,7 +344,7 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
                 MenuItem::action(
                     t!("Documentation"),
                     super::OpenBrowser {
-                        url: "https://zair.dstrml.org/docs".into(),
+                        url: "https://lhc122525.github.io/zair/docs".into(),
                     },
                 ),
                 MenuItem::action(

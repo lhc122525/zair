@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import type { Messages } from './i18n/en';
-import { localePath, locales, messagesFor, type Locale } from './i18n/locale';
+import { locales, messagesFor, sitePath, type Locale } from './i18n/locale';
 import { Docs } from './pages/Docs';
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
@@ -33,7 +33,7 @@ const pages: Page[] = [
   { basePath: '/support', render: (locale) => <Support locale={locale} />, meta: 'support' }
 ];
 
-const routePath = (locale: Locale, basePath: string) => localePath(locale, basePath) || '/';
+const routePath = (locale: Locale, basePath: string) => sitePath(locale, basePath);
 
 const translatedRoutes = locales.flatMap((locale) =>
   pages.map(

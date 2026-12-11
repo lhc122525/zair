@@ -25,7 +25,7 @@ Zair is a rebranded fork of [Zair](https://github.com/lhc122525/zair), a fast, n
 On macOS and Linux, run:
 
 ```sh
-curl -fsSL https://zair.dstrml.org/install.sh | sh
+curl -fsSL https://lhc122525.github.io/zair/install.sh | sh
 ```
 
 Or with [Homebrew](https://brew.sh) on macOS:
@@ -50,11 +50,11 @@ See [INSTALL.md](https://github.com/lhc122525/zair/blob/main/docs/INSTALL.md) fo
 
 ---
 
-![Zair screenshot](https://zair.dstrml.org/screenshot.png)
+![Zair screenshot](https://lhc122525.github.io/zair/screenshot.png)
 
 ## Docs
 
-See [docs](https://zair.dstrml.org).
+See [docs](https://lhc122525.github.io/zair).
 
 ## Building
 

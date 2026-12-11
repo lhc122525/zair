@@ -1,3 +1,5 @@
+import { BASE_PATH } from '../consts';
+
 export function GithubIcon({ className = 'size-[18px]' }: { className?: string }) {
   return (
     <svg
@@ -19,7 +21,7 @@ export function GithubIcon({ className = 'size-[18px]' }: { className?: string }
 export function AppIcon({ className, alt = '' }: { className: string; alt?: string }) {
   return (
     <span className={`app-icon ${className}`}>
-      <img src="/app-icon.svg" alt={alt} />
+      <img src={`${BASE_PATH}/app-icon.svg`} alt={alt} />
     </span>
   );
 }

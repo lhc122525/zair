@@ -41,7 +41,7 @@ export PATH="$HOME/.local/bin:$PATH"
 Run this in a terminal:
 
 ```sh
-curl -fsSL https://zair.dstrml.org/install.sh | sh
+curl -fsSL https://lhc122525.github.io/zair/install.sh | sh
 ```
 
 It installs Zair into `~/.local`, adds the `zair` command, and adds Zair to your app menu with its icon. Run it again any time to reinstall. Zair keeps itself up to date after that.

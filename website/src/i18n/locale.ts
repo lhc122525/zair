@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { BASE_PATH } from '../consts';
 import { en, type Messages } from './en';
 import { zhCN } from './zh-CN';
 
@@ -18,8 +19,12 @@ export function messagesFor(locale: Locale): Messages {
   return messagesByLocale[locale];
 }
 
+export function sitePath(locale: Locale, path: string): string {
+  return pathPrefixes[locale] + path || '/';
+}
+
 export function localePath(locale: Locale, path: string): string {
-  return `${pathPrefixes[locale]}${path}`;
+  return `${BASE_PATH}${sitePath(locale, path)}`;
 }
 
 export interface PageInfo {

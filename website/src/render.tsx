@@ -1,5 +1,5 @@
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
-import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from './consts';
+import { BASE_PATH, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from './consts';
 import type { Route } from './routes';
 
 interface Assets {
@@ -35,7 +35,7 @@ export function renderPage(route: Route, { css, js }: Assets): string {
     <title>${title}</title>
     <meta name="description" content="${description}" />
     <link rel="canonical" href="${url}" />
-${alternates}    <link rel="icon" href="/app-icon.svg" type="image/svg+xml" />
+${alternates}    <link rel="icon" href="${BASE_PATH}/app-icon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${SITE_TITLE}" />
     <meta property="og:url" content="${url}" />
@@ -48,7 +48,7 @@ ${alternates}    <link rel="icon" href="/app-icon.svg" type="image/svg+xml" />
     <meta name="twitter:image" content="${image}" />
     <meta name="theme-color" content="#0f1116" />
     <script>document.documentElement.classList.add('js')</script>
-    <link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="${BASE_PATH}/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="${css}" />
 ${js ? `    <script type="module" src="${js}"></script>\n` : ''}  </head>
   <body>
