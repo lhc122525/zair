@@ -5,18 +5,20 @@
   <h1>Zair</h1>
   <p>The fast, native code editor and agent workspace.</p>
   <p>Written in Rust. Batteries included.</p>
-  <p><a href="#download"><strong>Download</strong></a></p>
+  <p><a href="https://lhc122525.github.io/zair/"><strong>Website</strong></a> · <a href="#download"><strong>Download</strong></a> · <a href="https://lhc122525.github.io/zair/docs"><strong>Docs</strong></a></p>
 </div>
 
 ---
 
-Zair is a rebranded fork of [Zair](https://github.com/lhc122525/zair), a fast, native code editor written in Rust, with a clean, modern design and coding agents built in. Zair is itself a fork of [Zed](https://github.com/zed-industries/zed) but diverges heavily from it.
+Zair is a fast, native code editor and agent workspace written in Rust, with a clean, modern design and coding agents built in. It is a fork of [Zed](https://github.com/zed-industries/zed) that diverges heavily from it, with its own identity, branding, and agent tooling.
 
 ## Features
 
 - ⚡ **Native and fast.** No Electron or webviews. Renders on the GPU.
 - 🍃 **Lightweight.** Lower memory footprint than VS Code and Zed. See [benchmarks](https://github.com/lhc122525/zair/blob/main/docs/memory-benchmark.md).
-- 👾 **Coding agents included.** Built-in support for Claude Code, Codex, OpenCode, and Antigravity.
+- 🤖 **Agents, not terminals.** Drive Claude Code, Codex, OpenCode, and Antigravity from a built-in chat panel — no window switching, no juggling CLIs.
+- 💬 **A real agent workspace.** Embedded session list, slash commands, skills, MCP tools, usage tracking, and per-turn **rollback & fork** — rewind or branch any conversation.
+- 🔄 **Synced with Zed, regularly.** Core updates from upstream Zed are ported in on a regular basis, so Zair keeps tracking the fast-moving editor core it's built on.
 - ✨ **Beautiful by default.** Clean, modern look with a delightful UX.
 - 🤫 **Completely private.** No account or telemetry. Zair never sends your usage data anywhere.
 
@@ -54,7 +56,7 @@ See [INSTALL.md](https://github.com/lhc122525/zair/blob/main/docs/INSTALL.md) fo
 
 ## Docs
 
-See [docs](https://lhc122525.github.io/zair).
+See the [documentation](https://lhc122525.github.io/zair/docs) on the website.
 
 ## Building
 
@@ -66,4 +68,4 @@ Zair is licensed under GPL-3.0-or-later with Apache-2.0 components where marked.
 
 ## Acknowledgements
 
-Thanks to the Zed team for building an excellent editor and releasing it as open source, and to the Zair project for its work on this fork. Zair would not exist without them.
+Thanks to the Zed team for building an excellent editor and releasing it as open source, and to the authors of the projects Zair descended from. Zair would not exist without them.
