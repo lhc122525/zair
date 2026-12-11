@@ -3,6 +3,10 @@
     "description": "显示 Zair 的相关信息。",
     "name": "关于"
   },
+  "zair::AddEntryToAgentThread": {
+    "description": "把项目面板中的条目（文件或文件夹）添加到 Agent 对话线程。",
+    "name": "添加条目到 Agent 对话线程"
+  },
   "zair::AddSelectionToAgentThread": {
     "description": "把当前编辑器选中的内容（或整个文件）添加到 Agent 对话的输入框。",
     "name": "添加到 Agent 对话线程"

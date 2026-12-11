@@ -23,6 +23,7 @@
   "Open": "打开",
   "Open in New Window": "在新窗口中打开",
   "Output from git {operation}": "git {operation} 的输出",
+  "Push rejected: fetch and integrate remote changes before pushing again": "推送被拒绝：请先拉取并整合远程更改，再重新推送",
   "Remove Worktree from Window": "从窗口中移除工作树",
   "Requires a Git repository in the project": "项目中需要有 Git 仓库",
   "Select or type to create a worktree…": "选择或输入名称以创建工作树…",
