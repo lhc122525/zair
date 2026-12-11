@@ -14,9 +14,9 @@ use git::{
     repository::{
         AskPassDelegate, Branch, CheckpointPathChange, CommitData, CommitDataReader, CommitDetails,
         CommitOptions, CreateWorktreeTarget, FetchOptions, FileHistoryChangedFileSets,
-        GRAPH_CHUNK_SIZE, GitRepository, GitRepositoryCheckpoint, InitialGraphCommitData, LogOrder,
-        LogSource, MergeOutcome, PushOptions, RefEdit, Remote, RepoPath, ResetMode,
-        SearchCommitArgs, Worktree, commit_hash_search_query,
+        GRAPH_CHUNK_SIZE, GitAccess, GitRepository, GitRepositoryCheckpoint,
+        InitialGraphCommitData, LogOrder, LogSource, MergeOutcome, PushOptions, RefEdit, Remote,
+        RepoPath, ResetMode, SearchCommitArgs, Worktree, commit_hash_search_query,
     },
     stash::GitStash,
     status::{
@@ -75,6 +75,7 @@ pub struct FakeGitRepositoryState {
     pub simulated_index_write_error_message: Option<String>,
     pub simulated_create_worktree_error: Option<String>,
     pub simulated_graph_error: Option<String>,
+    pub access: GitAccess,
     pub branches_requiring_force_delete: HashSet<String>,
     pub worktrees_requiring_force_delete: HashSet<PathBuf>,
     pub refs: HashMap<String, String>,
@@ -100,6 +101,7 @@ impl FakeGitRepositoryState {
             simulated_index_write_error_message: Default::default(),
             simulated_create_worktree_error: Default::default(),
             simulated_graph_error: None,
+            access: GitAccess::Yes,
             branches_requiring_force_delete: Default::default(),
             worktrees_requiring_force_delete: Default::default(),
             refs: HashMap::from_iter([("HEAD".into(), "abc".into())]),
@@ -669,6 +671,10 @@ impl GitRepository for FakeGitRepository {
 
     fn stash_entries(&self) -> BoxFuture<'static, Result<git::stash::GitStash>> {
         self.with_state_async(false, |state| Ok(state.stash_entries.clone()))
+    }
+
+    fn check_access(&self) -> BoxFuture<'_, Result<GitAccess>> {
+        self.with_state_async(false, |state| Ok(state.access))
     }
 
     fn branches(&self) -> BoxFuture<'_, Result<git::repository::BranchesScanResult>> {
