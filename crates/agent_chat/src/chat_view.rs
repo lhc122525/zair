@@ -15,12 +15,14 @@ mod side_pane;
 mod todo_panel;
 
 use crate::{
-    AgentChatSettings, CyclePermissionMode, MoveChatToPanel, MoveChatToTab, RecallNextPrompt,
-    RecallPreviousPrompt, RenameChat, Send, Stop, SubmitAnswer,
+    AgentChatSettings, CyclePermissionMode, MoveChatToPanel, MoveChatToTab,
+    RecallNextPrompt, RecallPreviousPrompt, RenameChat, Send, Stop, SubmitAnswer,
+    agent_panel::{open_chat_in, open_embedded},
     chat_style::{
         Chip, accent, flavour_seed, flavour_word, format_elapsed, gradient_spinner, hairline, ink,
         mix, page, text_faint, ui, wash, working_animation,
     },
+    commit_message,
     model_picker::{ModelPicker, Selection, agent_icon, permission_color},
     session::{AgentSession, AgentStore, Entry, PendingQuestion, Prompt, ToolEntry, ToolStatus},
     slash_commands::{CommandToken, app_command_for_text},
@@ -37,11 +39,11 @@ use wu_actions::editor::{MoveDown, MoveUp};
 use gpui::{
     Anchor, Animation, AnimationExt as _, AnyElement, App, Bounds, ClipboardItem, ContentMask,
     Context, Entity, EventEmitter, FillOptions, FillRule, FocusHandle, Focusable, FontWeight,
-    Hsla, IntoElement, ParentElement, KeyContext, PathBuilder, PathStyle, Pixels, Point, Render,
-    ScrollHandle, SharedString, StyleRefinement, Styled, ObjectFit, Subscription, Svg,
-    ease_out_quint, Task, TextAlign, TextRun, TextStyleRefinement, Transformation,
-    UnderlineStyle, WeakEntity, Window, canvas, div, img, percentage, point, px, radians, size,
-    svg,
+    Hsla, IntoElement, ParentElement, KeyContext, PathBuilder, PathStyle, Pixels, Point,
+    PromptButton, PromptLevel, Render, ScrollHandle, SharedString, StyleRefinement, Styled,
+    ObjectFit, Subscription, Svg, ease_out_quint, Task, TextAlign, TextRun, TextStyleRefinement,
+    Transformation, UnderlineStyle, WeakEntity, Window, canvas, div, img, percentage, point, px,
+    radians, size, svg,
 };
 use markdown::{
     CodeBlockRenderer, HeadingLevelStyles, Markdown, MarkdownElement, MarkdownFont, MarkdownOptions,
@@ -168,6 +170,8 @@ pub struct ChatView {
     scanned_regroups: usize,
     scanned_tail: Option<(gpui::EntityId, usize)>,
     latest_todo: Option<usize>,
+    /// The user entry of the turn currently being forked, while its summary runs.
+    forking_turn: Option<usize>,
     tab_state: Option<TabState>,
     search_refresh_pending: bool,
     _search_refresh: Task<()>,
@@ -268,6 +272,7 @@ impl ChatView {
         cx: &mut Context<Self>,
     ) -> Self {
         let flavour = flavour_seed(&session.read(cx).metadata().id);
+        let project_handle = project.downgrade();
         let composer = cx.new(|cx| {
             let mut editor = Editor::auto_height(1, 10, window, cx);
             editor.set_placeholder_text(&t!("Ask the agent. @ for files, / for commands"), window, cx);
@@ -365,6 +370,7 @@ impl ChatView {
             scanned_regroups: 0,
             scanned_tail: None,
             latest_todo: None,
+            forking_turn: None,
             tab_state: None,
             search_refresh_pending: false,
             _search_refresh: Task::ready(()),
@@ -442,6 +448,8 @@ impl ChatView {
             _poll_usage: Task::ready(()),
             _subscriptions: subscriptions,
         };
+        view.session
+            .update(cx, |session, _| session.set_project(project_handle));
         view.pin_default_settings(cx);
         view.sync_answer_editors(window, cx);
         view.sync_transcript(cx);
@@ -1860,6 +1868,7 @@ impl ChatView {
         copy: Option<(SharedString, CopySource)>,
         save: Option<SaveTarget>,
         editable: bool,
+        node: Option<TurnNode>,
         align_end: bool,
         cx: &Context<Self>,
     ) -> impl IntoElement {
@@ -1935,6 +1944,63 @@ impl ChatView {
                                     cx.stop_propagation();
                                     let text = copy_source.text(this, cx);
                                     this.copy(copy_key.clone(), text, cx)
+                                })),
+                        )
+                    })
+                    .when_some(node, |this, node| {
+                        let has_checkpoint = self
+                            .session
+                            .read(cx)
+                            .metadata()
+                            .checkpoints
+                            .iter()
+                            .any(|record| record.user_index == node.user_index);
+                        this.when(has_checkpoint, |this| {
+                            this.child(
+                                div()
+                                    .id(("rollback-message", node.user_index))
+                                    .size(px(SPACE_MD * 2.))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .rounded(px(6.))
+                                    .cursor_pointer()
+                                    .hover(|style| style.bg(ink(0.08, cx)))
+                                    .tooltip(Tooltip::text(t!(
+                                        "Roll the code back to this message"
+                                    )))
+                                    .child(icon(IconName::AgentRestart, 14.).text_color(muted))
+                                    .on_click(cx.listener(move |this, _, window, cx| {
+                                        cx.stop_propagation();
+                                        this.confirm_rollback(node, window, cx)
+                                    })),
+                            )
+                        })
+                        .child(
+                            div()
+                                .id(("fork-message", node.user_index))
+                                .size(px(SPACE_MD * 2.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .rounded(px(6.))
+                                .cursor_pointer()
+                                .hover(|style| style.bg(ink(0.08, cx)))
+                                .tooltip(Tooltip::text(t!("Fork chat from this message")))
+                                .child(if self.forking_turn == Some(node.user_index) {
+                                    gradient_spinner(
+                                        SharedString::from(format!("agent-fork-{}", node.user_index)),
+                                        14.,
+                                    )
+                                    .into_any_element()
+                                } else {
+                                    icon(IconName::AgentGitBranch, 14.)
+                                        .text_color(muted)
+                                        .into_any_element()
+                                })
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    cx.stop_propagation();
+                                    this.fork_from_turn(node, window, cx)
                                 })),
                         )
                     }),
@@ -2219,6 +2285,7 @@ impl ChatView {
                 copy,
                 save,
                 editable,
+                None,
                 true,
                 cx,
             ))
@@ -2490,16 +2557,249 @@ impl ChatView {
             )
         });
         let hovered = self.hovered_row.is_some_and(|row| row.turn == turn_index);
+        let node = if self.subagent.is_none() {
+            turn.user.and_then(|user_index| {
+                match self.entries(cx).get(user_index) {
+                    Some(Entry::User { .. }) => Some(TurnNode {
+                        user_index,
+                        items_end: turn.items.end,
+                    }),
+                    _ => None,
+                }
+            })
+        } else {
+            None
+        };
         self.hover_strip(
             StripReveal::When(hovered),
             last_at,
             copy,
             save,
             false,
+            node,
             false,
             cx,
         )
         .into_any_element()
+    }
+
+    fn fork_from_turn(&mut self, node: TurnNode, window: &mut Window, cx: &mut Context<Self>) {
+        if self.forking_turn.is_some() {
+            return;
+        }
+        if self.session.read(cx).is_working() {
+            self.session.update(cx, |session, cx| {
+                session.push_system_notice(
+                    t!("Stop the agent before forking.").to_string(),
+                    true,
+                    cx,
+                )
+            });
+            return;
+        }
+        let Some(history) = self.session.read(cx).history_context(node.items_end, cx) else {
+            return;
+        };
+        let kind = self.session.read(cx).kind();
+        let session = self.session.clone();
+        let store = self.store.clone();
+        let workspace = self.workspace.clone();
+        let harness = store.update(cx, |store, _cx| store.harness(kind));
+        let metadata = self.session.read(cx).metadata().clone();
+        let prompt = format!(
+            "Summarize the following conversation between a user and an AI coding assistant. \
+             Focus on the user's goals and requirements, decisions made, relevant files and \
+             paths, and the current state of the work, so a fresh assistant can continue \
+             seamlessly. Write the summary in the primary language of the conversation.\n\
+             <conversation>\n{history}\n</conversation>\n\nReply with only the summary text."
+        );
+        self.forking_turn = Some(node.user_index);
+        cx.notify();
+        cx.spawn_in(window, async move |this, cx| {
+            let summary = match commit_message::run_once(
+                kind,
+                harness,
+                metadata.settings.model.clone(),
+                prompt,
+                metadata.cwd.clone(),
+            )
+            .await
+            {
+                Ok(summary) => summary,
+                Err(error) => {
+                    this.update(cx, |this, cx| {
+                        this.forking_turn = None;
+                        this.session.update(cx, |session, cx| {
+                            session.push_system_notice(
+                                format!("{}: {error:#}", t!("Fork failed")),
+                                true,
+                                cx,
+                            )
+                        });
+                        cx.notify();
+                    })
+                    .log_err();
+                    return;
+                }
+            };
+            if session.read_with(cx, |session, _| session.is_working()) {
+                // The parent started running while the summary was being written;
+                // forking now would run two agents in the same worktree.
+                this.update(cx, |this, cx| {
+                    this.forking_turn = None;
+                    this.session.update(cx, |session, cx| {
+                        session.push_system_notice(
+                            t!("Stop the agent before forking.").to_string(),
+                            true,
+                            cx,
+                        )
+                    });
+                    cx.notify();
+                })
+                .log_err();
+                return;
+            }
+            let forked = store.update(cx, |store, cx| {
+                store.fork_session_at_node(&session, node.items_end, summary, cx)
+            });
+            this.update(cx, |this, cx| {
+                this.forking_turn = None;
+                cx.notify();
+            })
+            .log_err();
+            let Ok(embedded) = this.read_with(cx, |this, _| this.docked) else {
+                return;
+            };
+            workspace
+                .update_in(cx, |workspace, window, cx| {
+                    if embedded {
+                        open_embedded(workspace, forked, window, cx);
+                    } else {
+                        open_chat_in(workspace, forked, false, window, cx);
+                    }
+                })
+                .log_err();
+        })
+        .detach();
+    }
+
+    fn confirm_rollback(&mut self, node: TurnNode, window: &mut Window, cx: &mut Context<Self>) {
+        if self.session.read(cx).is_working() {
+            self.session.update(cx, |session, cx| {
+                session.push_system_notice(
+                    t!("Stop the agent before rolling back code.").to_string(),
+                    true,
+                    cx,
+                )
+            });
+            return;
+        }
+        let Some(record) = self
+            .session
+            .read(cx)
+            .metadata()
+            .checkpoints
+            .iter()
+            .find(|record| record.user_index == node.user_index)
+            .cloned()
+        else {
+            return;
+        };
+        // Windows of the runs after this node: their start snapshots are diffed
+        // against their end snapshots, so only files the agent changed while
+        // running are rolled back and hand edits made outside runs survive.
+        let checkpoints = self.session.read(cx).metadata().checkpoints.clone();
+        let mut run_windows = Vec::new();
+        if let Some(node_position) = checkpoints
+            .iter()
+            .position(|checkpoint| checkpoint.user_index == node.user_index)
+        {
+            for (index, checkpoint) in checkpoints.iter().enumerate().skip(node_position) {
+                let end = if !checkpoint.completed.is_empty() {
+                    checkpoint.completed.clone()
+                } else if let Some(next) = checkpoints.get(index + 1) {
+                    next.repositories.clone()
+                } else {
+                    continue;
+                };
+                run_windows.push((checkpoint.repositories.clone(), end));
+            }
+        }
+        let session = self.session.clone();
+        let git_store = self.project.read(cx).git_store().clone();
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &t!("Roll the code back to this message?"),
+            Some(&t!(
+                "Files the agent changed after this message go back to how they were then. Files you edited yourself while no agent was running are kept."
+            )),
+            &[
+                PromptButton::new(t!("Roll back")),
+                PromptButton::cancel(t!("Cancel")),
+            ],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            if answer.await.ok() != Some(0) {
+                return;
+            }
+            if session.read_with(cx, |session, _| session.is_working()) {
+                session.update(cx, |session, cx| {
+                    session.push_system_notice(
+                        t!("Stop the agent before rolling back code.").to_string(),
+                        true,
+                        cx,
+                    )
+                });
+                return;
+            }
+            let outcome: anyhow::Result<()> = async {
+                let mut changed = Vec::new();
+                for (start, end) in &run_windows {
+                    changed.extend(
+                        git_store
+                            .update(cx, |store, cx| {
+                                store.changed_paths_between(start, end, cx)
+                            })
+                            .await?,
+                    );
+                }
+                changed.sort();
+                changed.dedup();
+                if changed.is_empty() {
+                    session.update(cx, |session, cx| {
+                        session.push_system_notice(
+                            t!("No agent file changes to roll back.").to_string(),
+                            false,
+                            cx,
+                        )
+                    });
+                    return Ok(());
+                }
+                git_store
+                    .update(cx, |store, cx| {
+                        store.restore_checkpoint_paths(&record.repositories, &changed, cx)
+                    })
+                    .await?;
+                session.update(cx, |session, cx| {
+                    let notice = session.rollback_notice(changed.len());
+                    session.push_system_notice(notice, false, cx);
+                });
+                Ok(())
+            }
+            .await;
+            if let Err(error) = outcome {
+                session.update(cx, |session, cx| {
+                    session.push_system_notice(
+                        format!("{}: {error:#}", t!("Rollback failed")),
+                        true,
+                        cx,
+                    )
+                });
+            }
+            this.update(cx, |_, cx| cx.notify()).log_err();
+        })
+        .detach();
     }
 
     fn render_working_trailer(&self, cx: &Context<Self>) -> AnyElement {
@@ -3411,6 +3711,14 @@ struct SaveTarget {
     entry: usize,
     source: CopySource,
     from_agent: bool,
+}
+
+/// A conversation node a turn strip can roll back to or fork from.
+#[derive(Clone, Copy)]
+struct TurnNode {
+    user_index: usize,
+    /// Entry index just past the turn's last entry.
+    items_end: usize,
 }
 
 impl CopySource {

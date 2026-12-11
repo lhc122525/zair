@@ -223,7 +223,7 @@ pub(crate) fn open_chat_in(
 
 /// Opens a session inside the ChatPanel pane next to an embedded list, so the
 /// list stays visible regardless of where chats were last opened.
-fn open_embedded(
+pub(crate) fn open_embedded(
     workspace: &mut Workspace,
     session: Entity<AgentSession>,
     window: &mut Window,
@@ -695,7 +695,34 @@ impl AgentPanel {
                             }),
                         ),
                     )
-                    .child(self.new_chat_menu()),
+                    .child(self.new_chat_menu())
+                    .when(self.embedded, |row| {
+                        let workspace = self.workspace.clone();
+                        // Collapse away from the chat pane: a list on the left
+                        // slides out left, one on the right slides out right.
+                        let collapse_icon =
+                            match AgentChatSettings::get_global(cx).chat_panel_list_side {
+                                DockSide::Left => IconName::ChevronLeft,
+                                DockSide::Right => IconName::ChevronRight,
+                            };
+                        row.child(
+                            HeaderButton::new(
+                                "agent-panel-collapse-list",
+                                collapse_icon,
+                                t!("Hide Chat List"),
+                            )
+                            .on_click(move |_, window, cx| {
+                                let workspace = workspace.clone();
+                                window.defer(cx, move |_, cx| {
+                                    workspace
+                                        .update(cx, |workspace, cx| {
+                                            crate::chat_panel::toggle_chat_list(workspace, cx)
+                                        })
+                                        .log_err();
+                                });
+                            }),
+                        )
+                    }),
             )
             .child(
                 div().px(px(SPACE_SM)).pb(px(4.)).child(

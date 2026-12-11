@@ -12,11 +12,11 @@ use git::{
     Oid, RunHook,
     blame::Blame,
     repository::{
-        AskPassDelegate, Branch, CommitData, CommitDataReader, CommitDetails, CommitOptions,
-        CreateWorktreeTarget, FetchOptions, FileHistoryChangedFileSets, GRAPH_CHUNK_SIZE,
-        GitRepository, InitialGraphCommitData, LogOrder, LogSource, MergeOutcome, PushOptions,
-        RefEdit, Remote, RepoPath, ResetMode, SearchCommitArgs, Worktree,
-        commit_hash_search_query,
+        AskPassDelegate, Branch, CheckpointPathChange, CommitData, CommitDataReader, CommitDetails,
+        CommitOptions, CreateWorktreeTarget, FetchOptions, FileHistoryChangedFileSets,
+        GRAPH_CHUNK_SIZE, GitRepository, GitRepositoryCheckpoint, InitialGraphCommitData, LogOrder,
+        LogSource, MergeOutcome, PushOptions, RefEdit, Remote, RepoPath, ResetMode,
+        SearchCommitArgs, Worktree, commit_hash_search_query,
     },
     stash::GitStash,
     status::{
@@ -1506,6 +1506,101 @@ impl GitRepository for FakeGitRepository {
         .boxed()
     }
 
+    fn restore_checkpoint_paths(
+        &self,
+        checkpoint: GitRepositoryCheckpoint,
+        paths: Vec<String>,
+    ) -> BoxFuture<'_, Result<()>> {
+        let executor = self.executor.clone();
+        let fs = self.fs.clone();
+        let checkpoints = self.checkpoints.clone();
+        let work_dir_path = self.repository_dir_path.parent().unwrap().to_path_buf();
+        async move {
+            executor.simulate_random_delay().await;
+            let checkpoint_entry = checkpoints
+                .lock()
+                .get(&checkpoint.commit_sha)
+                .context(format!("invalid checkpoint: {}", checkpoint.commit_sha))?
+                .clone();
+            for path in paths {
+                let target_path = work_dir_path.join(&path);
+                match fake_entry_at(&checkpoint_entry, &path) {
+                    Some(restored) => {
+                        // Like `git restore`, recreate leading directories the
+                        // agent deleted after the checkpoint.
+                        let mut missing_directories = Vec::new();
+                        let mut ancestor = target_path.parent();
+                        while let Some(directory) = ancestor {
+                            if fs.entry(directory).is_ok() {
+                                break;
+                            }
+                            missing_directories.push(directory.to_path_buf());
+                            ancestor = directory.parent();
+                        }
+                        for directory in missing_directories.iter().rev() {
+                            fs.create_dir(directory).await?;
+                        }
+                        fs.insert_entry(&target_path, restored)?
+                    }
+                    None => {
+                        fs.remove_file(
+                            &target_path,
+                            RemoveOptions {
+                                recursive: false,
+                                ignore_if_not_exists: true,
+                            },
+                        )
+                        .await?;
+                    }
+                }
+            }
+            Ok(())
+        }
+        .boxed()
+    }
+
+    fn checkpoint_changed_paths(
+        &self,
+        base_checkpoint: GitRepositoryCheckpoint,
+        target_checkpoint: GitRepositoryCheckpoint,
+    ) -> BoxFuture<'_, Result<Vec<CheckpointPathChange>>> {
+        let executor = self.executor.clone();
+        let checkpoints = self.checkpoints.clone();
+        async move {
+            executor.simulate_random_delay().await;
+            let lookup = |checkpoint: &GitRepositoryCheckpoint| -> Result<FakeFsEntry> {
+                checkpoints
+                    .lock()
+                    .get(&checkpoint.commit_sha)
+                    .cloned()
+                    .context(format!("invalid checkpoint: {}", checkpoint.commit_sha))
+            };
+            let base_entry = lookup(&base_checkpoint)?;
+            let target_entry = lookup(&target_checkpoint)?;
+            let base_files = fake_file_contents(&base_entry);
+            let target_files = fake_file_contents(&target_entry);
+            let mut changes = Vec::new();
+            for (path, content) in &base_files {
+                if target_files.get(path) != Some(content) {
+                    changes.push(CheckpointPathChange {
+                        path: path.clone(),
+                        added: false,
+                    });
+                }
+            }
+            for path in target_files.keys() {
+                if !base_files.contains_key(path) {
+                    changes.push(CheckpointPathChange {
+                        path: path.clone(),
+                        added: true,
+                    });
+                }
+            }
+            Ok(changes)
+        }
+        .boxed()
+    }
+
     fn create_archive_checkpoint(&self) -> BoxFuture<'_, Result<(String, String)>> {
         let executor = self.executor.clone();
         let fs = self.fs.clone();
@@ -1715,4 +1810,45 @@ impl GitRepository for FakeGitRepository {
     fn is_trusted(&self) -> bool {
         self.is_trusted.load(std::sync::atomic::Ordering::Acquire)
     }
+}
+
+fn fake_file_contents(entry: &FakeFsEntry) -> HashMap<String, Vec<u8>> {
+    let mut files = HashMap::default();
+    fake_collect_files(entry, String::new(), &mut files);
+    files
+}
+
+fn fake_collect_files(entry: &FakeFsEntry, prefix: String, files: &mut HashMap<String, Vec<u8>>) {
+    match entry {
+        FakeFsEntry::File { content, .. } => {
+            files.insert(prefix, content.clone());
+        }
+        FakeFsEntry::Dir { entries, .. } => {
+            for (name, child) in entries {
+                let child_prefix = if prefix.is_empty() {
+                    name.clone()
+                } else {
+                    format!("{prefix}/{name}")
+                };
+                fake_collect_files(child, child_prefix, files);
+            }
+        }
+        FakeFsEntry::Symlink { .. } => {}
+    }
+}
+
+fn fake_entry_at(entry: &FakeFsEntry, path: &str) -> Option<FakeFsEntry> {
+    let mut current = entry;
+    let mut parts = path.split('/').peekable();
+    while let Some(part) = parts.next() {
+        let FakeFsEntry::Dir { entries, .. } = current else {
+            return None;
+        };
+        let child = entries.get(part)?;
+        if parts.peek().is_none() {
+            return Some(child.clone());
+        }
+        current = child;
+    }
+    None
 }

@@ -81,6 +81,18 @@ fn remember_chat_list_visible(visible: bool, cx: &mut App) {
     });
 }
 
+/// Flips the embedded chat list's visibility and refreshes the chat panel.
+pub(crate) fn toggle_chat_list(workspace: &mut Workspace, cx: &mut Context<Workspace>) {
+    remember_chat_list_visible(!chat_list_visible(cx), cx);
+    if let Some(panel) = workspace.panel::<ChatPanel>(cx) {
+        panel.update(cx, |_, cx| cx.notify());
+        // The pane hosts the tab-bar list toggle, whose state follows the
+        // global, so it needs its own notify to re-render.
+        let pane = panel.read(cx).pane.clone();
+        pane.update(cx, |_, cx| cx.notify());
+    }
+}
+
 pub(crate) fn visible_chat(workspace: &Workspace, cx: &App) -> Option<Entity<ChatView>> {
     if !panel_is_visible(workspace, cx) {
         return None;
@@ -137,9 +149,17 @@ pub fn init(cx: &mut App) {
                 // `close_panel_on_toggle` setting is enabled, so the button could
                 // never collapse an open panel.
                 if panel_is_visible(workspace, cx) {
-                    let panel_had_focus = workspace
-                        .panel::<ChatPanel>(cx)
-                        .is_some_and(|panel| panel.read(cx).focus_handle(cx).contains_focused(window, cx));
+                    // Check containment at the dock level rather than on the
+                    // panel's focus handle: the embedded chat list is rendered
+                    // as a sibling of the panel's pane, so focus inside it is
+                    // not contained by the pane's handle.
+                    let panel_had_focus = workspace.all_docks().iter().any(|dock| {
+                        dock.read(cx).panel::<ChatPanel>().is_some()
+                            && dock
+                                .read(cx)
+                                .focus_handle(cx)
+                                .contains_focused(window, cx)
+                    });
                     workspace.close_panel::<ChatPanel>(window, cx);
                     if panel_had_focus {
                         workspace
@@ -486,16 +506,7 @@ fn tab_bar_buttons(workspace: WeakEntity<Workspace>, show_list: bool) -> AnyElem
                 let workspace = workspace.clone();
                 window.defer(cx, move |_, cx| {
                     workspace
-                        .update(cx, |workspace, cx| {
-                            if let Some(panel) = workspace.panel::<ChatPanel>(cx) {
-                                panel.update(cx, |_, cx| {
-                                    remember_chat_list_visible(!chat_list_visible(cx), cx);
-                                    cx.notify();
-                                });
-                                let pane = panel.read(cx).pane.clone();
-                                pane.update(cx, |_, cx| cx.notify());
-                            }
-                        })
+                        .update(cx, |workspace, cx| toggle_chat_list(workspace, cx))
                         .log_err();
                 });
             }
@@ -1380,15 +1391,8 @@ mod tests {
         let center = setup
             .workspace
             .read_with(cx, |workspace, _| workspace.active_pane().clone());
-        let panel_pane_handle = panel_pane.read_with(cx, |pane, cx| pane.focus_handle(cx));
-        let center_handle = center.read_with(cx, |pane, cx| pane.focus_handle(cx));
         cx.update(|window, cx| {
-            eprintln!(
-                "DIAG focused==panel_pane: {} focused==center: {} focused_any: {}",
-                panel_pane_handle.is_focused(window),
-                center_handle.is_focused(window),
-                window.focused(cx).is_some()
-            );
+            assert!(center.focus_handle(cx).contains_focused(window, cx));
         });
 
         toggle_panel(&setup, cx);
@@ -1399,6 +1403,49 @@ mod tests {
         cx.dispatch_action(ToggleChatPanel);
         cx.run_until_parked();
         assert!(!panel_open(&setup, cx));
+        cx.update(|window, cx| {
+            assert!(center.focus_handle(cx).contains_focused(window, cx));
+        });
+
+        // Focus inside the embedded chat list counts as panel focus too, even
+        // though the list renders as a sibling of the panel's pane.
+        set_chat_list(true, cx);
+        setup.panel.update_in(cx, |panel, window, cx| {
+            panel
+                .chat_list(window, cx)
+                .expect("chat list should be created");
+        });
+        toggle_panel(&setup, cx);
+        cx.run_until_parked();
+        assert!(panel_open(&setup, cx));
+        let list = setup
+            .panel
+            .read_with(cx, |panel, _| panel.chat_list.clone())
+            .expect("chat list should be created");
+        list.update_in(cx, |list, window, cx| {
+            window.focus(&list.focus_handle(cx), cx)
+        });
+        cx.dispatch_action(ToggleChatPanel);
+        cx.run_until_parked();
+        assert!(!panel_open(&setup, cx));
+        cx.update(|window, cx| {
+            assert!(center.focus_handle(cx).contains_focused(window, cx));
+        });
+
+        // The chat list keeps an empty panel alive after undocking, and the
+        // toggle still works on it: reopening through the chat_list_visible
+        // part of the open guard, then closing with focus in the editor.
+        undock(&setup, &chat, cx);
+        assert!(!panel_open(&setup, cx));
+        toggle_panel(&setup, cx);
+        cx.run_until_parked();
+        assert!(panel_open(&setup, cx));
+        toggle_panel(&setup, cx);
+        cx.run_until_parked();
+        assert!(!panel_open(&setup, cx));
+        cx.update(|window, cx| {
+            assert!(center.focus_handle(cx).contains_focused(window, cx));
+        });
     }
 
     #[gpui::test]

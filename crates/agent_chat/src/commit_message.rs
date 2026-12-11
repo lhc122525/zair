@@ -99,7 +99,7 @@ async fn small_model(candidate: &Candidate) -> Option<String> {
     }
 }
 
-async fn run_once(
+pub(crate) async fn run_once(
     kind: AgentKind,
     harness: Arc<dyn Harness>,
     model: Option<String>,

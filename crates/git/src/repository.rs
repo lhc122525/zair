@@ -1122,6 +1122,23 @@ pub trait GitRepository: Send + Sync {
         .boxed()
     }
 
+    /// Restores only the given paths to their state at a checkpoint. Paths must
+    /// be repository-relative and slash-separated. Paths that the checkpoint
+    /// does not contain are removed from the worktree.
+    fn restore_checkpoint_paths(
+        &self,
+        checkpoint: GitRepositoryCheckpoint,
+        paths: Vec<String>,
+    ) -> BoxFuture<'_, Result<()>>;
+
+    /// Returns the paths whose worktree content differs between two checkpoints,
+    /// with `added` marking paths the base checkpoint does not contain.
+    fn checkpoint_changed_paths(
+        &self,
+        base_checkpoint: GitRepositoryCheckpoint,
+        target_checkpoint: GitRepositoryCheckpoint,
+    ) -> BoxFuture<'_, Result<Vec<CheckpointPathChange>>>;
+
     /// Creates two detached commits capturing the current staged and unstaged
     /// state without moving any branch. Returns (staged_sha, unstaged_sha).
     fn create_archive_checkpoint(&self) -> BoxFuture<'_, Result<(String, String)>>;
@@ -1446,6 +1463,22 @@ impl RealGitRepository {
         output
     }
 }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CheckpointPathChange {
+    pub path: String,
+    /// The base checkpoint does not contain this path.
+    pub added: bool,
+}
+
+/// Wraps paths as `:(literal)` pathspecs so git does not expand glob characters in file names.
+fn literal_pathspecs(paths: &[String]) -> Vec<String> {
+    paths
+        .iter()
+        .map(|path| format!(":(literal){path}"))
+        .collect()
+}
+
 
 #[derive(Debug)]
 pub struct GitCommitter {
@@ -3300,6 +3333,143 @@ impl GitRepository for RealGitRepository {
                     .filter_map(|line| line.strip_prefix("refs/remotes/"))
                     .map(SharedString::from)
                     .collect())
+            })
+            .boxed()
+    }
+
+    fn restore_checkpoint_paths(
+        &self,
+        checkpoint: GitRepositoryCheckpoint,
+        paths: Vec<String>,
+    ) -> BoxFuture<'_, Result<()>> {
+        let git = self.git_binary_in_worktree();
+        let working_directory = self.working_directory.clone();
+        self.executor
+            .spawn(async move {
+                let git = git?;
+                if paths.is_empty() {
+                    return Ok(());
+                }
+                let checkpoint_sha = checkpoint.commit_sha.to_string();
+                let checkpoint_tree =
+                    git.run(&["ls-tree", "-r", "--name-only", "-z", &checkpoint_sha])
+                        .await?;
+                let checkpoint_paths: HashSet<String> = checkpoint_tree
+                    .split('\0')
+                    .filter(|path| !path.is_empty())
+                    .map(ToOwned::to_owned)
+                    .collect();
+                let (restorable, created): (Vec<String>, Vec<String>) = paths
+                    .into_iter()
+                    .partition(|path| checkpoint_paths.contains(path));
+                if !restorable.is_empty() {
+                    let pathspecs = literal_pathspecs(&restorable);
+                    let mut arguments: Vec<&str> = vec![
+                        "restore",
+                        "--source",
+                        checkpoint_sha.as_str(),
+                        // The index must follow the worktree, or staged content
+                        // from the agent's turn would survive the rollback and
+                        // land in the user's next commit.
+                        "--staged",
+                        "--worktree",
+                        "--",
+                    ];
+                    arguments.extend(pathspecs.iter().map(String::as_str));
+                    git.run(&arguments).await?;
+                }
+                if !created.is_empty() {
+                    // The checkpoint predates these files, so removing them mirrors
+                    // restoring a tree that never contained them.
+                    let pathspecs = literal_pathspecs(&created);
+                    let mut rm_arguments: Vec<&str> =
+                        vec!["rm", "--force", "--ignore-unmatch", "--quiet", "--"];
+                    rm_arguments.extend(pathspecs.iter().map(String::as_str));
+                    git.run(&rm_arguments)
+                        .await
+                        .context("failed to untrack files created after the checkpoint")?;
+                    let mut clean_arguments: Vec<&str> = vec!["clean", "--force", "--quiet", "--"];
+                    clean_arguments.extend(pathspecs.iter().map(String::as_str));
+                    git.run(&clean_arguments)
+                        .await
+                        .context("failed to remove files created after the checkpoint")?;
+                    if let Some(work_dir) = working_directory.as_deref() {
+                        // remove_dir only succeeds for directories left empty by
+                        // the removals above, so walking up like this never
+                        // touches directories still holding other files.
+                        for path in &created {
+                            let mut ancestor = Path::new(path).parent();
+                            while let Some(dir) = ancestor {
+                                if std::fs::remove_dir(work_dir.join(dir)).is_err() {
+                                    break;
+                                }
+                                ancestor = dir.parent();
+                            }
+                        }
+                    }
+                }
+                Ok(())
+            })
+            .boxed()
+    }
+
+    fn checkpoint_changed_paths(
+        &self,
+        base_checkpoint: GitRepositoryCheckpoint,
+        target_checkpoint: GitRepositoryCheckpoint,
+    ) -> BoxFuture<'_, Result<Vec<CheckpointPathChange>>> {
+        let git = self.git_binary_in_worktree();
+        self.executor
+            .spawn(async move {
+                let git = git?;
+                let base_sha = base_checkpoint.commit_sha.to_string();
+                let target_sha = target_checkpoint.commit_sha.to_string();
+                let statuses = git
+                    .run(&[
+                        "diff",
+                        "--name-status",
+                        "--find-renames",
+                        "-z",
+                        &base_sha,
+                        &target_sha,
+                    ])
+                    .await?;
+                let base_tree = git
+                    .run(&["ls-tree", "-r", "--name-only", "-z", &base_sha])
+                    .await?;
+                let base_paths: HashSet<String> = base_tree
+                    .split('\0')
+                    .filter(|path| !path.is_empty())
+                    .map(ToOwned::to_owned)
+                    .collect();
+                let mut changes = Vec::new();
+                let mut fields = statuses.split('\0').filter(|field| !field.is_empty());
+                while let Some(status) = fields.next() {
+                    let path = fields
+                        .next()
+                        .context("truncated git diff --name-status output")?;
+                    // Rename and copy statuses are followed by a second path.
+                    if status.starts_with('R') || status.starts_with('C') {
+                        let destination = fields
+                            .next()
+                            .context("truncated git diff --name-status output")?;
+                        changes.push(CheckpointPathChange {
+                            path: destination.to_owned(),
+                            added: !base_paths.contains(destination),
+                        });
+                        // The renamed-away path is restored from the base checkpoint.
+                        changes.push(CheckpointPathChange {
+                            path: path.to_owned(),
+                            added: false,
+                        });
+                    } else {
+                        changes.push(CheckpointPathChange {
+                            path: path.to_owned(),
+                            added: !base_paths.contains(path),
+                        });
+                    }
+                }
+                Ok(changes)
             })
             .boxed()
     }

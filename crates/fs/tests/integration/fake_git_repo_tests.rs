@@ -1,4 +1,5 @@
 use fs::{FakeFs, Fs, RemoveOptions};
+use git::repository::CheckpointPathChange;
 use gpui::{BackgroundExecutor, TestAppContext};
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -163,4 +164,75 @@ async fn test_archive_checkpoints(executor: BackgroundExecutor) {
             (Path::new(path!("/foo/b")).into(), b"ipsum".into())
         ]
     );
+}
+
+#[gpui::test]
+async fn test_checkpoint_path_scoped_diff_and_restore(cx: &mut TestAppContext) {
+    let fs = FakeFs::new(cx.executor());
+    fs.insert_tree(
+        "/project",
+        json!({".git": {}, "a.txt": "one", "sub": {"b.txt": "bee"}}),
+    )
+    .await;
+    let repository = fs
+        .open_repo(Path::new("/project/.git"), None)
+        .expect("should open fake repo");
+
+    let base = repository.checkpoint().await.unwrap();
+    fs.write(Path::new("/project/a.txt"), b"two").await.unwrap();
+    fs.write(Path::new("/project/new.txt"), b"fresh")
+        .await
+        .unwrap();
+    fs.remove_file(
+        Path::new("/project/sub/b.txt"),
+        RemoveOptions {
+            recursive: false,
+            ignore_if_not_exists: false,
+        },
+    )
+    .await
+    .unwrap();
+    let edited = repository.checkpoint().await.unwrap();
+
+    let mut changes = repository
+        .checkpoint_changed_paths(base.clone(), edited.clone())
+        .await
+        .unwrap();
+    changes.sort_by(|left, right| left.path.cmp(&right.path));
+    assert_eq!(
+        changes,
+        [
+            CheckpointPathChange {
+                path: "a.txt".to_string(),
+                added: false,
+            },
+            CheckpointPathChange {
+                path: "new.txt".to_string(),
+                added: true,
+            },
+            CheckpointPathChange {
+                path: "sub/b.txt".to_string(),
+                added: false,
+            },
+        ]
+    );
+
+    repository
+        .restore_checkpoint_paths(
+            base,
+            vec![
+                "a.txt".to_string(),
+                "new.txt".to_string(),
+                "sub/b.txt".to_string(),
+            ],
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(fs.load(Path::new("/project/a.txt")).await.unwrap(), "one");
+    assert_eq!(
+        fs.load(Path::new("/project/sub/b.txt")).await.unwrap(),
+        "bee"
+    );
+    assert!(fs.load(Path::new("/project/new.txt")).await.is_err());
 }

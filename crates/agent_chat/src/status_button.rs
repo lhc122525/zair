@@ -59,7 +59,6 @@ impl Render for AiPanelButton {
                 .aria_label(t!("Toggle AI Panel"))
                 .tooltip(|_, cx| Tooltip::for_action(t!("Toggle AI Panel"), &ToggleChatPanel, cx))
                 .on_click({
-                    let focus_handle = focus_handle.clone();
                     move |_, window, cx| {
                         focus_handle.dispatch_action(&ToggleChatPanel, window, cx);
                     }

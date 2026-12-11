@@ -37,12 +37,12 @@ use git::{
     blame::Blame,
     parse_git_remote_url,
     repository::{
-        Branch, BranchesScanResult, CommitData, CommitDetails, CommitFileStatus, CommitOptions,
-        CreateWorktreeTarget, DiffType, FetchOptions, FileHistoryChangedFileSets,
-        GitCommitTemplate, GitRepository, InitialGraphCommitData, LogOrder, LogSource,
-        MergeOutcome, PushOptions, Remote, RemoteCommandOutput, RepoPath, ResetMode,
-        SearchCommitArgs, UpstreamTrackingStatus, Worktree as GitWorktree, delete_branch_flag,
-        is_binary_content,
+        Branch, BranchesScanResult, CheckpointPathChange, CommitData, CommitDetails,
+        CommitFileStatus, CommitOptions, CreateWorktreeTarget, DiffType, FetchOptions,
+        FileHistoryChangedFileSets, GitCommitTemplate, GitRepository, GitRepositoryCheckpoint,
+        InitialGraphCommitData, LogOrder, LogSource, MergeOutcome, PushOptions, Remote,
+        RemoteCommandOutput, RepoPath, ResetMode, SearchCommitArgs, UpstreamTrackingStatus,
+        Worktree as GitWorktree, delete_branch_flag, is_binary_content,
     },
     stash::{GitStash, StashEntry},
     status::{
@@ -66,7 +66,7 @@ use rpc::{
     AnyProtoClient, TypedEnvelope,
     proto::{self, git_reset, split_repository_update},
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use settings::{GitDiffBaseSetting, Settings, SettingsLocation, SettingsStore, WorktreeId};
 use smallvec::SmallVec;
 use smol::future::yield_now;
@@ -486,6 +486,32 @@ struct LocalDownstreamState {
     project_id: ProjectId,
     updates_tx: mpsc::UnboundedSender<DownstreamUpdate>,
     _task: Task<Result<()>>,
+}
+
+#[derive(Clone, Debug)]
+pub struct GitStoreCheckpoint {
+    checkpoints_by_work_dir_abs_path: HashMap<Arc<Path>, GitRepositoryCheckpoint>,
+}
+
+/// A checkpoint in a form that survives restarts. The checkpoint commits are
+/// detached and unreachable, so git gc may eventually prune them; rollbacks to
+/// pruned checkpoints then fail with an error for that repository.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PersistedRepositoryCheckpoint {
+    pub work_directory_abs_path: PathBuf,
+    pub commit_sha: String,
+}
+
+impl GitStoreCheckpoint {
+    pub fn persisted(&self) -> Vec<PersistedRepositoryCheckpoint> {
+        self.checkpoints_by_work_dir_abs_path
+            .iter()
+            .map(|(work_directory_abs_path, checkpoint)| PersistedRepositoryCheckpoint {
+                work_directory_abs_path: work_directory_abs_path.to_path_buf(),
+                commit_sha: checkpoint.commit_sha.to_string(),
+            })
+            .collect()
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -2151,7 +2177,188 @@ impl GitStore {
         Some(repo.read(cx).status_for_path(&repo_path)?.status)
     }
 
-    /// Blames a buffer.
+    /// Captures the full worktree state (staged, unstaged, and untracked
+    /// files) of each open repository via upstream's archive checkpoint,
+    /// storing the unstaged SHA as the rollback source.
+    pub fn checkpoint(&self, cx: &mut App) -> Task<Result<GitStoreCheckpoint>> {
+        let mut work_directory_abs_paths = Vec::new();
+        let mut checkpoints = Vec::new();
+        for repository in self.repositories.values() {
+            repository.update(cx, |repository, _| {
+                work_directory_abs_paths.push(repository.snapshot.work_directory_abs_path.clone());
+                checkpoints.push(
+                    repository.create_archive_checkpoint().map(|checkpoint| {
+                        match checkpoint {
+                            Ok(Ok((_, unstaged_sha))) => Oid::from_str(&unstaged_sha)
+                                .map(|commit_sha| GitRepositoryCheckpoint { commit_sha })
+                                .map_err(|error| {
+                                    anyhow::anyhow!("invalid unstaged checkpoint sha: {error}")
+                                }),
+                            Ok(Err(error)) => Err(error),
+                            Err(error) => Err(anyhow::Error::from(error)),
+                        }
+                    }),
+                );
+            });
+        }
+
+        cx.background_executor().spawn(async move {
+            let checkpoints = future::try_join_all(checkpoints).await?;
+            Ok(GitStoreCheckpoint {
+                checkpoints_by_work_dir_abs_path: work_directory_abs_paths
+                    .into_iter()
+                    .zip(checkpoints)
+                    .collect(),
+            })
+        })
+    }
+
+    /// warning; the task only fails when no repository could be diffed at all.
+    pub fn changed_paths_between(
+        &self,
+        base: &[PersistedRepositoryCheckpoint],
+        target: &[PersistedRepositoryCheckpoint],
+        cx: &mut App,
+    ) -> Task<Result<Vec<PathBuf>>> {
+        let repositories_by_work_dir_abs_path = self
+            .repositories
+            .values()
+            .map(|repo| (repo.read(cx).snapshot.work_directory_abs_path.clone(), repo.clone()))
+            .collect::<HashMap<_, _>>();
+        let target_by_work_dir_abs_path = target
+            .iter()
+            .map(|checkpoint| (checkpoint.work_directory_abs_path.clone(), checkpoint))
+            .collect::<HashMap<_, _>>();
+
+        let mut tasks = Vec::new();
+        for persisted in base {
+            let work_dir_abs_path = &persisted.work_directory_abs_path;
+            let Some(repository) = repositories_by_work_dir_abs_path.get(work_dir_abs_path.as_path())
+            else {
+                log::warn!(
+                    "rollback checkpoint for {} is not among the open repositories; skipping it",
+                    work_dir_abs_path.display()
+                );
+                continue;
+            };
+            let Some(target_checkpoint) = target_by_work_dir_abs_path.get(work_dir_abs_path) else {
+                log::warn!(
+                    "rollback checkpoint for {} has no matching end snapshot; skipping it",
+                    work_dir_abs_path.display()
+                );
+                continue;
+            };
+            let Ok(base_sha) = Oid::from_str(&persisted.commit_sha) else {
+                log::warn!("skipping checkpoint with invalid sha {}", persisted.commit_sha);
+                continue;
+            };
+            let Ok(target_sha) = Oid::from_str(&target_checkpoint.commit_sha) else {
+                log::warn!(
+                    "skipping checkpoint target with invalid sha {}",
+                    target_checkpoint.commit_sha
+                );
+                continue;
+            };
+            let changed = repository.update(cx, |repository, _| {
+                repository.checkpoint_changed_paths(
+                    GitRepositoryCheckpoint {
+                        commit_sha: base_sha,
+                    },
+                    GitRepositoryCheckpoint {
+                        commit_sha: target_sha,
+                    },
+                )
+            });
+            let work_dir_abs_path = work_dir_abs_path.clone();
+            tasks.push(async move {
+                let changes = changed.await??;
+                anyhow::Ok(changes
+                    .into_iter()
+                    .map(|change| work_dir_abs_path.join(change.path))
+                    .collect::<Vec<_>>())
+            });
+        }
+        cx.background_spawn(async move {
+            let mut changed_paths = Vec::new();
+            let mut first_error = None;
+            let mut diffed_repositories = 0usize;
+            for paths in future::join_all(tasks).await {
+                match paths {
+                    Ok(paths) => {
+                        changed_paths.extend(paths);
+                        diffed_repositories += 1;
+                    }
+                    Err(error) => {
+                        log::warn!("failed to diff a rollback checkpoint: {error:#}");
+                        first_error.get_or_insert(error);
+                    }
+                }
+            }
+            if diffed_repositories == 0 && let Some(error) = first_error {
+                return Err(error);
+            }
+            changed_paths.sort();
+            changed_paths.dedup();
+            Ok(changed_paths)
+        })
+    }
+
+    /// Restores the given absolute paths to their state at a persisted
+    /// checkpoint. Paths the checkpoint does not contain are removed.
+    pub fn restore_checkpoint_paths(
+        &self,
+        base: &[PersistedRepositoryCheckpoint],
+        paths: &[PathBuf],
+        cx: &mut App,
+    ) -> Task<Result<()>> {
+        let repositories_by_work_dir_abs_path = self
+            .repositories
+            .values()
+            .map(|repo| (repo.read(cx).snapshot.work_directory_abs_path.clone(), repo.clone()))
+            .collect::<HashMap<_, _>>();
+
+        let mut tasks = Vec::new();
+        for persisted in base {
+            let Some(repository) =
+                repositories_by_work_dir_abs_path.get(persisted.work_directory_abs_path.as_path())
+            else {
+                log::warn!(
+                    "rollback checkpoint for {} is not among the open repositories; skipping it",
+                    persisted.work_directory_abs_path.display()
+                );
+                continue;
+            };
+            let mut repository_paths = Vec::new();
+            for path in paths {
+                if let Ok(relative) = path.strip_prefix(persisted.work_directory_abs_path.as_path())
+                {
+                    repository_paths.push(relative.to_string_lossy().replace('\\', "/"));
+                }
+            }
+            if repository_paths.is_empty() {
+                continue;
+            }
+            let Ok(sha) = persisted.commit_sha.parse::<Oid>() else {
+                log::warn!("skipping checkpoint with invalid sha {}", persisted.commit_sha);
+                continue;
+            };
+            let restore = repository.update(cx, |repository, _| {
+                repository.restore_checkpoint_paths(
+                    GitRepositoryCheckpoint { commit_sha: sha },
+                    repository_paths,
+                )
+            });
+            tasks.push(async move {
+                restore.await??;
+                anyhow::Ok(())
+            });
+        }
+        cx.background_spawn(async move {
+            future::try_join_all(tasks).await?;
+            Ok(())
+        })
+    }
+
     pub fn blame_buffer(
         &self,
         buffer: &Entity<Buffer>,
@@ -10049,6 +10256,42 @@ impl Repository {
                 }
             },
         )
+    }
+
+    pub fn checkpoint_changed_paths(
+        &mut self,
+        base_checkpoint: GitRepositoryCheckpoint,
+        target_checkpoint: GitRepositoryCheckpoint,
+    ) -> oneshot::Receiver<Result<Vec<CheckpointPathChange>>> {
+        self.send_job("checkpoint_changed_paths", None, move |repo, _cx| async move {
+            match repo {
+                RepositoryState::Local(LocalRepositoryState { backend, .. }) => {
+                    backend
+                        .checkpoint_changed_paths(base_checkpoint, target_checkpoint)
+                        .await
+                }
+                // Remote repositories cannot be diffed locally; callers skip
+                // them and their files are left untouched by rollbacks.
+                RepositoryState::Remote(..) => Ok(Vec::new()),
+            }
+        })
+    }
+
+    pub fn restore_checkpoint_paths(
+        &mut self,
+        checkpoint: GitRepositoryCheckpoint,
+        paths: Vec<String>,
+    ) -> oneshot::Receiver<Result<()>> {
+        self.send_job("restore_checkpoint_paths", None, move |repo, _cx| async move {
+            match repo {
+                RepositoryState::Local(LocalRepositoryState { backend, .. }) => {
+                    backend.restore_checkpoint_paths(checkpoint, paths).await
+                }
+                // Remote repositories cannot be restored locally; callers skip
+                // them and their files are left untouched by rollbacks.
+                RepositoryState::Remote(..) => Ok(()),
+            }
+        })
     }
 
     pub(crate) fn apply_remote_update(

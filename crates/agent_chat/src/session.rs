@@ -14,6 +14,7 @@ use gpui::{
 use i18n::{n, t};
 use language::LanguageRegistry;
 use markdown::Markdown;
+use project::{Project, git_store::PersistedRepositoryCheckpoint};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use settings::Settings as _;
@@ -45,6 +46,8 @@ const SIDE_CHAT_NOTICE: &str = n!("Side chat of \"{title}\"");
 const CONTINUED_NOTICE: &str = n!("Continued from a saved {source} chat");
 const KEEPS_LIMITS_NOTICE: &str =
     n!("{agent} keeps its current limits until this turn ends, then uses the new permission mode.");
+const ROLLED_BACK_NOTICE: &str =
+    n!("Rolled back {count} files to the state at this message");
 
 pub(crate) fn display_title(title: &str) -> SharedString {
     if title.is_empty() {
@@ -81,6 +84,7 @@ pub(crate) fn translated_notice(text: &SharedString) -> SharedString {
             SIDE_CHAT_NOTICE,
             CONTINUED_NOTICE,
             KEEPS_LIMITS_NOTICE,
+            ROLLED_BACK_NOTICE,
         ],
     )
     .unwrap_or_else(|| text.clone())
@@ -276,6 +280,27 @@ pub struct SessionMetadata {
     /// The agent's id for a message taken back to edit, forgotten by the agent on the next run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dropped_prompt: Option<String>,
+    /// Git checkpoints taken before each run, keyed by the turn's user message,
+    /// so the code can be rolled back to the state at any conversation node.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub checkpoints: Vec<TurnCheckpoint>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct TurnCheckpoint {
+    /// Index of the turn's user entry in the transcript when the checkpoint was taken.
+    pub user_index: usize,
+    /// Timestamp of the turn's user entry; the stable key, as indices shift when
+    /// entries are edited away.
+    pub user_at: i64,
+    /// Snapshot taken before the agent ran, so rollback restores the pre-turn state.
+    pub repositories: Vec<PersistedRepositoryCheckpoint>,
+    /// Snapshot taken when the run finished. Diffing it against `repositories`
+    /// yields exactly the files the agent touched during its run, so the user's
+    /// own edits made outside runs are never rolled back. Empty when the run
+    /// never finished (for example the app crashed mid-turn).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub completed: Vec<PersistedRepositoryCheckpoint>,
 }
 
 impl SessionMetadata {
@@ -301,6 +326,7 @@ impl SessionMetadata {
             project_root: None,
             branch: None,
             dropped_prompt: None,
+            checkpoints: Vec::new(),
         }
     }
 
@@ -1146,6 +1172,12 @@ pub struct AgentSession {
     pending_questions: Vec<PendingQuestion>,
     noticed_auto_unavailable: bool,
     languages: Arc<LanguageRegistry>,
+    /// The workspace project, attached by the chat view, that git checkpoints
+    /// are captured against. Sessions without one never record checkpoints.
+    project: Option<WeakEntity<Project>>,
+    /// The user entry of the run in flight, so its end-of-run snapshot can be
+    /// attached to the right checkpoint record.
+    active_checkpoint: Option<(usize, i64)>,
     save_metadata_task: Task<()>,
     save_entries_task: Task<()>,
     pending_entries_save: Option<PendingSave>,
@@ -1222,6 +1254,8 @@ impl AgentSession {
             pending_questions: Vec::new(),
             noticed_auto_unavailable: false,
             languages,
+            project: None,
+            active_checkpoint: None,
             save_metadata_task: Task::ready(()),
             save_entries_task: Task::ready(()),
             pending_entries_save: None,
@@ -1236,6 +1270,53 @@ impl AgentSession {
 
     pub fn kind(&self) -> AgentKind {
         self.metadata.kind
+    }
+
+    /// Attaches the workspace project so git checkpoints are captured before each
+    /// run and code can be rolled back to a conversation node.
+    pub fn set_project(&mut self, project: WeakEntity<Project>) {
+        self.project = Some(project);
+    }
+
+    fn capture_turn_checkpoint(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) -> Option<Task<Result<project::git_store::GitStoreCheckpoint>>> {
+        let (is_remote, git_store) = self
+            .project
+            .as_ref()?
+            .read_with(cx, |project, _| {
+                (project.is_remote(), project.git_store().clone())
+            })
+            .ok()?;
+        // Remote repositories cannot diff or restore checkpoints locally, so
+        // they never get rollback buttons at all.
+        if is_remote {
+            return None;
+        }
+        Some(git_store.update(cx, |git_store, cx| git_store.checkpoint(cx)))
+    }
+
+    /// Flattens the transcript entries before `up_to` into the context format
+    /// used to hand prior conversation to a forked chat.
+    pub(crate) fn history_context(&self, up_to: usize, cx: &App) -> Option<String> {
+        let entries = self.transcript.serialize(cx);
+        fork_context(&entries[..up_to.min(entries.len())])
+    }
+
+    pub fn push_system_notice(&mut self, text: String, is_error: bool, cx: &mut Context<Self>) {
+        self.transcript.push_notice(text, is_error);
+        self.save_entries(cx);
+        cx.notify();
+    }
+
+    pub(crate) fn rollback_notice(&self, count: usize) -> String {
+        let count_text = count.to_string();
+        i18n::format(
+            SharedString::new_static(ROLLED_BACK_NOTICE),
+            &[("count", &count_text)],
+        )
+        .to_string()
     }
 
     pub fn entries(&self) -> &[Entry] {
@@ -1614,6 +1695,11 @@ impl AgentSession {
             skills: skills.clone(),
         };
         self.transcript.truncate(index);
+        // Checkpoints of the edited-away turns would collide with the resent
+        // message's index, so they go with the entries they belong to.
+        self.metadata
+            .checkpoints
+            .retain(|record| record.user_index < index);
         self.metadata.dropped_prompt = self.editable_prompt.take();
         if self.last_user_index().is_none() && self.metadata.title == title_from(&prompt.text) {
             self.metadata.title.clear();
@@ -1970,7 +2056,74 @@ impl AgentSession {
             permission: permission_rx,
         };
 
-        let run = spawn_agent_work(cx, async move { harness.run(request, controls).await });
+        let turn_node = self
+            .transcript
+            .entries
+            .iter()
+            .rposition(|entry| matches!(entry, Entry::User { .. }))
+            .and_then(|user_index| match self.transcript.entries.get(user_index) {
+                Some(Entry::User { at, .. }) => Some((user_index, *at)),
+                _ => None,
+            });
+        let (checkpoint_tx, checkpoint_rx) =
+            futures::channel::oneshot::channel::<Vec<PersistedRepositoryCheckpoint>>();
+        self.active_checkpoint = turn_node;
+        let gate_timed_out = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        match (self.capture_turn_checkpoint(cx), turn_node) {
+            (Some(capture), Some((user_index, user_at))) => {
+                let gate_flag = gate_timed_out.clone();
+                cx.spawn(async move |this, cx| {
+                    let repositories = match capture.await {
+                        Ok(checkpoint) => checkpoint.persisted(),
+                        Err(error) => {
+                            log::warn!("failed to capture a rollback checkpoint: {error:#}");
+                            Vec::new()
+                        }
+                    };
+                    // The run only waits for the checkpoint, not for this send.
+                    checkpoint_tx.send(repositories.clone()).ok();
+                    if gate_flag.load(std::sync::atomic::Ordering::Acquire) {
+                        // The run started before the snapshot landed, so it does
+                        // not describe the pre-turn state anymore.
+                        log::warn!("discarded a rollback checkpoint that finished too late");
+                        return;
+                    }
+                    if !repositories.is_empty() {
+                        this.update(cx, |this, cx| {
+                            this.metadata.checkpoints.push(TurnCheckpoint {
+                                user_index,
+                                user_at,
+                                repositories,
+                                completed: Vec::new(),
+                            });
+                            this.save_metadata(cx);
+                        })
+                        .log_err();
+                    }
+                })
+                .detach();
+            }
+            _ => drop(checkpoint_tx),
+        }
+
+        let checkpoint_gate = cx.background_executor().timer(Duration::from_secs(10));
+        let run = spawn_agent_work(cx, {
+            let gate_flag = gate_timed_out;
+            async move {
+                // The checkpoint must land before the agent edits anything, so a
+                // rollback can restore the exact pre-turn state, but a wedged
+                // git snapshot must never block sending.
+                let mut gate = std::pin::pin!(checkpoint_gate);
+                if matches!(
+                    futures::future::select(checkpoint_rx, gate.as_mut()).await,
+                    futures::future::Either::Right(..)
+                ) {
+                    gate_flag.store(true, std::sync::atomic::Ordering::Release);
+                    log::warn!("rollback checkpoint timed out; sending without one");
+                }
+                harness.run(request, controls).await
+            }
+        });
         let events = cx.spawn(async move |this, cx| {
             let stream = match run.await {
                 Ok(Ok(stream)) => stream,
@@ -2072,6 +2225,33 @@ impl AgentSession {
     }
 
     fn run_ended(&mut self, cx: &mut Context<Self>) {
+        // Snapshot the state the agent left behind. Diffing it against the
+        // turn's start snapshot limits rollback to files the agent changed
+        // during its run, keeping the user's own edits out of it.
+        let completed_capture = self.capture_turn_checkpoint(cx);
+        let active_checkpoint = self.active_checkpoint.take();
+        if let (Some(capture), Some((user_index, _user_at))) = (completed_capture, active_checkpoint)
+        {
+            cx.spawn(async move |this, cx| {
+                let Ok(checkpoint) = capture.await else {
+                    return;
+                };
+                let completed = checkpoint.persisted();
+                this.update(cx, |this, _| {
+                    if let Some(record) = this
+                        .metadata
+                        .checkpoints
+                        .iter_mut()
+                        .rev()
+                        .find(|record| record.user_index == user_index && record.completed.is_empty())
+                    {
+                        record.completed = completed;
+                    }
+                })
+                .log_err();
+            })
+            .detach();
+        }
         self.run = None;
         self.background_tasks.clear();
         self.known_tasks.clear();
@@ -4060,6 +4240,54 @@ impl AgentStore {
                 Ok(this.insert_session(metadata, SavedTranscript::EntriesOnly(entries), cx))
             })?
         })
+    }
+
+    /// Forks `parent` at a conversation node: the new chat keeps the parent's
+    /// transcript entries before `items_end` visually, but its context is only
+    /// the model-written `summary` of them, so it starts compact.
+    pub fn fork_session_at_node(
+        &mut self,
+        parent: &Entity<AgentSession>,
+        items_end: usize,
+        summary: String,
+        cx: &mut Context<Self>,
+    ) -> Entity<AgentSession> {
+        let mut entries = parent.read(cx).transcript.serialize(cx);
+        entries.truncate(items_end);
+        let parent_metadata = parent.read(cx).metadata().clone();
+        let mut metadata = SessionMetadata::new(
+            parent_metadata.kind,
+            parent_metadata.cwd.clone(),
+            parent_metadata.settings.clone(),
+        );
+        metadata.parent_id = Some(parent_metadata.id.clone());
+        metadata.settings.permission = parent_metadata.settings.permission;
+        metadata.project_root = parent_metadata.project_root.clone();
+        metadata.branch = parent_metadata.branch.clone();
+        metadata.fork_context = Some(format!("Summary of the earlier conversation:\n\n{summary}"));
+        // Checkpoints of turns that are part of the fork stay usable; the entry
+        // indices are unchanged because this is a prefix slice of the transcript.
+        metadata.checkpoints = parent_metadata
+            .checkpoints
+            .iter()
+            .filter(|record| record.user_index < items_end)
+            .cloned()
+            .collect();
+        let parent_title = if parent_metadata.title.is_empty() {
+            NEW_CHAT_TITLE.to_string()
+        } else {
+            parent_metadata.title
+        };
+        metadata.title = fork_title(&parent_title, &self.sessions);
+        let notice = i18n::format(
+            SharedString::new_static(FORKED_NOTICE),
+            &[("title", &parent_title)],
+        );
+        entries.push(SerializedEntry::Notice {
+            text: notice.to_string(),
+            is_error: false,
+        });
+        self.insert_session(metadata, SavedTranscript::EntriesOnly(entries), cx)
     }
 
     fn insert_session(
@@ -6645,6 +6873,124 @@ done
         side.update(cx, |side, cx| side.send_message("scenario:happy", cx));
         run_until(cx, |cx| side.read_with(cx, |session, _| !session.is_working()));
         side.read_with(cx, |side, _| assert!(side.metadata().fork_context.is_none()));
+    }
+
+    #[gpui::test]
+    async fn fork_at_node_keeps_a_prefix_and_summarized_context(cx: &mut TestAppContext) {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let store = new_store(directory.path(), cx);
+        let parent = store.update(cx, |store, cx| {
+            store.create_session(AgentKind::Claude, directory.path().to_path_buf(), cx)
+        });
+        parent.update(cx, |session, cx| session.send_message("scenario:happy", cx));
+        run_until(cx, |cx| parent.read_with(cx, |session, _| !session.is_working()));
+        parent.update(cx, |session, _| {
+            session.metadata.checkpoints = vec![
+                TurnCheckpoint {
+                    user_index: 0,
+                    user_at: 100,
+                    repositories: Vec::new(),
+                    completed: Vec::new(),
+                },
+                TurnCheckpoint {
+                    user_index: 9,
+                    user_at: 200,
+                    repositories: Vec::new(),
+                    completed: Vec::new(),
+                },
+            ];
+        });
+
+        let fork = store.update(cx, |store, cx| {
+            store.fork_session_at_node(&parent, 1, "The user greeted the agent.".to_string(), cx)
+        });
+        fork.read_with(cx, |fork, cx| {
+            let summary = summarize(fork.entries(), cx);
+            assert_eq!(
+                summary.first().map(String::as_str),
+                Some("user: scenario:happy")
+            );
+            assert!(
+                summary
+                    .last()
+                    .is_some_and(|last| last.starts_with("notice: Forked from"))
+            );
+            let context = fork.metadata().fork_context.clone().expect("summary");
+            assert!(context.contains("The user greeted the agent."));
+            assert!(!context.contains("Hello"));
+            let kept: Vec<i64> = fork
+                .metadata()
+                .checkpoints
+                .iter()
+                .map(|record| record.user_at)
+                .collect();
+            assert_eq!(kept, [100]);
+            assert!(!fork.metadata().side_chat);
+        });
+    }
+
+    #[gpui::test]
+    async fn runs_record_start_and_end_rollback_checkpoints(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            workspace::AppState::test(cx);
+            editor::init(cx);
+        });
+        let fs = project::FakeFs::new(cx.executor());
+        fs.insert_tree(
+            "/repo",
+            serde_json::json!({".git": {}, "src": {"a.rs": "one"}}),
+        )
+        .await;
+        let project = project::Project::test(fs, ["/repo".as_ref()], cx).await;
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let store = new_store(directory.path(), cx);
+        let session = store.update(cx, |store, cx| {
+            store.create_session(AgentKind::Claude, PathBuf::from("/repo"), cx)
+        });
+        session.update(cx, |session, _| session.set_project(project.downgrade()));
+        session.update(cx, |session, cx| session.send_message("hello", cx));
+        run_until(cx, |cx| session.read_with(cx, |session, _| !session.is_working()));
+        cx.executor().run_until_parked();
+        session.read_with(cx, |session, _| {
+            assert_eq!(
+                session.metadata().checkpoints.len(),
+                1,
+                "one turn should record one checkpoint"
+            );
+            let record = &session.metadata().checkpoints[0];
+            assert!(
+                !record.repositories.is_empty(),
+                "the start snapshot should cover the repository"
+            );
+            assert!(
+                !record.completed.is_empty(),
+                "the end snapshot should be taken when the run ends"
+            );
+        });
+    }
+
+    #[test]
+    fn turn_checkpoints_survive_metadata_serialization() {
+        let mut metadata = SessionMetadata::new(
+            AgentKind::Claude,
+            PathBuf::from("/tmp/chats"),
+            RunSettings::default(),
+        );
+        metadata.checkpoints.push(TurnCheckpoint {
+            user_index: 3,
+            user_at: 1234,
+            repositories: vec![PersistedRepositoryCheckpoint {
+                work_directory_abs_path: PathBuf::from("/repo"),
+                commit_sha: "abc123".to_string(),
+            }],
+            completed: Vec::new(),
+        });
+        let saved = serde_json::to_string(&metadata).expect("serialize metadata");
+        let parsed: SessionMetadata = serde_json::from_str(&saved).expect("deserialize metadata");
+        assert_eq!(parsed.checkpoints.len(), 1);
+        assert_eq!(parsed.checkpoints[0].user_index, 3);
+        assert_eq!(parsed.checkpoints[0].user_at, 1234);
+        assert_eq!(parsed.checkpoints[0].repositories[0].commit_sha, "abc123");
     }
 
     async fn forked_from_finished_parent(
