@@ -987,7 +987,7 @@ async fn test_deleted_external_symlink_before_read_dir_cleans_up_watch(cx: &mut 
         Box::pin({
             let fs = fs.clone();
             async move {
-                let mut watched_paths = fs.registered_watch_paths();
+                let mut watched_paths = fs.watched_paths();
                 watched_paths.sort();
                 assert_eq!(
                     watched_paths,
@@ -1023,7 +1023,7 @@ async fn test_deleted_external_symlink_before_read_dir_cleans_up_watch(cx: &mut 
             vec![rel_path("")]
         );
     });
-    assert_eq!(fs.registered_watch_paths(), vec![PathBuf::from("/root")]);
+    assert_eq!(fs.watched_paths(), vec![PathBuf::from("/root")]);
 }
 
 #[gpui::test]
@@ -1644,7 +1644,7 @@ async fn test_real_fs_scan_does_not_block_on_special_git_files(cx: &mut TestAppC
         true
     });
 
-    let fs = RealFs::new(None, cx.executor());
+    let fs = Arc::new(RealFs::new(None, cx.executor()));
     let tree = Worktree::local(
         project_root.as_path(),
         true,

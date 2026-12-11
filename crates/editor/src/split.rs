@@ -4479,7 +4479,7 @@ mod tests {
 
     #[gpui::test]
     async fn test_rhs_editor_outlives_released_split(cx: &mut gpui::TestAppContext) {
-        use text::ToPoint as _;
+        use multi_buffer::ToPoint as _;
         use rope::Point;
 
         let (editor, cx) = init_test(cx, SoftWrap::None, DiffViewStyle::Split).await;

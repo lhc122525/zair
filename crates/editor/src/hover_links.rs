@@ -1698,6 +1698,7 @@ mod tests {
                 ])))
             });
 
+        let modifiers = cx.read(Modifiers::secondary_key);
         cx.simulate_mouse_move(hover_point, None, modifiers);
         requests.next().await;
         cx.background_executor.run_until_parked();

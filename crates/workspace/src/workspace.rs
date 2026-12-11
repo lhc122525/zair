@@ -11063,7 +11063,7 @@ mod tests {
         },
         persistence::model::DockData,
     };
-    use fs::{FakeFs, RemoveOptions};
+    use fs::{FakeFs, Fs, RemoveOptions};
     use gpui::{
         DismissEvent, Empty, EventEmitter, FocusHandle, Focusable, Modifiers, Render,
         TestAppContext, UpdateGlobal, VisualTestContext, px,
