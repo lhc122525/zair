@@ -4,6 +4,7 @@ mod chat_panel;
 mod chat_style;
 mod chat_view;
 mod commit_message;
+mod custom_model_modal;
 mod mcp_modal;
 mod model_picker;
 mod notifications;
@@ -47,6 +48,10 @@ actions!(
         NewOpencodeChat,
         /// Starts a new Antigravity chat.
         NewAntigravityChat,
+        /// Starts a new chat with a custom model.
+        NewCustomChat,
+        /// Configures custom models that talk to OpenAI-compatible APIs.
+        ConfigureCustomModels,
         /// Continues a chat started in Claude Code, Codex, OpenCode or Antigravity.
         ContinueSavedChat,
         /// Sends the message in the chat box.
@@ -93,14 +98,16 @@ pub enum AgentKind {
     Codex,
     Opencode,
     Antigravity,
+    Custom,
 }
 
 impl AgentKind {
-    pub const ALL: [AgentKind; 4] = [
+    pub const ALL: [AgentKind; 5] = [
         AgentKind::Claude,
         AgentKind::Codex,
         AgentKind::Opencode,
         AgentKind::Antigravity,
+        AgentKind::Custom,
     ];
 
     pub fn label(self) -> &'static str {
@@ -109,13 +116,14 @@ impl AgentKind {
             AgentKind::Codex => "Codex",
             AgentKind::Opencode => "OpenCode",
             AgentKind::Antigravity => "Antigravity",
+            AgentKind::Custom => "Custom Model",
         }
     }
 
     pub(crate) fn has_plan_usage(self) -> bool {
         match self {
             AgentKind::Claude | AgentKind::Codex => true,
-            AgentKind::Opencode | AgentKind::Antigravity => false,
+            AgentKind::Opencode | AgentKind::Antigravity | AgentKind::Custom => false,
         }
     }
 }

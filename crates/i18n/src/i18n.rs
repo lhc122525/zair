@@ -790,7 +790,10 @@ mod tests {
         assert!(problems.is_empty(), "\n{}", problems.join("\n"));
     }
 
-    const ACTIONS_MISSING_FROM_MACOS_RELEASE: &[&str] = &[
+    // Platform-gated actions are absent from this platform's action dump, so
+    // their translations must not be flagged as unregistered commands.
+    const ACTIONS_MISSING_ON_SOME_PLATFORMS: &[&str] = &[
+        "cli::InstallCliBinary",
         "dev::ShowWorkspaceError",
         "projects::OpenFolderInWsl",
         "projects::OpenWsl",
@@ -852,7 +855,7 @@ mod tests {
         }
         for name in translations.keys() {
             if !registered.contains(name.as_str())
-                && !ACTIONS_MISSING_FROM_MACOS_RELEASE.contains(&name.as_str())
+                && !ACTIONS_MISSING_ON_SOME_PLATFORMS.contains(&name.as_str())
             {
                 problems.push(format!("{name} is not a registered command"));
             }

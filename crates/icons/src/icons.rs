@@ -12,6 +12,7 @@ pub enum IconName {
     AgentCodex,
     AgentOpencode,
     AgentAntigravity,
+    AgentCustom,
     AgentFast,
     AgentFastFilled,
     AgentArrowDown,

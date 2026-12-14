@@ -63,6 +63,7 @@ pub(crate) fn agent_icon(kind: AgentKind) -> Icon {
         AgentKind::Codex => Icon::new(IconName::AgentCodex),
         AgentKind::Opencode => Icon::new(IconName::AgentOpencode),
         AgentKind::Antigravity => Icon::new(IconName::AgentAntigravity),
+        AgentKind::Custom => Icon::new(IconName::AgentCustom),
     }
 }
 
@@ -72,13 +73,16 @@ fn agent_icon_name(kind: AgentKind) -> IconName {
         AgentKind::Codex => IconName::AgentCodex,
         AgentKind::Opencode => IconName::AgentOpencode,
         AgentKind::Antigravity => IconName::AgentAntigravity,
+        AgentKind::Custom => IconName::AgentCustom,
     }
 }
 
 fn brand_tint(kind: AgentKind) -> Option<Hsla> {
     match kind {
         AgentKind::Claude => Some(rgb(CLAUDE_BRAND).into()),
-        AgentKind::Codex | AgentKind::Opencode | AgentKind::Antigravity => None,
+        AgentKind::Codex | AgentKind::Opencode | AgentKind::Antigravity | AgentKind::Custom => {
+            None
+        }
     }
 }
 

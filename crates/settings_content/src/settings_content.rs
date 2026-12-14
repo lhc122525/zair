@@ -1150,7 +1150,7 @@ pub struct AgentChatSettingsContent {
     ///
     /// Default: true
     pub notify_only_in_background: Option<bool>,
-    /// Compact Claude Code and Codex chats once their context reaches `auto_compact_limit`.
+    /// Compact Claude Code, Codex and custom model chats once their context reaches `auto_compact_limit`.
     /// When off, each agent compacts on its own when the context is nearly full.
     ///
     /// Default: false
@@ -1224,6 +1224,8 @@ pub enum AgentChatAgent {
     #[strum(serialize = "OpenCode")]
     Opencode,
     Antigravity,
+    #[strum(serialize = "Custom Model")]
+    Custom,
 }
 
 #[with_fallible_options]
@@ -1250,6 +1252,8 @@ pub struct AgentChatAgentsContent {
     pub opencode: Option<bool>,
     /// Default: true
     pub antigravity: Option<bool>,
+    /// Default: true
+    pub custom: Option<bool>,
 }
 
 #[with_fallible_options]

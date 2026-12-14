@@ -1,7 +1,7 @@
 use super::{ChatView, ui};
 use crate::{
     AcceptCommand, AgentKind, DismissCommands, NewAntigravityChat, NewClaudeChat, NewCodexChat,
-    NewOpencodeChat, SelectNextCommand, SelectPreviousCommand, Send, ToggleFocus,
+    NewCustomChat, NewOpencodeChat, SelectNextCommand, SelectPreviousCommand, Send, ToggleFocus,
     chat_style::{MENU_ITEM_RADIUS, icon, ink, popover_card, selected_row, working_animation},
     slash_commands::{
         AppCommand, CommandItem, CommandTarget, CommandToken, TokenKind, command_items,
@@ -749,6 +749,7 @@ impl ChatView {
                 AgentKind::Codex => window.dispatch_action(Box::new(NewCodexChat), cx),
                 AgentKind::Opencode => window.dispatch_action(Box::new(NewOpencodeChat), cx),
                 AgentKind::Antigravity => window.dispatch_action(Box::new(NewAntigravityChat), cx),
+                AgentKind::Custom => window.dispatch_action(Box::new(NewCustomChat), cx),
             },
             AppCommand::Resume => window.dispatch_action(Box::new(ToggleFocus), cx),
             AppCommand::Stop => self.session.update(cx, |session, cx| session.stop(cx)),

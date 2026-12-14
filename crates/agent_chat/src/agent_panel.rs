@@ -1,6 +1,6 @@
 use crate::{
-    AgentChatSettings, AgentKind, ContinueSavedChat, NewAntigravityChat, NewClaudeChat,
-    NewCodexChat, NewOpencodeChat, ToggleFocus,
+    AgentChatSettings, AgentKind, ConfigureCustomModels, ContinueSavedChat, NewAntigravityChat,
+    NewClaudeChat, NewCodexChat, NewCustomChat, NewOpencodeChat, ToggleFocus,
     chat_style::{accent, ink, selected_row, text_faint, ui, wash, working_animation},
     chat_view::ChatView,
     session::{AgentSession, AgentStore, ChatListPrefs, ChatOutcome, SessionSummary},
@@ -83,6 +83,16 @@ pub fn init(cx: &mut App) {
             .register_action(|workspace, _: &NewAntigravityChat, window, cx| {
                 if agent_chat_enabled(cx) {
                     new_chat(workspace, AgentKind::Antigravity, window, cx);
+                }
+            })
+            .register_action(|workspace, _: &NewCustomChat, window, cx| {
+                if agent_chat_enabled(cx) {
+                    new_chat(workspace, AgentKind::Custom, window, cx);
+                }
+            })
+            .register_action(|workspace, _: &ConfigureCustomModels, window, cx| {
+                if agent_chat_enabled(cx) {
+                    crate::custom_model_modal::toggle(workspace, window, cx);
                 }
             })
             .register_action(|workspace, _: &ContinueSavedChat, window, cx| {
@@ -620,17 +630,35 @@ impl AgentPanel {
                             },
                         )
                     });
-                    menu.separator().entry(
-                        t!("Continue Saved Chat…"),
-                        Some(ContinueSavedChat.boxed_clone()),
-                        move |window, cx| {
-                            workspace
-                                .update(cx, |workspace, cx| {
-                                    crate::saved_chats::toggle(workspace, window, cx)
-                                })
-                                .log_err();
-                        },
-                    )
+                    menu.separator()
+                        .entry(
+                            t!("Configure Custom Models…"),
+                            Some(ConfigureCustomModels.boxed_clone()),
+                            {
+                                let workspace = workspace.clone();
+                                move |window, cx| {
+                                    workspace
+                                        .update(cx, |workspace, cx| {
+                                            crate::custom_model_modal::toggle(
+                                                workspace, window, cx,
+                                            )
+                                        })
+                                        .log_err();
+                                }
+                            },
+                        )
+                        .separator()
+                        .entry(
+                            t!("Continue Saved Chat…"),
+                            Some(ContinueSavedChat.boxed_clone()),
+                            move |window, cx| {
+                                workspace
+                                    .update(cx, |workspace, cx| {
+                                        crate::saved_chats::toggle(workspace, window, cx)
+                                    })
+                                    .log_err();
+                            },
+                        )
                 }))
             })
     }
@@ -1555,13 +1583,16 @@ fn agent_logo(kind: AgentKind) -> IconName {
         AgentKind::Codex => IconName::AgentCodex,
         AgentKind::Opencode => IconName::AgentOpencode,
         AgentKind::Antigravity => IconName::AgentAntigravity,
+        AgentKind::Custom => IconName::AgentCustom,
     }
 }
 
 fn agent_tint(kind: AgentKind) -> Option<Hsla> {
     match kind {
         AgentKind::Claude => Some(rgb(CLAUDE_BRAND).into()),
-        AgentKind::Codex | AgentKind::Opencode | AgentKind::Antigravity => None,
+        AgentKind::Codex | AgentKind::Opencode | AgentKind::Antigravity | AgentKind::Custom => {
+            None
+        }
     }
 }
 
@@ -1947,6 +1978,7 @@ pub(crate) fn new_chat_action(kind: AgentKind) -> Box<dyn Action> {
         AgentKind::Codex => Box::new(NewCodexChat),
         AgentKind::Opencode => Box::new(NewOpencodeChat),
         AgentKind::Antigravity => Box::new(NewAntigravityChat),
+        AgentKind::Custom => Box::new(NewCustomChat),
     }
 }
 

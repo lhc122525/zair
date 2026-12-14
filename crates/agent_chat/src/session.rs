@@ -1,8 +1,8 @@
 use agent_harness::{
-    AcpHarness, AgentEvent, CancellationToken, ClaudeHarness, CodexHarness, DoneStatus,
-    ExternalSession, Harness, HarnessId, Model, OpencodeHarness, PermissionMode, ReasoningLevel,
-    RunControls, RunRequest, SkillRef, SlashCommand, Steer, SteerMessage, ToolCall, TurnSettings,
-    UserInputAnswer, UserInputQuestion, usage::PlanUsage,
+    AcpHarness, AgentEvent, CancellationToken, ClaudeHarness, CodexHarness, CustomHarness,
+    DoneStatus, ExternalSession, Harness, HarnessId, Model, OpencodeHarness, PermissionMode,
+    ReasoningLevel, RunControls, RunRequest, SkillRef, SlashCommand, Steer, SteerMessage, ToolCall,
+    TurnSettings, UserInputAnswer, UserInputQuestion, usage::PlanUsage,
 };
 use anyhow::{Context as _, Result};
 use collections::{HashMap, HashSet};
@@ -205,6 +205,7 @@ impl AgentKind {
             AgentKind::Codex => HarnessId::Codex,
             AgentKind::Opencode => HarnessId::Opencode,
             AgentKind::Antigravity => HarnessId::Antigravity,
+            AgentKind::Custom => HarnessId::Custom,
         }
     }
 
@@ -216,6 +217,7 @@ impl AgentKind {
             AgentKind::Antigravity => {
                 Arc::new(AcpHarness::new(&agent_harness::antigravity::ANTIGRAVITY))
             }
+            AgentKind::Custom => Arc::new(CustomHarness::new()),
         }
     }
 }
@@ -1937,7 +1939,11 @@ impl AgentSession {
             for id in waiting {
                 self.answer_permission(&id, true, cx);
             }
-        } else if self.working && !matches!(self.kind(), AgentKind::Claude | AgentKind::Antigravity)
+        } else if self.working
+            && !matches!(
+                self.kind(),
+                AgentKind::Claude | AgentKind::Antigravity | AgentKind::Custom
+            )
         {
             let notice = i18n::format(
                 SharedString::new_static(KEEPS_LIMITS_NOTICE),
@@ -3577,6 +3583,17 @@ impl AgentStore {
             .get(&kind)
             .filter(|catalog| catalog.loaded)
             .map(|catalog| catalog.models.as_slice())
+    }
+
+    /// Custom models come from a config file, so their catalog must be
+    /// re-fetched after the user edits that file.
+    pub fn refresh_custom_models(&mut self, cx: &mut Context<Self>) {
+        if let Some(catalog) = self.catalogs.get_mut(&AgentKind::Custom) {
+            catalog.loaded = false;
+            catalog.models.clear();
+            catalog._task = None;
+        }
+        self.ensure_models(AgentKind::Custom, cx);
     }
 
     pub fn ensure_models(&mut self, kind: AgentKind, cx: &mut Context<Self>) {

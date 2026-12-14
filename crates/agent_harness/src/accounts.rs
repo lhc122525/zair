@@ -40,11 +40,14 @@ const OPENCODE_NO_ACCOUNTS: &str = i18n::n!(
 );
 const ANTIGRAVITY_NO_ACCOUNTS: &str =
     i18n::n!("Antigravity manages its own Google sign-in (`agy`); Zair can't switch it");
+const CUSTOM_NO_ACCOUNTS: &str =
+    i18n::n!("Custom models are configured with their own API key; Zair can't switch accounts for them");
 
 fn unmanaged(harness: HarnessId) -> Option<&'static str> {
     match harness {
         HarnessId::Opencode => Some(OPENCODE_NO_ACCOUNTS),
         HarnessId::Antigravity => Some(ANTIGRAVITY_NO_ACCOUNTS),
+        HarnessId::Custom => Some(CUSTOM_NO_ACCOUNTS),
         HarnessId::ClaudeCode | HarnessId::Codex => None,
     }
 }
@@ -290,7 +293,7 @@ impl Stores {
         match harness {
             HarnessId::ClaudeCode => self.activate_claude(&slot).await,
             HarnessId::Codex => self.activate_codex(&slot),
-            HarnessId::Opencode | HarnessId::Antigravity => {
+            HarnessId::Opencode | HarnessId::Antigravity | HarnessId::Custom => {
                 Err(i18n::translate(unmanaged(harness).unwrap_or(OPENCODE_NO_ACCOUNTS)).to_string())
             }
         }
@@ -369,7 +372,7 @@ impl Stores {
         let live_key = match harness {
             HarnessId::ClaudeCode => self.claude_identity().map(|identity| identity.0),
             HarnessId::Codex => self.detect_codex().map(|live| live.account_key),
-            HarnessId::Opencode | HarnessId::Antigravity => None,
+            HarnessId::Opencode | HarnessId::Antigravity | HarnessId::Custom => None,
         };
         if live_key.is_some_and(|key| slot_id_for(harness, &key) == account_id)
             && let Some(Detected {
@@ -389,6 +392,9 @@ impl Stores {
             }
             HarnessId::Antigravity => {
                 Err(i18n::translate(crate::usage::ANTIGRAVITY_NO_USAGE).to_string())
+            }
+            HarnessId::Custom => {
+                Err(i18n::translate(crate::usage::CUSTOM_NO_USAGE).to_string())
             }
         }
     }
@@ -410,7 +416,7 @@ impl Stores {
         let live = match harness {
             HarnessId::ClaudeCode => self.detect_claude().await,
             HarnessId::Codex => self.detect_codex(),
-            HarnessId::Opencode | HarnessId::Antigravity => None,
+            HarnessId::Opencode | HarnessId::Antigravity | HarnessId::Custom => None,
         };
         if let Some(live) = &live
             && let Ok(Some(credentials)) = &live.credentials
@@ -580,6 +586,7 @@ fn harness_slug(harness: HarnessId) -> &'static str {
         HarnessId::Codex => "codex",
         HarnessId::Opencode => "opencode",
         HarnessId::Antigravity => "antigravity",
+        HarnessId::Custom => "custom",
     }
 }
 
@@ -752,7 +759,7 @@ fn remove_if_exists(file: &Path) -> Result<(), String> {
     }
 }
 
-fn write_file_atomic(file: &Path, bytes: &[u8], secret: bool) -> Result<(), String> {
+pub(crate) fn write_file_atomic(file: &Path, bytes: &[u8], secret: bool) -> Result<(), String> {
     let dir = file
         .parent()
         .filter(|dir| !dir.as_os_str().is_empty())

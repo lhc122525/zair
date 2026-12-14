@@ -36,7 +36,10 @@ pub fn generate_commit_message(
                 .discovered_models(kind)
                 .map(<[Model]>::to_vec);
             let harness = store.update(cx, |store, cx| {
-                if matches!(kind, AgentKind::Codex | AgentKind::Antigravity) {
+                if matches!(
+                    kind,
+                    AgentKind::Codex | AgentKind::Antigravity | AgentKind::Custom
+                ) {
                     store.ensure_models(kind, cx);
                 }
                 store.harness(kind)
@@ -95,7 +98,7 @@ async fn small_model(candidate: &Candidate) -> Option<String> {
                 .find(|model| model.id.contains(small))
                 .map(|model| model.id)
         }
-        AgentKind::Opencode => None,
+        AgentKind::Opencode | AgentKind::Custom => None,
     }
 }
 
@@ -108,11 +111,13 @@ pub(crate) async fn run_once(
 ) -> Result<String> {
     let permission = match kind {
         AgentKind::Codex => PermissionMode::ReadOnly,
-        AgentKind::Claude | AgentKind::Opencode | AgentKind::Antigravity => PermissionMode::Ask,
+        AgentKind::Claude | AgentKind::Opencode | AgentKind::Antigravity | AgentKind::Custom => {
+            PermissionMode::Ask
+        }
     };
     let reasoning = match kind {
         AgentKind::Claude | AgentKind::Codex | AgentKind::Antigravity => Some(ReasoningLevel::Low),
-        AgentKind::Opencode => None,
+        AgentKind::Opencode | AgentKind::Custom => None,
     };
     let request = RunRequest {
         prompt,

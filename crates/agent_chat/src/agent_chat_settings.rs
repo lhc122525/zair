@@ -64,6 +64,7 @@ impl Settings for AgentChatSettings {
             (AgentKind::Codex, shown.codex),
             (AgentKind::Opencode, shown.opencode),
             (AgentKind::Antigravity, shown.antigravity),
+            (AgentKind::Custom, shown.custom),
         ]
         .into_iter()
         .filter(|(_, shown)| shown.unwrap_or(true))
@@ -190,6 +191,7 @@ impl AgentKind {
             AgentChatAgent::Codex => Some(AgentKind::Codex),
             AgentChatAgent::Opencode => Some(AgentKind::Opencode),
             AgentChatAgent::Antigravity => Some(AgentKind::Antigravity),
+            AgentChatAgent::Custom => Some(AgentKind::Custom),
         }
     }
 
@@ -199,6 +201,7 @@ impl AgentKind {
             AgentKind::Codex => AgentChatAgent::Codex,
             AgentKind::Opencode => AgentChatAgent::Opencode,
             AgentKind::Antigravity => AgentChatAgent::Antigravity,
+            AgentKind::Custom => AgentChatAgent::Custom,
         }
     }
 }

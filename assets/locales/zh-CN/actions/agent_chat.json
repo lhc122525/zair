@@ -3,6 +3,10 @@
     "name": "接受命令",
     "description": "选择斜杠命令菜单中高亮显示的命令。"
   },
+  "agent_chat::ConfigureCustomModels": {
+    "name": "配置自定义模型",
+    "description": "管理用于对话的自定义模型，接入 OpenAI 兼容的 API。"
+  },
   "agent_chat::ConfirmMcpServer": {
     "name": "添加 MCP 服务器",
     "description": "在 MCP 管理面板中确认名称与命令并添加服务器。"
@@ -42,6 +46,10 @@
   "agent_chat::NewCodexChat": {
     "name": "新建 Codex 对话",
     "description": "开始新的 Codex 对话。"
+  },
+  "agent_chat::NewCustomChat": {
+    "name": "新建自定义模型对话",
+    "description": "用自定义模型开始新的对话。"
   },
   "agent_chat::NewOpencodeChat": {
     "name": "新建 OpenCode 对话",

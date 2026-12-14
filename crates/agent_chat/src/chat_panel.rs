@@ -477,7 +477,7 @@ fn new_chat_menu(workspace: WeakEntity<Workspace>) -> impl IntoElement {
             let workspace = workspace.clone();
             let agents = AgentChatSettings::get_global(cx).agents().to_vec();
             Some(ContextMenu::build(window, cx, move |menu, _, _| {
-                agents.into_iter().fold(menu, |menu, kind| {
+                let menu = agents.into_iter().fold(menu, |menu, kind| {
                     let workspace = workspace.clone();
                     menu.entry(kind.label(), None, move |window, cx| {
                         workspace
@@ -486,6 +486,15 @@ fn new_chat_menu(workspace: WeakEntity<Workspace>) -> impl IntoElement {
                             })
                             .log_err();
                     })
+                });
+                menu.separator().entry(t!("Configure Custom Models…"), None, {
+                    move |window, cx| {
+                        workspace
+                            .update(cx, |workspace, cx| {
+                                crate::custom_model_modal::toggle(workspace, window, cx)
+                            })
+                            .log_err();
+                    }
                 })
             }))
         })

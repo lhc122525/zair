@@ -33,6 +33,9 @@ fn missing_agent_message(agent: HarnessId) -> i18n::SharedString {
         HarnessId::Antigravity => {
             i18n::t!("Antigravity isn't installed. Install the Antigravity CLI and try again.")
         }
+        HarnessId::Custom => i18n::t!(
+            "No custom model is configured yet. Add one from the new chat menu to talk to any OpenAI-compatible API."
+        ),
     }
 }
 
@@ -197,6 +200,7 @@ mod catalog_failure;
 pub use catalog_failure::{CatalogFailure, CatalogFailureCode};
 pub mod claude;
 pub mod codex;
+pub mod custom;
 pub(crate) mod executable;
 pub(crate) mod jsonrpc;
 pub mod mcp;
@@ -392,6 +396,7 @@ pub(crate) fn crash_message(
 pub use acp::{AcpAgent, AcpHarness};
 pub use claude::ClaudeHarness;
 pub use codex::CodexHarness;
+pub use custom::{CustomHarness, CustomModelConfig, CustomModelsConfig};
 pub use opencode::OpencodeHarness;
 
 #[cfg_attr(not(unix), allow(unused_variables))]

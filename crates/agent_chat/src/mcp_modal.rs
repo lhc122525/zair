@@ -27,7 +27,7 @@ fn scopes_for_kind(kind: AgentKind) -> &'static [McpScope] {
             McpScope::ZairStore,
         ],
         AgentKind::Codex => &[McpScope::Codex, McpScope::ZairStore],
-        AgentKind::Opencode | AgentKind::Antigravity => &[McpScope::ZairStore],
+        AgentKind::Opencode | AgentKind::Antigravity | AgentKind::Custom => &[McpScope::ZairStore],
     }
 }
 
