@@ -250,5 +250,7 @@
   "Write {path}?": "要写入 {path} 吗？",
   "write access to {paths}": "写入 {paths} 的权限",
   "X-High": "超高",
-  "Every attempted path returned 404: {urls}": "所有尝试的路径都返回了 404：{urls}。请求地址会按填写的原样拼接 /chat/completions 使用——请从服务商的 API 文档复制 /chat/completions 前面的地址前缀"
+  "Every attempted path returned 404: {urls}": "所有尝试的路径都返回了 404：{urls}。请求地址会按填写的原样拼接 /chat/completions 使用——请从服务商的 API 文档复制 /chat/completions 前面的地址前缀",
+  "old_string wasn't found in the file, even after ignoring whitespace differences; read it again and copy exactly": "old_string 在文件里找不到（忽略空白差异后也没有）；请重新读取文件并原样复制",
+  "old_string matched {matches} locations after ignoring whitespace differences; include more surrounding lines to make it unique": "忽略空白差异后 old_string 匹配了 {matches} 处；请多带上一些上下文行使其唯一"
 }

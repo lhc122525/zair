@@ -1,9 +1,11 @@
-//! Drives any OpenAI Chat Completions compatible endpoint over HTTP.
+//! Drives OpenAI Chat Completions and Anthropic Messages compatible
+//! endpoints over HTTP.
 //!
 //! Unlike the other harnesses there is no CLI: configuration lives in
 //! `<data_dir>/custom-models.json` and the agent loop (tool calls, permissions,
 //! streaming) runs inside Zair.
 
+pub mod anthropic;
 pub mod tools;
 
 use std::collections::HashMap;
@@ -33,12 +35,16 @@ const CONFIG_FILE_NAME: &str = "custom-models.json";
 pub enum CustomApiFormat {
     #[default]
     OpenAi,
+    Anthropic,
 }
 
 impl CustomApiFormat {
+    pub const ALL: [CustomApiFormat; 2] = [CustomApiFormat::OpenAi, CustomApiFormat::Anthropic];
+
     pub fn label(self) -> &'static str {
         match self {
             CustomApiFormat::OpenAi => "OpenAI Chat Completions",
+            CustomApiFormat::Anthropic => "Anthropic Messages",
         }
     }
 }
@@ -54,6 +60,8 @@ pub struct CustomModelConfig {
     pub api_key: String,
     pub context_window: Option<u64>,
     pub supports_images: bool,
+    pub temperature: Option<f64>,
+    pub max_tokens: Option<u64>,
 }
 
 impl Default for CustomModelConfig {
@@ -67,6 +75,8 @@ impl Default for CustomModelConfig {
             api_key: String::new(),
             context_window: None,
             supports_images: false,
+            temperature: None,
+            max_tokens: None,
         }
     }
 }
@@ -175,14 +185,14 @@ pub(crate) fn map_tool_call(name: &str, arguments: &Value) -> ToolCall {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
-enum WireContent {
+pub(crate) enum WireContent {
     Text(String),
     Parts(Vec<WirePart>),
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
-enum WirePart {
+pub(crate) enum WirePart {
     Text {
         text: String,
     },
@@ -192,12 +202,12 @@ enum WirePart {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-struct ImageUrl {
+pub(crate) struct ImageUrl {
     url: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-struct WireMessage {
+pub(crate) struct WireMessage {
     role: String,
     content: Option<WireContent>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -260,7 +270,7 @@ impl WireMessage {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-struct WireToolCall {
+pub(crate) struct WireToolCall {
     id: String,
     #[serde(rename = "type")]
     kind: String,
@@ -268,7 +278,7 @@ struct WireToolCall {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-struct WireFunction {
+pub(crate) struct WireFunction {
     name: String,
     #[serde(default)]
     arguments: String,
@@ -307,7 +317,7 @@ struct ChunkFunction {
 }
 
 #[derive(Debug, Clone, Default)]
-struct AccumulatedToolCall {
+pub(crate) struct AccumulatedToolCall {
     id: String,
     name: String,
     arguments: String,
@@ -353,11 +363,27 @@ impl CustomHarness {
 
     fn history(&self, session_id: &str, cwd: &str) -> Vec<WireMessage> {
         let mut sessions = self.sessions.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        sessions
-            .entry(session_id.to_owned())
-            .or_insert_with(|| vec![WireMessage::system(system_prompt(cwd))])
-            .clone()
+        if let Some(existing) = sessions.get(session_id) {
+            return existing.clone();
+        }
+        // A resumed session lives on disk from previous turns.
+        let session_file = sessions_dir().join(format!("{session_id}.json"));
+        if let Ok(bytes) = std::fs::read(&session_file)
+            && let Ok(history) = serde_json::from_slice::<Vec<WireMessage>>(&bytes)
+            && !history.is_empty()
+        {
+            sessions.insert(session_id.to_owned(), history.clone());
+            return history;
+        }
+        let fresh = vec![WireMessage::system(system_prompt(cwd))];
+        sessions.insert(session_id.to_owned(), fresh.clone());
+        fresh
     }
+}
+
+/// Chat histories are kept here so a session survives an app restart.
+fn sessions_dir() -> std::path::PathBuf {
+    paths::data_dir().join("custom-sessions")
 }
 
 impl Default for CustomHarness {
@@ -368,48 +394,107 @@ impl Default for CustomHarness {
 
 fn system_prompt(cwd: &str) -> String {
     format!(
-        "You are a software engineering agent working in the project at {cwd}.\n\
+        "You are a software engineering agent working in the project at {cwd}.{}\
         Platform: {}. Today's date: {}.\n\
         Use the provided tools to read, search, create and edit files, and to run shell commands.\n\
         Paths in tool calls may be absolute or relative to the project directory.\n\
         Read a file before editing it, and keep edits minimal and focused on the request.\n\
         When the task is complete, reply with a concise summary of what you did.",
+        project_rules(Path::new(cwd)),
         std::env::consts::OS,
         chrono::Utc::now().format("%Y-%m-%d")
     )
 }
 
-/// Candidate completions endpoints for a user-entered address, most literal
-/// first: servers disagree about the `/v1` prefix, so both shapes are tried
-/// before giving up. A pasted full endpoint also gets probed with the
-/// prefix inserted.
-fn completions_url_candidates(base_url: &str) -> Vec<String> {
+/// Instruction files the project itself provides, like Claude Code reads
+/// them; injected into the system prompt so custom models follow them too.
+fn project_rules(cwd: &Path) -> String {
+    const RULE_FILES: [&str; 3] = ["AGENTS.md", "CLAUDE.md", ".cursorrules"];
+    const RULE_MAX_CHARS: usize = 12_000;
+    let mut sections: Vec<String> = Vec::new();
+    for name in RULE_FILES {
+        let Ok(text) = std::fs::read_to_string(cwd.join(name)) else {
+            continue;
+        };
+        let trimmed = text.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut content = trimmed.to_owned();
+        if content.chars().count() > RULE_MAX_CHARS {
+            content = content.chars().take(RULE_MAX_CHARS).collect();
+            content.push_str("\n\n[truncated]");
+        }
+        sections.push(format!("## {name}\n\n{content}"));
+    }
+    if sections.is_empty() {
+        return String::new();
+    }
+    format!(
+        "\n\n# Project rules\n\nThese rules come from the project's own instruction files; follow them.\n\n{}",
+        sections.join("\n\n")
+    )
+}
+
+/// Candidate endpoints for a user-entered address, most literal first:
+/// a pasted full endpoint is tried exactly as entered, then the address is
+/// recombined with the shapes servers commonly use (`/v1` or not).
+fn endpoint_candidates(base_url: &str, format: CustomApiFormat) -> Vec<String> {
     let trimmed = base_url.trim().trim_end_matches('/');
-    let mut stem = trimmed
-        .strip_suffix("/chat/completions")
-        .unwrap_or(trimmed)
-        .to_owned();
+    let (suffix, versioned) = match format {
+        CustomApiFormat::OpenAi => ("/chat/completions", "/v1/chat/completions"),
+        CustomApiFormat::Anthropic => ("/messages", "/v1/messages"),
+    };
+    let mut candidates: Vec<String> = Vec::new();
+    let mut stem = trimmed.to_owned();
+    if trimmed.ends_with(versioned) || trimmed.ends_with(suffix) {
+        candidates.push(trimmed.to_owned());
+        stem = trimmed
+            .strip_suffix(versioned)
+            .or_else(|| trimmed.strip_suffix(suffix))
+            .unwrap_or(trimmed)
+            .to_owned();
+    }
     while stem.ends_with('/') {
         stem.pop();
     }
-    let mut candidates = vec![format!("{stem}/chat/completions")];
-    if let Some(root) = stem.strip_suffix("/v1") {
-        candidates.push(format!("{root}/chat/completions"));
-    } else {
-        candidates.push(format!("{stem}/v1/chat/completions"));
+    match stem.strip_suffix("/v1") {
+        // `…/v1` entered: keep the version, then try without it.
+        Some(root) => {
+            candidates.push(format!("{stem}{suffix}"));
+            candidates.push(format!("{root}{suffix}"));
+        }
+        None => match format {
+            // The Anthropic standard path is versioned; plain `/messages`
+            // is the rare shape, so it goes last.
+            CustomApiFormat::Anthropic => {
+                candidates.push(format!("{stem}{versioned}"));
+                candidates.push(format!("{stem}{suffix}"));
+            }
+            CustomApiFormat::OpenAi => {
+                candidates.push(format!("{stem}{suffix}"));
+                candidates.push(format!("{stem}{versioned}"));
+            }
+        },
     }
+    let mut known = std::collections::HashSet::new();
+    candidates.retain(|candidate| known.insert(candidate.clone()));
     candidates
 }
 
-/// Completions paths that a server declares about itself in an OpenAPI
-/// document, which FastAPI-like frameworks serve at `/openapi.json`.
-fn chat_paths_from_openapi(document: &Value) -> Vec<String> {
+/// API paths that a server declares about itself in an OpenAPI document,
+/// which FastAPI-like frameworks serve at `/openapi.json`.
+fn chat_paths_from_openapi(document: &Value, format: CustomApiFormat) -> Vec<String> {
+    let suffix = match format {
+        CustomApiFormat::OpenAi => "chat/completions",
+        CustomApiFormat::Anthropic => "v1/messages",
+    };
     let Some(entries) = document.get("paths").and_then(Value::as_object) else {
         return Vec::new();
     };
     let mut paths: Vec<String> = entries
         .keys()
-        .filter(|path| path.ends_with("chat/completions"))
+        .filter(|path| path.ends_with(suffix))
         .map(|path| format!("/{}", path.trim_start_matches('/')))
         .collect();
     paths.sort_by_key(|path| path.len());
@@ -528,10 +613,29 @@ impl TurnContext {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .insert(self.session_id.clone(), self.history.clone());
+        self.persist_history();
     }
 
-    /// Asks the server for its own OpenAPI description and returns the
-    /// completions paths it declares, prefixed with the base URL.
+    fn persist_history(&self) {
+        self.persist_history_to(&sessions_dir());
+    }
+
+    fn persist_history_to(&self, dir: &Path) {
+        let bytes = match serde_json::to_vec(&self.history) {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                log::warn!("custom model: couldn't serialize the chat history: {error}");
+                return;
+            }
+        };
+        let file = dir.join(format!("{}.json", self.session_id));
+        if let Err(error) = crate::accounts::write_file_atomic(&file, &bytes, false) {
+            log::warn!("custom model: couldn't persist the chat history: {error}");
+        }
+    }
+
+    /// Asks the server for its own OpenAPI description and returns the API
+    /// paths it declares for this protocol, prefixed with the base URL.
     async fn discover_openapi_paths(&self, base: &str) -> Option<Vec<String>> {
         let mut request = self
             .client
@@ -543,7 +647,7 @@ impl TurnContext {
         }
         let body = request.send().await.ok()?.text().await.ok()?;
         let document: Value = serde_json::from_str(&body).ok()?;
-        let paths = chat_paths_from_openapi(&document);
+        let paths = chat_paths_from_openapi(&document, self.entry.api_format);
         (!paths.is_empty()).then(|| {
             paths
                 .into_iter()
@@ -552,9 +656,9 @@ impl TurnContext {
         })
     }
 
-    /// Posts a chat-completions payload. Paths the server declares itself are
-    /// tried first, then the user-entered URL shape and common variants; a
-    /// 404 (wrong path) moves to the next candidate while any other answer —
+    /// Posts a chat payload. Paths the server declares itself are tried
+    /// first, then the user-entered URL shape and common variants; a 404
+    /// (wrong path) moves to the next candidate while any other answer —
     /// including errors like 401 — proves the path right and is remembered
     /// for later requests.
     async fn post_completions(
@@ -562,7 +666,7 @@ impl TurnContext {
         payload: &[u8],
         accept_stream: bool,
     ) -> Result<reqwest::Response, String> {
-        let cache_key = self.entry.base_url.trim().to_owned();
+        let cache_key = format!("{:?}|{}", self.entry.api_format, self.entry.base_url.trim());
         let cached = self
             .endpoints
             .lock()
@@ -573,16 +677,19 @@ impl TurnContext {
             return self.post_to(&url, payload, accept_stream).await;
         }
         let mut candidates = self
-            .discover_openapi_paths(&cache_key)
+            .discover_openapi_paths(self.entry.base_url.trim())
             .await
             .unwrap_or_default();
-        candidates.extend(completions_url_candidates(&cache_key));
+        candidates.extend(endpoint_candidates(
+            self.entry.base_url.trim(),
+            self.entry.api_format,
+        ));
         let mut known = std::collections::HashSet::new();
         candidates.retain(|candidate| known.insert(candidate.clone()));
         candidates.truncate(8);
         let mut first_not_found: Option<String> = None;
         for (index, url) in candidates.iter().enumerate() {
-            match self.post_to(url, payload, accept_stream).await {
+            match self.post_with_retries(url, payload, accept_stream).await {
                 Ok(response) if response.status() == reqwest::StatusCode::NOT_FOUND => {
                     if index == 0 {
                         let body = response.text().await.unwrap_or_default();
@@ -616,6 +723,41 @@ impl TurnContext {
         })
     }
 
+    /// One POST with retries for transient failures: network errors and
+    /// 408/429/5xx answers are retried with a short backoff, anything else
+    /// is returned as-is so wrong paths keep probing and real errors keep
+    /// surfacing immediately.
+    async fn post_with_retries(
+        &self,
+        url: &str,
+        payload: &[u8],
+        accept_stream: bool,
+    ) -> Result<reqwest::Response, String> {
+        const RETRY_ATTEMPTS: usize = 3;
+        let mut attempt = 1;
+        loop {
+            let outcome = self.post_to(url, payload, accept_stream).await;
+            let retryable = match &outcome {
+                Ok(response) => {
+                    let status = response.status();
+                    status == reqwest::StatusCode::REQUEST_TIMEOUT
+                        || status == reqwest::StatusCode::TOO_MANY_REQUESTS
+                        || status.is_server_error()
+                }
+                Err(_) => true,
+            };
+            if !retryable || attempt >= RETRY_ATTEMPTS {
+                return outcome;
+            }
+            let seconds = 1u64 << (attempt - 1);
+            log::warn!(
+                "custom model: request failed (attempt {attempt}); retrying in {seconds}s"
+            );
+            attempt += 1;
+            tokio::time::sleep(std::time::Duration::from_secs(seconds)).await;
+        }
+    }
+
     async fn post_to(
         &self,
         url: &str,
@@ -633,6 +775,13 @@ impl TurnContext {
         let api_key = self.entry.api_key.trim();
         if !api_key.is_empty() {
             request = request.bearer_auth(api_key);
+            // Some Anthropic gateways accept only one auth style; sending
+            // both covers `x-api-key` and `ANTHROPIC_AUTH_TOKEN` servers.
+            if self.entry.api_format == CustomApiFormat::Anthropic {
+                request = request
+                    .header("x-api-key", api_key)
+                    .header("anthropic-version", anthropic::VERSION_HEADER);
+            }
         }
         request
             .send()
@@ -817,12 +966,31 @@ async fn stream_round(
     context: &mut TurnContext,
     interrupt: &crate::CancellationToken,
 ) -> Result<RoundOutcome, String> {
-    let body = json!({
-        "model": context.entry.model_id,
-        "messages": context.history,
-        "stream": true,
-        "tools": tools::schemas(),
-    });
+    let body = match context.entry.api_format {
+        CustomApiFormat::OpenAi => {
+            let mut body = json!({
+                "model": context.entry.model_id,
+                "messages": context.history,
+                "stream": true,
+                "tools": tools::schemas(),
+            });
+            if let Some(temperature) = context.entry.temperature {
+                body["temperature"] = json!(temperature);
+            }
+            if let Some(max_tokens) = context.entry.max_tokens {
+                body["max_tokens"] = json!(max_tokens);
+            }
+            body
+        }
+        CustomApiFormat::Anthropic => anthropic::request_body(
+            &context.entry.model_id,
+            &context.history,
+            &tools::schemas(),
+            true,
+            context.entry.max_tokens,
+            context.entry.temperature,
+        ),
+    };
 
     let payload = serde_json::to_vec(&body)
         .map_err(|error| format!("couldn't serialize the request: {error}"))?;
@@ -832,7 +1000,100 @@ async fn stream_round(
         let body = response.text().await.unwrap_or_default();
         return Err(api_error_message(status, &body));
     }
+    match context.entry.api_format {
+        CustomApiFormat::OpenAi => openai_stream_round(context, response, interrupt).await,
+        CustomApiFormat::Anthropic => anthropic_stream_round(context, response, interrupt).await,
+    }
+}
 
+async fn anthropic_stream_round(
+    context: &mut TurnContext,
+    response: reqwest::Response,
+    interrupt: &crate::CancellationToken,
+) -> Result<RoundOutcome, String> {
+    let mut stream = response.bytes_stream();
+    let mut buffer: Vec<u8> = Vec::new();
+    let mut state = anthropic::StreamState::default();
+
+    loop {
+        let chunk = tokio::select! {
+            chunk = stream.next() => chunk,
+            _ = interrupt.cancelled() => return Ok(RoundOutcome::Interrupted),
+        };
+        let Some(chunk) = chunk else {
+            break;
+        };
+        let bytes = match chunk {
+            Ok(bytes) => bytes,
+            Err(error) => return Err(i18n::t!("stream failed: {error}", error = error).to_string()),
+        };
+        buffer.extend_from_slice(&bytes);
+        while let Some(position) = buffer.windows(2).position(|window| window == b"\n\n") {
+            let frame: Vec<u8> = buffer.drain(..position + 2).collect();
+            let Ok(frame) = std::str::from_utf8(&frame) else {
+                continue;
+            };
+            for line in frame.lines() {
+                let Some(data) = line
+                    .strip_prefix("data: ")
+                    .or_else(|| line.strip_prefix("data:"))
+                else {
+                    continue;
+                };
+                let data = data.trim();
+                let Ok(event) = serde_json::from_str::<Value>(data) else {
+                    continue;
+                };
+                match state.apply(&event) {
+                    anthropic::Delta::None => {}
+                    anthropic::Delta::Text(text) => {
+                        if !send_event(
+                            &context.event_tx,
+                            AgentEvent::TextDelta { text },
+                        )
+                        .await
+                        {
+                            return Ok(RoundOutcome::Interrupted);
+                        }
+                    }
+                    anthropic::Delta::Reasoning(text) => {
+                        if !send_event(
+                            &context.event_tx,
+                            AgentEvent::ReasoningDelta { text },
+                        )
+                        .await
+                        {
+                            return Ok(RoundOutcome::Interrupted);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if let Some(error) = state.error {
+        return Err(error);
+    }
+    let mut tool_calls = state.completed_tool_calls();
+    if !tool_calls.is_empty() {
+        for (index, call) in tool_calls.iter_mut().enumerate() {
+            if call.id.is_empty() {
+                call.id = format!("call_{index}");
+            }
+        }
+        return Ok(RoundOutcome::ToolCalls(tool_calls, state.text));
+    }
+    if state.stop_reason.as_deref() == Some("max_tokens") {
+        return Err(i18n::t!("the response was cut off by the model's output limit").to_string());
+    }
+    Ok(RoundOutcome::Message(state.text))
+}
+
+async fn openai_stream_round(
+    context: &mut TurnContext,
+    response: reqwest::Response,
+    interrupt: &crate::CancellationToken,
+) -> Result<RoundOutcome, String> {
     let mut stream = response.bytes_stream();
     let mut buffer: Vec<u8> = Vec::new();
     let mut text = String::new();
@@ -1166,11 +1427,29 @@ async fn complete(
     context: &TurnContext,
     messages: &[WireMessage],
 ) -> Result<String, String> {
-    let body = json!({
-        "model": context.entry.model_id,
-        "messages": messages,
-        "stream": false,
-    });
+    let body = match context.entry.api_format {
+        CustomApiFormat::OpenAi => {
+            let mut body = json!({
+                "model": context.entry.model_id,
+                "messages": messages,
+                "stream": false,
+            });
+            if let Some(max_tokens) = context.entry.max_tokens {
+                body["max_tokens"] = json!(max_tokens);
+            }
+            body
+        }
+        CustomApiFormat::Anthropic => {
+            anthropic::request_body(
+                &context.entry.model_id,
+                messages,
+                &[],
+                false,
+                context.entry.max_tokens,
+                None,
+            )
+        }
+    };
     let payload = serde_json::to_vec(&body)
         .map_err(|error| format!("couldn't serialize the request: {error}"))?;
     let response = context.post_completions(&payload, false).await?;
@@ -1182,16 +1461,21 @@ async fn complete(
     if !status.is_success() {
         return Err(api_error_message(status, &body));
     }
-    let parsed: Value = serde_json::from_str(&body)
-        .map_err(|error| format!("the server response wasn't valid JSON: {error}"))?;
-    parsed
-        .pointer("/choices/0/message/content")
-        .and_then(Value::as_str)
-        .map(str::to_owned)
-        .filter(|summary| !summary.trim().is_empty())
-        .ok_or_else(|| {
-            i18n::t!("the model returned an empty summary").to_string()
-        })
+    match context.entry.api_format {
+        CustomApiFormat::OpenAi => {
+            let parsed: Value = serde_json::from_str(&body)
+                .map_err(|error| format!("the server response wasn't valid JSON: {error}"))?;
+            parsed
+                .pointer("/choices/0/message/content")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+                .filter(|summary| !summary.trim().is_empty())
+                .ok_or_else(|| {
+                    i18n::t!("the model returned an empty summary").to_string()
+                })
+        }
+        CustomApiFormat::Anthropic => anthropic::summary_from_response(&body),
+    }
 }
 
 fn user_message(request: &RunRequest, entry: &CustomModelConfig) -> WireMessage {
@@ -1271,44 +1555,68 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn completions_url_candidates_probe_both_v1_shapes() {
-        let candidates = |url| completions_url_candidates(url);
+    fn endpoint_candidates_probe_both_v1_shapes() {
+        let candidates =
+            |url, format| endpoint_candidates(url, format);
+        let openai = |url| candidates(url, CustomApiFormat::OpenAi);
         assert_eq!(
-            candidates(" https://api.example.com/v1 "),
+            openai(" https://api.example.com/v1 "),
             vec![
                 "https://api.example.com/v1/chat/completions".to_owned(),
                 "https://api.example.com/chat/completions".to_owned(),
             ]
         );
         assert_eq!(
-            candidates("https://api.example.com"),
+            openai("https://api.example.com"),
             vec![
                 "https://api.example.com/chat/completions".to_owned(),
                 "https://api.example.com/v1/chat/completions".to_owned(),
             ]
         );
         assert_eq!(
-            candidates("https://api.example.com/"),
-            candidates("https://api.example.com")
+            openai("https://api.example.com/"),
+            openai("https://api.example.com")
         );
         assert_eq!(
-            candidates("https://api.example.com/v1/chat/completions"),
+            openai("https://api.example.com/v1/chat/completions"),
             vec![
                 "https://api.example.com/v1/chat/completions".to_owned(),
                 "https://api.example.com/chat/completions".to_owned(),
             ]
         );
         assert_eq!(
-            candidates("https://api.example.com/chat/completions"),
+            openai("https://api.example.com/chat/completions"),
             vec![
                 "https://api.example.com/chat/completions".to_owned(),
                 "https://api.example.com/v1/chat/completions".to_owned(),
+            ]
+        );
+        let anthropic = |url| candidates(url, CustomApiFormat::Anthropic);
+        assert_eq!(
+            anthropic("https://gw.example.com"),
+            vec![
+                "https://gw.example.com/v1/messages".to_owned(),
+                "https://gw.example.com/messages".to_owned(),
+            ]
+        );
+        assert_eq!(
+            anthropic("https://gw.example.com/v1"),
+            vec![
+                "https://gw.example.com/v1/messages".to_owned(),
+                "https://gw.example.com/messages".to_owned(),
+            ]
+        );
+        assert_eq!(
+            anthropic("https://gw.example.com/v1/messages"),
+            vec![
+                "https://gw.example.com/v1/messages".to_owned(),
+                "https://gw.example.com/messages".to_owned(),
             ]
         );
     }
 
     #[test]
-    fn openapi_paths_that_end_in_chat_completions_are_discovered() {
+    fn openapi_paths_that_end_in_the_api_suffix_are_discovered() {
         let document = json!({
             "paths": {
                 "/api/v1/chat/completions": { "post": {} },
@@ -1318,11 +1626,147 @@ mod tests {
             }
         });
         assert_eq!(
-            chat_paths_from_openapi(&document),
+            chat_paths_from_openapi(&document, CustomApiFormat::OpenAi),
             vec!["/v1/chat/completions", "/api/v1/chat/completions"]
         );
-        assert!(chat_paths_from_openapi(&json!({ "paths": {} })).is_empty());
-        assert!(chat_paths_from_openapi(&json!({})).is_empty());
+        assert!(chat_paths_from_openapi(&document, CustomApiFormat::Anthropic).is_empty());
+        assert!(chat_paths_from_openapi(&json!({}), CustomApiFormat::OpenAi).is_empty());
+    }
+
+    #[test]
+    fn project_rules_are_read_from_the_project_root() {
+        let dir = std::env::temp_dir().join(format!("zair-rules-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("AGENTS.md"), "always use tabs").unwrap();
+        let rules = project_rules(&dir);
+        assert!(rules.contains("Project rules"));
+        assert!(rules.contains("AGENTS.md"));
+        assert!(rules.contains("always use tabs"));
+        assert!(project_rules(&dir.join("missing")).is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn chat_history_persists_to_disk_and_reloads() {
+        let dir = std::env::temp_dir().join(format!(
+            "zair-sessions-{}",
+            uuid::Uuid::new_v4()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut context = test_context(|_| {});
+        context.history = vec![WireMessage::system("remembered".into())];
+        context.persist_history_to(&dir);
+        let file = dir.join(format!("{}.json", context.session_id));
+        let loaded: Vec<WireMessage> =
+            serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        assert_eq!(loaded.len(), 1);
+        assert_eq!(loaded[0].role, "system");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn anthropic_requests_merge_roles_and_expose_the_system_prompt() {
+        let history = vec![
+            WireMessage::system("be brief".into()),
+            WireMessage::user(WireContent::Text("hello".into())),
+            WireMessage::assistant(
+                Some("working".into()),
+                vec![WireToolCall {
+                    id: "toolu_1".into(),
+                    kind: "function".into(),
+                    function: WireFunction {
+                        name: "read_file".into(),
+                        arguments: r#"{"path":"a.rs"}"#.into(),
+                    },
+                }],
+            ),
+            WireMessage::tool("toolu_1".into(), "file body".into()),
+            WireMessage::user(WireContent::Text("thanks".into())),
+        ];
+        let body = super::anthropic::request_body("glm-4", &history, &[], true, None, None);
+        assert_eq!(body["model"], "glm-4");
+        assert_eq!(body["system"], "be brief");
+        assert_eq!(body["stream"], true);
+        let messages = body["messages"].as_array().unwrap();
+        assert_eq!(messages.len(), 3);
+        assert_eq!(messages[0]["role"], "user");
+        assert_eq!(messages[1]["role"], "assistant");
+        assert_eq!(messages[1]["content"][0]["type"], "text");
+        assert_eq!(messages[1]["content"][1]["type"], "tool_use");
+        assert_eq!(messages[1]["content"][1]["input"]["path"], "a.rs");
+        assert_eq!(messages[2]["role"], "user");
+        assert_eq!(messages[2]["content"][0]["type"], "tool_result");
+        assert_eq!(messages[2]["content"][0]["tool_use_id"], "toolu_1");
+        assert_eq!(messages[2]["content"][1]["type"], "text");
+        assert_eq!(messages[2]["content"][1]["text"], "thanks");
+    }
+
+    #[test]
+    fn anthropic_stream_state_accumulates_text_and_tool_calls() {
+        use super::anthropic::{Delta, StreamState};
+        let mut state = StreamState::default();
+        let events = vec![
+            json!({ "type": "message_start" }),
+            json!({ "type": "content_block_start", "index": 0, "content_block": { "type": "text" } }),
+            json!({ "type": "content_block_delta", "index": 0, "delta": { "type": "text_delta", "text": "Hel" } }),
+            json!({ "type": "content_block_delta", "index": 0, "delta": { "type": "text_delta", "text": "lo" } }),
+            json!({ "type": "content_block_delta", "index": 0, "delta": { "type": "thinking_delta", "thinking": "hmm" } }),
+            json!({ "type": "content_block_stop", "index": 0 }),
+            json!({ "type": "content_block_start", "index": 1, "content_block": { "type": "tool_use", "id": "toolu_9", "name": "glob" } }),
+            json!({ "type": "content_block_delta", "index": 1, "delta": { "type": "input_json_delta", "partial_json": "{\"pat" } }),
+            json!({ "type": "content_block_delta", "index": 1, "delta": { "type": "input_json_delta", "partial_json": "tern\":\"src/*.rs\"}" } }),
+            json!({ "type": "content_block_stop", "index": 1 }),
+            json!({ "type": "message_delta", "delta": { "stop_reason": "tool_use" } }),
+            json!({ "type": "message_stop" }),
+        ];
+        let mut texts = Vec::new();
+        for event in events {
+            if let Delta::Text(text) = state.apply(&event) {
+                texts.push(text);
+            }
+        }
+        assert_eq!(texts, vec!["Hel".to_owned(), "lo".to_owned()]);
+        assert_eq!(state.text, "Hello");
+        assert_eq!(state.stop_reason.as_deref(), Some("tool_use"));
+        // Block indexes are sparse, so the state keeps a gap at index 0.
+        assert_eq!(state.tool_calls.len(), 2);
+        let tool_calls = state.completed_tool_calls();
+        assert_eq!(tool_calls.len(), 1);
+        assert_eq!(tool_calls[0].id, "toolu_9");
+        assert_eq!(tool_calls[0].name, "glob");
+        assert_eq!(
+            serde_json::from_str::<Value>(&tool_calls[0].arguments).unwrap(),
+            json!({ "pattern": "src/*.rs" })
+        );
+        assert!(state.error.is_none());
+    }
+
+    #[test]
+    fn anthropic_stream_errors_are_surfaced() {
+        use super::anthropic::StreamState;
+        let mut state = StreamState::default();
+        state.apply(&json!({
+            "type": "error",
+            "error": { "type": "authentication_error", "message": "invalid token" },
+        }));
+        assert_eq!(state.error.as_deref(), Some("invalid token"));
+    }
+
+    #[test]
+    fn anthropic_summaries_join_text_blocks() {
+        let body = json!({
+            "content": [
+                { "type": "text", "text": "one " },
+                { "type": "tool_use", "id": "t", "name": "n", "input": {} },
+                { "type": "text", "text": "two" },
+            ]
+        })
+        .to_string();
+        assert_eq!(
+            super::anthropic::summary_from_response(&body).unwrap(),
+            "one two"
+        );
+        assert!(super::anthropic::summary_from_response(r#"{"content": []}"#).is_err());
     }
 
     #[test]

@@ -1,5 +1,6 @@
 use agent_harness::custom::{
-    CustomModelConfig, CustomModelsConfig, load_custom_models, save_custom_models,
+    CustomApiFormat, CustomModelConfig, CustomModelsConfig, load_custom_models,
+    save_custom_models,
 };
 use editor::Editor;
 use gpui::{
@@ -27,10 +28,15 @@ pub(crate) struct CustomModelModal {
     models: Vec<CustomModelConfig>,
     /// `None` shows the list; `Some(None)` creates a model, `Some(Some(index))` edits one.
     editing: Option<Option<usize>>,
+    /// The API format chosen in the form, applied on save.
+    form_format: CustomApiFormat,
     base_url_editor: Entity<Editor>,
     model_id_editor: Entity<Editor>,
     display_name_editor: Entity<Editor>,
     api_key_editor: Entity<Editor>,
+    context_window_editor: Entity<Editor>,
+    temperature_editor: Entity<Editor>,
+    max_tokens_editor: Entity<Editor>,
     error: Option<SharedString>,
     pending_delete: Option<String>,
     focus_handle: FocusHandle,
@@ -54,14 +60,21 @@ impl CustomModelModal {
         let model_id_editor = cx.new(|cx| Editor::single_line(window, cx));
         let display_name_editor = cx.new(|cx| Editor::single_line(window, cx));
         let api_key_editor = cx.new(|cx| Editor::single_line(window, cx));
+        let context_window_editor = cx.new(|cx| Editor::single_line(window, cx));
+        let temperature_editor = cx.new(|cx| Editor::single_line(window, cx));
+        let max_tokens_editor = cx.new(|cx| Editor::single_line(window, cx));
         let mut modal = Self {
             store,
             models: Vec::new(),
             editing: None,
+            form_format: CustomApiFormat::default(),
             base_url_editor,
             model_id_editor,
             display_name_editor,
             api_key_editor,
+            context_window_editor,
+            temperature_editor,
+            max_tokens_editor,
             error: None,
             pending_delete: None,
             focus_handle: cx.focus_handle(),
@@ -80,24 +93,37 @@ impl CustomModelModal {
         self.error = None;
         self.pending_delete = None;
         let entry = index.and_then(|index| self.models.get(index));
+        self.form_format = entry.map_or(CustomApiFormat::default(), |entry| entry.api_format);
         let fields = [
             (
                 &self.base_url_editor,
-                entry.map(|entry| entry.base_url.as_str()),
+                entry.map(|entry| entry.base_url.clone()),
             ),
             (
                 &self.model_id_editor,
-                entry.map(|entry| entry.model_id.as_str()),
+                entry.map(|entry| entry.model_id.clone()),
             ),
             (
                 &self.display_name_editor,
                 entry.and_then(|entry| {
-                    (!entry.display_name.is_empty()).then_some(entry.display_name.as_str())
+                    (!entry.display_name.is_empty()).then_some(entry.display_name.clone())
                 }),
             ),
             (
                 &self.api_key_editor,
-                entry.map(|entry| entry.api_key.as_str()),
+                entry.map(|entry| entry.api_key.clone()),
+            ),
+            (
+                &self.context_window_editor,
+                entry.and_then(|entry| entry.context_window.map(|value| value.to_string())),
+            ),
+            (
+                &self.temperature_editor,
+                entry.and_then(|entry| entry.temperature.map(|value| value.to_string())),
+            ),
+            (
+                &self.max_tokens_editor,
+                entry.and_then(|entry| entry.max_tokens.map(|value| value.to_string())),
             ),
         ];
         for (editor, text) in fields {
@@ -129,6 +155,42 @@ impl CustomModelModal {
         let model_id = read(&self.model_id_editor);
         let display_name = read(&self.display_name_editor);
         let api_key = read(&self.api_key_editor);
+        let context_window = match self.optional_number(
+            &self.context_window_editor,
+            cx,
+            t!("The context window must be a positive whole number"),
+        ) {
+            Ok(value) => value,
+            Err(error) => {
+                self.error = Some(error);
+                cx.notify();
+                return;
+            }
+        };
+        let max_tokens = match self.optional_number(
+            &self.max_tokens_editor,
+            cx,
+            t!("Max output tokens must be a positive whole number"),
+        ) {
+            Ok(value) => value,
+            Err(error) => {
+                self.error = Some(error);
+                cx.notify();
+                return;
+            }
+        };
+        let temperature = match self.optional_fraction(
+            &self.temperature_editor,
+            cx,
+            t!("Temperature must be a number between 0 and 2"),
+        ) {
+            Ok(value) => value,
+            Err(error) => {
+                self.error = Some(error);
+                cx.notify();
+                return;
+            }
+        };
         if let Some(error) = validate(&base_url, &model_id) {
             self.error = Some(error);
             cx.notify();
@@ -138,10 +200,14 @@ impl CustomModelModal {
             Some(index) => self.models[index].clone(),
             None => CustomModelConfig::default(),
         };
+        entry.api_format = self.form_format;
         entry.base_url = base_url;
         entry.model_id = model_id;
         entry.display_name = display_name;
         entry.api_key = api_key;
+        entry.context_window = context_window;
+        entry.temperature = temperature;
+        entry.max_tokens = max_tokens;
         match index {
             Some(index) => self.models[index] = entry,
             None => self.models.push(entry),
@@ -180,6 +246,41 @@ impl CustomModelModal {
     fn refresh_store(&self, cx: &mut App) {
         if let Some(store) = self.store.upgrade() {
             store.update(cx, |store, cx| store.refresh_custom_models(cx));
+        }
+    }
+
+    /// Reads an optional positive whole number; `Err` carries the message
+    /// to show next to the form.
+    fn optional_number(
+        &self,
+        editor: &Entity<Editor>,
+        cx: &App,
+        invalid: SharedString,
+    ) -> Result<Option<u64>, SharedString> {
+        let text = editor.read(cx).text(cx).trim().to_string();
+        if text.is_empty() {
+            return Ok(None);
+        }
+        match text.parse::<u64>() {
+            Ok(value) if value > 0 => Ok(Some(value)),
+            _ => Err(invalid),
+        }
+    }
+
+    /// Reads an optional number in `0.0..=2.0` (the temperature range).
+    fn optional_fraction(
+        &self,
+        editor: &Entity<Editor>,
+        cx: &App,
+        invalid: SharedString,
+    ) -> Result<Option<f64>, SharedString> {
+        let text = editor.read(cx).text(cx).trim().to_string();
+        if text.is_empty() {
+            return Ok(None);
+        }
+        match text.parse::<f64>() {
+            Ok(value) if (0.0..=2.0).contains(&value) => Ok(Some(value)),
+            _ => Err(invalid),
         }
     }
 
@@ -251,14 +352,27 @@ impl CustomModelModal {
             )
             .child(field_label(t!("API format"), cx))
             .child(
-                div()
-                    .px_2()
-                    .py_1p5()
-                    .rounded_md()
-                    .bg(ink(0.08, cx))
-                    .text_size(px(12.5))
-                    .text_color(ink(0.85, cx))
-                    .child(t!("OpenAI Chat Completions")),
+                h_flex().gap_2().children(CustomApiFormat::ALL.map(|format| {
+                    let selected = self.form_format == format;
+                    let label = match format {
+                        CustomApiFormat::OpenAi => t!("OpenAI Chat Completions"),
+                        CustomApiFormat::Anthropic => t!("Anthropic Messages"),
+                    };
+                    ui::Button::new(
+                        SharedString::from(format!("custom-api-format-{}", format.label())),
+                        label,
+                    )
+                    .style(if selected {
+                        ui::ButtonStyle::Filled
+                    } else {
+                        ui::ButtonStyle::Subtle
+                    })
+                    .size(ui::ButtonSize::Medium)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.form_format = format;
+                        cx.notify();
+                    }))
+                })),
             )
             .child(field_label(t!("Request URL"), cx))
             .child(
@@ -273,7 +387,7 @@ impl CustomModelModal {
                     .text_size(px(11.))
                     .text_color(text_faint(cx))
                     .child(t!(
-                        "An OpenAI-compatible API address, e.g. https://api.example.com — a missing /v1 prefix is detected automatically"
+                        "The API address, e.g. https://api.example.com — the version prefix is detected automatically"
                     )),
             )
             .child(field_label(t!("Model ID"), cx))
@@ -293,13 +407,13 @@ impl CustomModelModal {
                     .child(self.display_name_editor.clone()),
             )
             .child(field_label(t!("API key"), cx))
-            .child(
-                div()
-                    .rounded_md()
-                    .border_1()
-                    .border_color(hairline(0.5, cx))
-                    .child(self.api_key_editor.clone()),
-            );
+            .child(editor_box(&self.api_key_editor, cx))
+            .child(field_label(t!("Context window"), cx))
+            .child(editor_box(&self.context_window_editor, cx))
+            .child(field_label(t!("Temperature"), cx))
+            .child(editor_box(&self.temperature_editor, cx))
+            .child(field_label(t!("Max output tokens"), cx))
+            .child(editor_box(&self.max_tokens_editor, cx));
         if let Some(error) = &self.error {
             form = form.child(
                 div()
@@ -350,6 +464,14 @@ impl CustomModelModal {
             )
         })
     }
+}
+
+fn editor_box(editor: &Entity<Editor>, cx: &App) -> Div {
+    div()
+        .rounded_md()
+        .border_1()
+        .border_color(hairline(0.5, cx))
+        .child(editor.clone())
 }
 
 fn field_label(label: SharedString, cx: &App) -> Div {

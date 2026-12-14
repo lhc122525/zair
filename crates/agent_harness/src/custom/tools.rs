@@ -268,15 +268,32 @@ async fn edit_file(
         return Err("old_string must not be empty; use write_file to create a file".into());
     }
     let matches = text.matches(old_string).count();
-    if matches == 0 {
-        return Err("old_string wasn't found in the file; read it again and copy exactly".into());
-    }
-    if matches > 1 {
+    let updated = if matches == 1 {
+        text.replacen(old_string, new_string, 1)
+    } else if matches > 1 {
         return Err(format!(
             "old_string matched {matches} locations; include more surrounding lines to make it unique"
         ));
-    }
-    let updated = text.replacen(old_string, new_string, 1);
+    } else {
+        // Exact match failed; weaker models often get whitespace or line
+        // endings slightly wrong, so try a line-level tolerant match.
+        match fuzzy_replace(&text, old_string, new_string) {
+            FuzzyReplace::Replaced(updated) => updated,
+            FuzzyReplace::Ambiguous(matches) => {
+                return Err(i18n::t!(
+                    "old_string matched {matches} locations after ignoring whitespace differences; include more surrounding lines to make it unique",
+                    matches = matches
+                )
+                .to_string());
+            }
+            FuzzyReplace::NotFound => {
+                return Err(i18n::t!(
+                    "old_string wasn't found in the file, even after ignoring whitespace differences; read it again and copy exactly"
+                )
+                .to_string());
+            }
+        }
+    };
     tokio::fs::write(path, &updated)
         .await
         .map_err(|error| format!("Couldn't write {}: {error}", path.display()))?;
@@ -286,6 +303,78 @@ async fn edit_file(
         new_text: updated,
     };
     Ok((format!("Edited {}", path.display()), Some(diff)))
+}
+
+#[derive(Debug)]
+enum FuzzyReplace {
+    Replaced(String),
+    Ambiguous(usize),
+    NotFound,
+}
+
+/// Finds exactly one whitespace-tolerant match of `old` in `text` and
+/// returns the file content with that line range replaced. Trailing
+/// whitespace, `\r\n` vs `\n` and blank boundary lines are ignored while
+/// leading indentation is preserved; the result keeps the file's
+/// line-ending style.
+fn fuzzy_replace(text: &str, old: &str, new: &str) -> FuzzyReplace {
+    let old_lines = pattern_lines(old);
+    if old_lines.is_empty() {
+        return FuzzyReplace::NotFound;
+    }
+    let old_keys: Vec<String> = old_lines.iter().map(|line| tolerant_key(line)).collect();
+    let text_lines: Vec<&str> = text.lines().collect();
+    if old_lines.len() > text_lines.len() {
+        return FuzzyReplace::NotFound;
+    }
+    let mut matches: Vec<usize> = Vec::new();
+    for start in 0..=(text_lines.len() - old_lines.len()) {
+        if text_lines[start..start + old_lines.len()]
+            .iter()
+            .map(|line| tolerant_key(line))
+            .eq(old_keys.iter().map(|key| key.as_str()))
+        {
+            matches.push(start);
+        }
+    }
+    if matches.len() != 1 {
+        return if matches.is_empty() {
+            FuzzyReplace::NotFound
+        } else {
+            FuzzyReplace::Ambiguous(matches.len())
+        };
+    }
+    let start = matches[0];
+    let end = start + old_lines.len();
+    let separator = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let replacement = pattern_lines(new).join(separator);
+    let mut lines: Vec<&str> = text_lines[..start].to_vec();
+    lines.extend(replacement.lines());
+    lines.extend(text_lines[end..].iter().copied());
+    let mut updated = lines.join(separator);
+    if text.ends_with('\n') {
+        updated.push_str(separator);
+    }
+    FuzzyReplace::Replaced(updated)
+}
+
+/// The pattern's lines without blank boundary lines; interior lines keep
+/// their content (comparison keys are made by `tolerant_key` later).
+fn pattern_lines(pattern: &str) -> Vec<&str> {
+    let mut lines: Vec<&str> = pattern.lines().collect();
+    while lines.first().is_some_and(|line| line.trim().is_empty()) {
+        lines.remove(0);
+    }
+    while lines.last().is_some_and(|line| line.trim().is_empty()) {
+        lines.pop();
+    }
+    lines
+}
+
+/// The comparison key for a line: line endings and trailing whitespace are
+/// ignored, leading indentation is preserved.
+fn tolerant_key(line: &str) -> String {
+    line.trim_end().replace('\r', "")
 }
 
 fn walk_builder(base: &Path) -> ignore::WalkBuilder {
@@ -544,5 +633,45 @@ mod tests {
             normalize_pattern(Path::new("C:\\repo"), "crates\\*.rs"),
             "crates/*.rs"
         );
+    }
+
+    #[test]
+    fn fuzzy_edit_matches_across_line_endings_and_trailing_whitespace() {
+        let text = "fn a() {\r\n    let x = 1;   \r\n}\r\n";
+        let old = "fn a() {\n    let x = 1;\n}";
+        match fuzzy_replace(text, old, "fn a() {\n    let x = 2;\n}") {
+            FuzzyReplace::Replaced(updated) => {
+                assert_eq!(updated, "fn a() {\r\n    let x = 2;\r\n}\r\n");
+            }
+            other => panic!("expected a replacement, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn fuzzy_edit_rejects_ambiguous_matches() {
+        let text = "x = 1\ny = 2\nx = 1\n";
+        match fuzzy_replace(text, "x = 1", "x = 3") {
+            FuzzyReplace::Ambiguous(count) => assert_eq!(count, 2),
+            other => panic!("expected ambiguity, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn fuzzy_edit_not_found_reports_missing_pattern() {
+        assert!(matches!(
+            fuzzy_replace("a\nb\n", "c", "d"),
+            FuzzyReplace::NotFound
+        ));
+    }
+
+    #[test]
+    fn fuzzy_edit_keeps_leading_indentation() {
+        let text = "    one\n        two\n    three\n";
+        match fuzzy_replace(text, "        two", "        five") {
+            FuzzyReplace::Replaced(updated) => {
+                assert_eq!(updated, "    one\n        five\n    three\n");
+            }
+            other => panic!("expected a replacement, got {other:?}"),
+        }
     }
 }

@@ -333,5 +333,11 @@
   "Zair: open settings": "Zair：打开设置",
   "Zair: start a new chat": "Zair：开始新对话",
   "Zair: stop the agent": "Zair：停止智能体",
-  "An OpenAI-compatible API address, e.g. https://api.example.com — a missing /v1 prefix is detected automatically": "OpenAI 兼容的 API 地址，例如 https://api.example.com；漏填 /v1 前缀会自动探测"
+  "The API address, e.g. https://api.example.com — the version prefix is detected automatically": "API 地址，例如 https://api.example.com；版本前缀会自动探测",
+  "Anthropic Messages": "Anthropic 消息格式（Claude 协议）",
+  "Temperature": "温度",
+  "Max output tokens": "最大输出 token 数",
+  "The context window must be a positive whole number": "上下文窗口必须是正整数",
+  "Temperature must be a number between 0 and 2": "温度必须是 0 到 2 之间的数字",
+  "Max output tokens must be a positive whole number": "最大输出 token 数必须是正整数"
 }
