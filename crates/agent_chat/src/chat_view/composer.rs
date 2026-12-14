@@ -273,30 +273,40 @@ impl ChatView {
             .for_harness(harness);
         let muted = cx.theme().colors().text_muted;
         let hover = ink(0.10, cx);
-        div()
-            .id("agent-permission-chip")
-            .h(px(32.))
-            .px(px(MODEL_CHIP_PADDING))
-            .flex_none()
-            .min_w_0()
-            .max_w(px(160.))
-            .flex()
-            .items_center()
-            .rounded(px(10.))
-            .cursor_pointer()
-            .hover(move |style| style.bg(hover))
-            .tooltip(Tooltip::text(t!("Permission mode (shift-tab to cycle)")))
-            .on_click(cx.listener(|this, _, window, cx| {
-                this.cycle_permission_mode(&CyclePermissionMode, window, cx);
-            }))
-            .child(
-                div()
+        let session = self.session.clone();
+        PopoverMenu::new(SharedString::from(format!(
+            "agent-permission-menu-{}",
+            cx.entity_id()
+        )))
+        .trigger(
+            Chip::new(
+                "agent-permission-chip",
+                10.,
+                h_flex()
+                    .h(px(32.))
+                    .max_w(px(160.))
                     .min_w_0()
-                    .truncate()
+                    .px(px(MODEL_CHIP_PADDING))
                     .text_size(ui(12.))
                     .text_color(permission_color(current, muted, cx))
-                    .child(view::permission_label(current, harness)),
+                    .child(
+                        div()
+                            .min_w_0()
+                            .truncate()
+                            .child(view::permission_label(current, harness)),
+                    ),
             )
+            .shrinkable()
+            .hover_background(hover)
+            .tooltip(t!("Permission")),
+        )
+        .menu(move |_, cx| {
+            let session = session.clone();
+            Some(cx.new(|cx| PermissionMenu::new(session, cx)))
+        })
+        .anchor(Anchor::BottomLeft)
+        .attach(Anchor::TopLeft)
+        .offset(point(px(0.), px(-6.)))
     }
 
     /// Inserts a completion token at the caret so the existing completion menu takes over.

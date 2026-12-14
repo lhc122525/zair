@@ -4,13 +4,13 @@ use crate::{
     chat_style::{accent, hairline, ink, mix, popover_card, selected_row, ui},
     session::{AgentSession, AgentStore, ChatListPrefs, RunSettings},
 };
-use agent_harness::{Model, ModelOption, PermissionMode, ReasoningLevel, view};
+use agent_harness::{HarnessId, Model, ModelOption, PermissionMode, ReasoningLevel, view};
 use editor::Editor;
 use gpui::{
-    AnyElement, App, Background, Bounds, BoxShadow, Context, Corners, DismissEvent, DispatchPhase,
-    Div, ElementId, Entity, EventEmitter, FocusHandle, Focusable, FontWeight, Hsla, IntoElement,
-    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Render,
-    SharedString, Stateful, Styled, Subscription, Svg, TextStyleRefinement,
+    AnyElement, App, Background, Bounds, BoxShadow, ClickEvent, Context, Corners, DismissEvent,
+    DispatchPhase, Div, ElementId, Entity, EventEmitter, FocusHandle, Focusable, FontWeight, Hsla,
+    IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels,
+    Render, SharedString, Stateful, Styled, Subscription, Svg, TextStyleRefinement,
     Transformation, Window, canvas, div, hsla, linear_color_stop, linear_gradient, point, px,
     radians, relative, rgb, size, svg,
 };
@@ -147,6 +147,41 @@ fn selected_ring(cx: &App) -> Vec<BoxShadow> {
         spread_radius: px(1.),
         inset: true,
     }]
+}
+
+fn permission_row(
+    mode: PermissionMode,
+    harness: HarnessId,
+    selected: bool,
+    on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Stateful<Div> {
+    let colors = cx.theme().colors();
+    menu_row(SharedString::from(format!("permission-{mode:?}")), cx)
+        .when(selected, |this| {
+            this.bg(selected_row(cx)).shadow(selected_ring(cx))
+        })
+        .child(
+            v_flex()
+                .flex_1()
+                .min_w_0()
+                .gap(px(1.))
+                .child(
+                    div()
+                        .text_color(permission_color(mode, colors.text, cx))
+                        .child(view::permission_label(mode, harness)),
+                )
+                .child(
+                    div()
+                        .text_size(ui(11.5))
+                        .text_color(colors.text_muted)
+                        .child(view::permission_description(mode, harness)),
+                ),
+        )
+        .when(selected, |this| {
+            this.child(glyph(IconName::AgentCheck, 12., colors.text_muted))
+        })
+        .on_click(move |event, window, cx| on_click(event, window, cx))
 }
 
 fn empty_list_note(copy: SharedString, cx: &App) -> AnyElement {
@@ -599,39 +634,14 @@ impl ModelPicker {
         current: PermissionMode,
         cx: &Context<Self>,
     ) -> impl IntoElement {
-        let colors = cx.theme().colors();
         let harness = kind.harness_id();
-        let wash = selected_row(cx);
-        let ring = selected_ring(cx);
         let rows = PermissionMode::choices(harness).iter().map(|&mode| {
-            let selected = mode == current;
-            menu_row(
-                SharedString::from(format!("picker-permission-{mode:?}")),
-                cx,
-            )
-            .when(selected, |this| this.bg(wash).shadow(ring.clone()))
-            .child(
-                v_flex()
-                    .flex_1()
-                    .min_w_0()
-                    .gap(px(1.))
-                    .child(
-                        div()
-                            .text_color(permission_color(mode, colors.text, cx))
-                            .child(view::permission_label(mode, harness)),
-                    )
-                    .child(
-                        div()
-                            .text_size(ui(11.5))
-                            .text_color(colors.text_muted)
-                            .child(view::permission_description(mode, harness)),
-                    ),
-            )
-            .when(selected, |this| {
-                this.child(glyph(IconName::AgentCheck, 12., colors.text_muted))
-            })
-            .on_click(
+            permission_row(
+                mode,
+                harness,
+                mode == current,
                 cx.listener(move |this, _, window, cx| this.pick_permission(mode, window, cx)),
+                cx,
             )
         });
         v_flex()
@@ -1648,6 +1658,75 @@ impl Render for ModelPicker {
                 }
             })
             .into_any_element()
+    }
+}
+
+/// Compact popup listing every permission mode the current harness offers,
+/// closing as soon as one is picked.
+pub(crate) struct PermissionMenu {
+    session: Entity<AgentSession>,
+    focus_handle: FocusHandle,
+    _subscription: Subscription,
+}
+
+impl PermissionMenu {
+    pub(crate) fn new(session: Entity<AgentSession>, cx: &mut Context<Self>) -> Self {
+        let subscription = cx.observe(&session, |_, _, cx| cx.notify());
+        Self {
+            session,
+            focus_handle: cx.focus_handle(),
+            _subscription: subscription,
+        }
+    }
+
+    fn pick(&mut self, mode: PermissionMode, cx: &mut Context<Self>) {
+        self.session.update(cx, |session, cx| {
+            session.update_settings(|settings| settings.permission = mode, cx)
+        });
+        cx.emit(DismissEvent);
+    }
+}
+
+impl EventEmitter<DismissEvent> for PermissionMenu {}
+
+impl Focusable for PermissionMenu {
+    fn focus_handle(&self, _: &App) -> FocusHandle {
+        self.focus_handle.clone()
+    }
+}
+
+impl Render for PermissionMenu {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let harness = self.session.read(cx).kind().harness_id();
+        let current = self
+            .session
+            .read(cx)
+            .settings()
+            .permission
+            .for_harness(harness);
+        let rows = PermissionMode::choices(harness).iter().map(|&mode| {
+            permission_row(
+                mode,
+                harness,
+                mode == current,
+                cx.listener(move |this, _, _, cx| this.pick(mode, cx)),
+                cx,
+            )
+        });
+        popover_card(cx)
+            .key_context("menu")
+            .track_focus(&self.focus_handle)
+            .on_action(cx.listener(|_, _: &menu::Cancel, _, cx| cx.emit(DismissEvent)))
+            .on_mouse_down_out(cx.listener(|_, _, _, cx| cx.emit(DismissEvent)))
+            .w(px(COMPACT_WIDTH))
+            .child(crate::usage_rings::menu_heading(&t!("Permissions"), cx))
+            .child(
+                v_flex()
+                    .px(px(CARD_INSET))
+                    .pb(px(CARD_INSET))
+                    .gap(px(MENU_GAP))
+                    .children(rows),
+            )
     }
 }
 

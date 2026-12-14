@@ -23,7 +23,7 @@ use crate::{
         mix, page, text_faint, ui, wash, working_animation,
     },
     commit_message,
-    model_picker::{ModelPicker, Selection, agent_icon, permission_color},
+    model_picker::{ModelPicker, PermissionMenu, Selection, agent_icon, permission_color},
     session::{AgentSession, AgentStore, Entry, PendingQuestion, Prompt, ToolEntry, ToolStatus},
     slash_commands::{CommandToken, app_command_for_text},
     usage_rings::{ContextCard, UsageCard, context_chip, usage_chip},
