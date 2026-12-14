@@ -36,6 +36,9 @@ fn missing_agent_message(agent: HarnessId) -> i18n::SharedString {
         HarnessId::Custom => i18n::t!(
             "No custom model is configured yet. Add one from the new chat menu to talk to any OpenAI-compatible API."
         ),
+        HarnessId::CustomAcp => i18n::t!(
+            "This agent's command isn't on PATH. Open the agent registry and set its command to a full path."
+        ),
     }
 }
 
@@ -393,7 +396,10 @@ pub(crate) fn crash_message(
     }
 }
 
-pub use acp::{AcpAgent, AcpHarness};
+pub use acp::{
+    ACP_PRESETS, ACP_AGENTS_FILE, AcpAgent, AcpAgentSpec, AcpAgentsConfig, AcpHarness, AcpPreset,
+    CustomAcpAgent, acp_agents_path, load_acp_agents, save_acp_agents,
+};
 pub use claude::ClaudeHarness;
 pub use codex::CodexHarness;
 pub use custom::{CustomHarness, CustomModelConfig, CustomModelsConfig};

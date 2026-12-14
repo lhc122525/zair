@@ -53,6 +53,7 @@ impl SkillSource {
 
 pub(crate) struct SkillsModal {
     kind: AgentKind,
+    custom_agent_id: Option<String>,
     cwd: PathBuf,
     store: Entity<AgentStore>,
     workspace: WeakEntity<Workspace>,
@@ -69,6 +70,7 @@ pub(crate) struct SkillsModal {
 impl SkillsModal {
     pub(crate) fn open(
         kind: AgentKind,
+        custom_agent_id: Option<String>,
         cwd: PathBuf,
         store: Entity<AgentStore>,
         workspace: WeakEntity<Workspace>,
@@ -87,6 +89,7 @@ impl SkillsModal {
                 workspace.toggle_modal(window, cx, |window, cx| {
                     Self::new(
                         kind,
+                        custom_agent_id,
                         cwd,
                         store.clone(),
                         workspace_handle.clone(),
@@ -102,6 +105,7 @@ impl SkillsModal {
 
     fn new(
         kind: AgentKind,
+        custom_agent_id: Option<String>,
         cwd: PathBuf,
         store: Entity<AgentStore>,
         workspace: WeakEntity<Workspace>,
@@ -113,6 +117,7 @@ impl SkillsModal {
         cx.observe(&store, |_, _, cx| cx.notify()).detach();
         let mut modal = Self {
             kind,
+            custom_agent_id,
             cwd,
             store,
             workspace,
@@ -131,13 +136,16 @@ impl SkillsModal {
 
     fn ensure_loaded(&mut self, cx: &mut Context<Self>) {
         let kind = self.kind;
+        let custom = self.custom_agent_id.clone();
         let cwd = self.cwd.clone();
         let loaded = self.store.update(cx, |store, _| {
             if kind == AgentKind::Claude {
-                store.commands(kind, &cwd).is_some_and(|catalog| catalog.loaded)
+                store
+                    .commands(kind, custom.as_deref(), &cwd)
+                    .is_some_and(|catalog| catalog.loaded)
             } else {
                 store
-                    .skills(kind, &cwd)
+                    .skills(kind, custom.as_deref(), &cwd)
                     .is_some_and(|catalog: &SkillCatalog| catalog.loaded)
             }
         });
@@ -148,33 +156,36 @@ impl SkillsModal {
 
     fn refresh_catalog(&mut self, cx: &mut Context<Self>) {
         let kind = self.kind;
+        let custom = self.custom_agent_id.clone();
         let cwd = self.cwd.clone();
         self.store.update(cx, |store, cx| {
             if kind == AgentKind::Claude {
-                store.refresh_commands(kind, cwd, cx);
+                store.refresh_commands(kind, custom.as_deref(), cwd, cx);
             } else {
-                store.refresh_skills(kind, cwd, cx);
+                store.refresh_skills(kind, custom.as_deref(), cwd, cx);
             }
         });
     }
 
     fn is_loading(&self, cx: &App) -> bool {
         let store = self.store.read(cx);
+        let custom = self.custom_agent_id.as_deref();
         if self.kind == AgentKind::Claude {
             store
-                .commands(self.kind, &self.cwd)
+                .commands(self.kind, custom, &self.cwd)
                 .is_some_and(|catalog| catalog.is_loading())
         } else {
             store
-                .skills(self.kind, &self.cwd)
+                .skills(self.kind, custom, &self.cwd)
                 .is_some_and(|catalog: &SkillCatalog| catalog.is_loading())
         }
     }
 
     fn skill_rows(&self, cx: &App) -> Vec<SkillRow> {
         let store = self.store.read(cx);
+        let custom = self.custom_agent_id.as_deref();
         if self.kind == AgentKind::Claude {
-            let Some(catalog) = store.commands(self.kind, &self.cwd) else {
+            let Some(catalog) = store.commands(self.kind, custom, &self.cwd) else {
                 return Vec::new();
             };
             catalog
@@ -215,7 +226,7 @@ impl SkillsModal {
                 })
                 .collect()
         } else {
-            let Some(catalog) = store.skills(self.kind, &self.cwd) else {
+            let Some(catalog) = store.skills(self.kind, custom, &self.cwd) else {
                 return Vec::new();
             };
             catalog

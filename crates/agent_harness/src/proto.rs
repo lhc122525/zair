@@ -8,6 +8,7 @@ pub enum HarnessId {
     Opencode,
     Antigravity,
     Custom,
+    CustomAcp,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -63,7 +64,8 @@ impl PermissionMode {
                 Self::ApproveForMe,
                 Self::FullAccess,
             ],
-            HarnessId::Opencode | HarnessId::Antigravity | HarnessId::Custom => {
+            HarnessId::Opencode | HarnessId::Antigravity | HarnessId::Custom
+            | HarnessId::CustomAcp => {
                 &[Self::Ask, Self::AcceptEdits, Self::Auto, Self::FullAccess]
             }
         }

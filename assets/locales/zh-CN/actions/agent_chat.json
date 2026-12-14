@@ -55,6 +55,10 @@
     "name": "新建 OpenCode 对话",
     "description": "开始新的 OpenCode 对话。"
   },
+  "agent_chat::OpenAgentRegistry": {
+    "name": "打开 Agent 注册表",
+    "description": "添加或编辑新建对话菜单里的 ACP agent。"
+  },
   "agent_chat::RecallNextPrompt": {
     "name": "回溯下一条消息",
     "description": "调出你发送的下一条消息，到头时恢复正在编辑的草稿。"

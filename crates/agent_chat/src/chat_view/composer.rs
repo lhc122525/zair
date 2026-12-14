@@ -43,15 +43,23 @@ impl ChatView {
         let session = self.session.read(cx);
         let kind = session.kind();
         let settings = session.settings();
-        let selection = Selection::resolve(self.store.read(cx).models(kind), settings);
+        let custom_agent_id = session.metadata().custom_agent_id.clone();
+        let selection = Selection::resolve(
+            self.store
+                .read(cx)
+                .models(kind, custom_agent_id.as_deref()),
+            settings,
+        );
         let model_label = selection.model_label(settings, kind);
         let effort = selection.reasoning.map(view::reasoning_label);
         let fast = selection.fast_on();
         let colors = cx.theme().colors();
         let brand = match kind {
-            AgentKind::Codex | AgentKind::Opencode | AgentKind::Antigravity | AgentKind::Custom => {
-                agent_icon(kind).color(Color::Muted)
-            }
+            AgentKind::Codex
+            | AgentKind::Opencode
+            | AgentKind::Antigravity
+            | AgentKind::Custom
+            | AgentKind::CustomAcp => agent_icon(kind).color(Color::Muted),
             AgentKind::Claude => agent_icon(kind),
         }
         .size(icon_size_px(16., window));
@@ -220,9 +228,11 @@ impl ChatView {
                                 let this = this.clone();
                                 move |window, cx| {
                                     this.update(cx, |chat, cx| {
-                                        let (kind, cwd) = chat.session_kind_and_cwd(cx);
+                                        let (kind, custom_agent_id, cwd) =
+                                            chat.session_kind_and_cwd(cx);
                                         crate::skills_modal::SkillsModal::open(
                                             kind,
+                                            custom_agent_id,
                                             cwd,
                                             chat.store.clone(),
                                             chat.workspace.clone(),
@@ -241,7 +251,7 @@ impl ChatView {
                                 let this = this.clone();
                                 move |window, cx| {
                                     this.update(cx, |chat, cx| {
-                                        let (kind, cwd) = chat.session_kind_and_cwd(cx);
+                                        let (kind, _, cwd) = chat.session_kind_and_cwd(cx);
                                         crate::mcp_modal::McpModal::open(
                                             kind,
                                             cwd,

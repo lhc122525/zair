@@ -1,6 +1,8 @@
 use crate::{
     AgentChatSettings, AgentKind, MoveChatToPanel, MoveChatToTab, ToggleChatPanel,
-    agent_panel::{AgentPanel, agent_chat_enabled, create_session, store_for},
+    agent_panel::{
+        AgentPanel, agent_chat_enabled, create_custom_session, create_session, store_for,
+    },
     chat_style::hairline,
     chat_view::ChatView,
     session::{AgentSession, AgentStore},
@@ -435,7 +437,17 @@ pub(crate) fn new_chat_in_panel(
     window: &mut Window,
     cx: &mut Context<Workspace>,
 ) {
-    let Some(session) = create_session(workspace, kind, cx) else {
+    new_chat_in_panel_for(workspace, kind, None, window, cx)
+}
+
+pub(crate) fn new_chat_in_panel_for(
+    workspace: &mut Workspace,
+    kind: AgentKind,
+    custom_agent_id: Option<String>,
+    window: &mut Window,
+    cx: &mut Context<Workspace>,
+) {
+    let Some(session) = create_custom_session(workspace, kind, custom_agent_id, cx) else {
         return;
     };
     let store = store_for(workspace, cx);
@@ -476,6 +488,7 @@ fn new_chat_menu(workspace: WeakEntity<Workspace>) -> impl IntoElement {
         .menu(move |window, cx| {
             let workspace = workspace.clone();
             let agents = AgentChatSettings::get_global(cx).agents().to_vec();
+            let custom_agents = agent_harness::load_acp_agents().agents;
             Some(ContextMenu::build(window, cx, move |menu, _, _| {
                 let menu = agents.into_iter().fold(menu, |menu, kind| {
                     let workspace = workspace.clone();
@@ -487,15 +500,48 @@ fn new_chat_menu(workspace: WeakEntity<Workspace>) -> impl IntoElement {
                             .log_err();
                     })
                 });
-                menu.separator().entry(t!("Configure Custom Models…"), None, {
-                    move |window, cx| {
-                        workspace
-                            .update(cx, |workspace, cx| {
-                                crate::custom_model_modal::toggle(workspace, window, cx)
-                            })
-                            .log_err();
-                    }
-                })
+                let menu = custom_agents.into_iter().fold(menu, |menu, agent| {
+                    let workspace = workspace.clone();
+                    let id = agent.id.clone();
+                    menu.entry(
+                        SharedString::from(crate::agent_registry_modal::entry_label(&agent)),
+                        None,
+                        move |window, cx| {
+                            let id = id.clone();
+                            workspace
+                                .update(cx, |workspace, cx| {
+                                    new_chat_in_panel_for(
+                                        workspace,
+                                        AgentKind::CustomAcp,
+                                        Some(id),
+                                        window,
+                                        cx,
+                                    )
+                                })
+                                .log_err();
+                        },
+                    )
+                });
+                menu.separator()
+                    .entry(t!("Configure Custom Models…"), None, {
+                        let workspace = workspace.clone();
+                        move |window, cx| {
+                            workspace
+                                .update(cx, |workspace, cx| {
+                                    crate::custom_model_modal::toggle(workspace, window, cx)
+                                })
+                                .log_err();
+                        }
+                    })
+                    .entry(t!("Add More Agents…"), None, {
+                        move |window, cx| {
+                            workspace
+                                .update(cx, |workspace, cx| {
+                                    crate::agent_registry_modal::toggle(workspace, window, cx)
+                                })
+                                .log_err();
+                        }
+                    })
             }))
         })
 }

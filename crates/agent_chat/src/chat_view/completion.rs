@@ -191,14 +191,22 @@ fn mention_item(path: PathBuf, is_dir: bool, cwd: &Path) -> MentionItem {
 }
 
 impl ChatView {
-    pub(super) fn session_kind_and_cwd(&self, cx: &App) -> (AgentKind, PathBuf) {
+    pub(super) fn session_kind_and_cwd(&self, cx: &App) -> (AgentKind, Option<String>, PathBuf) {
         let session = self.session.read(cx);
-        (session.kind(), session.metadata().cwd.clone())
+        let metadata = session.metadata();
+        (
+            session.kind(),
+            metadata.custom_agent_id.clone(),
+            metadata.cwd.clone(),
+        )
     }
 
     pub(super) fn command_items(&self, cx: &App) -> Vec<CommandItem> {
-        let (kind, cwd) = self.session_kind_and_cwd(cx);
-        let catalog = self.store.read(cx).commands(kind, &cwd);
+        let (kind, custom_agent_id, cwd) = self.session_kind_and_cwd(cx);
+        let catalog = self
+            .store
+            .read(cx)
+            .commands(kind, custom_agent_id.as_deref(), &cwd);
         command_items(catalog.map_or(&[], |catalog| catalog.commands.as_slice()))
     }
 
@@ -244,7 +252,7 @@ impl ChatView {
     /// MCP servers are offered in the `/` menu as `mcp:<name>`, so typing
     /// `/mcp` lists every configured server like the `$` menu lists skills.
     fn mcp_rows(&self, query: &str, cx: &App) -> Vec<Row> {
-        let (_, cwd) = self.session_kind_and_cwd(cx);
+        let (_, _, cwd) = self.session_kind_and_cwd(cx);
         let query = query.to_lowercase();
         let mut ranked: Vec<(usize, agent_harness::mcp::McpServer)> =
             agent_harness::mcp::list_servers(&cwd)
@@ -270,10 +278,11 @@ impl ChatView {
     }
 
     /// Claude Code reports its skills as slash commands.
-    pub(super) fn available_skills(&self, cx: &App) -> (Vec<agent_harness::Skill>, bool) {        let (kind, cwd) = self.session_kind_and_cwd(cx);
+    pub(super) fn available_skills(&self, cx: &App) -> (Vec<agent_harness::Skill>, bool) {
+        let (kind, custom_agent_id, cwd) = self.session_kind_and_cwd(cx);
         let store = self.store.read(cx);
         if kind == AgentKind::Claude {
-            let Some(catalog) = store.commands(kind, &cwd) else {
+            let Some(catalog) = store.commands(kind, custom_agent_id.as_deref(), &cwd) else {
                 return (Vec::new(), false);
             };
             let skills = catalog
@@ -290,7 +299,7 @@ impl ChatView {
             return (skills, catalog.loaded);
         }
         store
-            .skills(kind, &cwd)
+            .skills(kind, custom_agent_id.as_deref(), &cwd)
             .map_or((Vec::new(), false), |catalog| {
                 (catalog.skills.clone(), catalog.loaded)
             })
@@ -344,13 +353,17 @@ impl ChatView {
                 changed
             }
             _ => {
-                let (agent, cwd) = self.session_kind_and_cwd(cx);
+                let (agent, custom_agent_id, cwd) = self.session_kind_and_cwd(cx);
                 self.store.update(cx, |store, cx| match kind {
-                    TokenKind::Command => store.refresh_commands(agent, cwd, cx),
-                    TokenKind::Skill if agent == AgentKind::Claude => {
-                        store.refresh_commands(agent, cwd, cx)
+                    TokenKind::Command => {
+                        store.refresh_commands(agent, custom_agent_id.as_deref(), cwd, cx)
                     }
-                    TokenKind::Skill => store.refresh_skills(agent, cwd, cx),
+                    TokenKind::Skill if agent == AgentKind::Claude => {
+                        store.refresh_commands(agent, custom_agent_id.as_deref(), cwd, cx)
+                    }
+                    TokenKind::Skill => {
+                        store.refresh_skills(agent, custom_agent_id.as_deref(), cwd, cx)
+                    }
                     TokenKind::Mention => {}
                 });
                 self.command_menu = Some(CompletionMenu {
@@ -750,6 +763,9 @@ impl ChatView {
                 AgentKind::Opencode => window.dispatch_action(Box::new(NewOpencodeChat), cx),
                 AgentKind::Antigravity => window.dispatch_action(Box::new(NewAntigravityChat), cx),
                 AgentKind::Custom => window.dispatch_action(Box::new(NewCustomChat), cx),
+                AgentKind::CustomAcp => {
+                    window.dispatch_action(Box::new(crate::OpenAgentRegistry), cx)
+                }
             },
             AppCommand::Resume => window.dispatch_action(Box::new(ToggleFocus), cx),
             AppCommand::Stop => self.session.update(cx, |session, cx| session.stop(cx)),
@@ -811,11 +827,11 @@ impl ChatView {
             return div().into_any_element();
         };
         let colors = cx.theme().colors();
-        let (kind, cwd) = self.session_kind_and_cwd(cx);
+        let (kind, custom_agent_id, cwd) = self.session_kind_and_cwd(cx);
         let store = self.store.read(cx);
         let (loading, error, empty_message) = match menu.kind {
             TokenKind::Command => {
-                let catalog = store.commands(kind, &cwd);
+                let catalog = store.commands(kind, custom_agent_id.as_deref(), &cwd);
                 let looking_for_mcp = menu.token.query.to_lowercase().starts_with("mcp")
                     && agent_harness::mcp::list_servers(&cwd).is_empty();
                 let empty_message = if looking_for_mcp {

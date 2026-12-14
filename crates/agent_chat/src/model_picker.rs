@@ -63,7 +63,7 @@ pub(crate) fn agent_icon(kind: AgentKind) -> Icon {
         AgentKind::Codex => Icon::new(IconName::AgentCodex),
         AgentKind::Opencode => Icon::new(IconName::AgentOpencode),
         AgentKind::Antigravity => Icon::new(IconName::AgentAntigravity),
-        AgentKind::Custom => Icon::new(IconName::AgentCustom),
+        AgentKind::Custom | AgentKind::CustomAcp => Icon::new(IconName::AgentCustom),
     }
 }
 
@@ -73,16 +73,18 @@ fn agent_icon_name(kind: AgentKind) -> IconName {
         AgentKind::Codex => IconName::AgentCodex,
         AgentKind::Opencode => IconName::AgentOpencode,
         AgentKind::Antigravity => IconName::AgentAntigravity,
-        AgentKind::Custom => IconName::AgentCustom,
+        AgentKind::Custom | AgentKind::CustomAcp => IconName::AgentCustom,
     }
 }
 
 fn brand_tint(kind: AgentKind) -> Option<Hsla> {
     match kind {
         AgentKind::Claude => Some(rgb(CLAUDE_BRAND).into()),
-        AgentKind::Codex | AgentKind::Opencode | AgentKind::Antigravity | AgentKind::Custom => {
-            None
-        }
+        AgentKind::Codex
+        | AgentKind::Opencode
+        | AgentKind::Antigravity
+        | AgentKind::Custom
+        | AgentKind::CustomAcp => None,
     }
 }
 
@@ -518,7 +520,10 @@ impl ModelPicker {
             editor
         });
         let kind = session.read(cx).kind();
-        store.update(cx, |store, cx| store.ensure_models(kind, cx));
+        let custom_agent_id = session.read(cx).metadata().custom_agent_id.clone();
+        store.update(cx, |store, cx| {
+            store.ensure_models(kind, custom_agent_id.as_deref(), cx)
+        });
         let focus_handle = cx.focus_handle();
         let subscriptions = vec![
             cx.observe(&session, |_, _, cx| cx.notify()),
@@ -1617,10 +1622,12 @@ impl Render for ModelPicker {
         let session = self.session.read(cx);
         let kind = session.kind();
         let settings = session.settings().clone();
-        let models = self
-            .store
-            .read(cx)
-            .picker_models(kind, settings.model.as_deref());
+        let custom_agent_id = session.metadata().custom_agent_id.clone();
+        let models = self.store.read(cx).picker_models(
+            kind,
+            custom_agent_id.as_deref(),
+            settings.model.as_deref(),
+        );
         let selection = Selection::resolve(&models, &settings);
         let full = AgentChatSettings::get_global(cx).model_picker == AgentChatModelPickerLayout::Full;
         let card = popover_card(cx)

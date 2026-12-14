@@ -277,7 +277,8 @@ pub fn permission_label(mode: crate::PermissionMode, harness: crate::HarnessId) 
             crate::HarnessId::Codex
             | crate::HarnessId::Opencode
             | crate::HarnessId::Antigravity
-            | crate::HarnessId::Custom => t!("Full access"),
+            | crate::HarnessId::Custom
+            | crate::HarnessId::CustomAcp => t!("Full access"),
         },
     }
 }
@@ -305,13 +306,18 @@ pub fn permission_description(
         (PermissionMode::Auto, HarnessId::Custom) => {
             t!("Edits files freely, asks before commands")
         }
+        (PermissionMode::Auto, HarnessId::CustomAcp) => {
+            t!("Every permission request from this agent asks you first")
+        }
         (PermissionMode::DontAsk, _) => t!("Never asks, denies anything not already allowed"),
         (PermissionMode::ReadOnly, _) => t!("Reads files, asks before changing anything"),
         (PermissionMode::ApproveForMe, _) => t!("An automatic reviewer answers approval requests"),
         (PermissionMode::FullAccess, HarnessId::ClaudeCode) => t!("Skips every permission check"),
         (PermissionMode::FullAccess, HarnessId::Codex) => t!("No sandbox and no approval requests"),
         (PermissionMode::FullAccess, HarnessId::Opencode | HarnessId::Antigravity)
-        | (PermissionMode::FullAccess, HarnessId::Custom) => t!("Never asks for permission"),
+        | (PermissionMode::FullAccess, HarnessId::Custom | HarnessId::CustomAcp) => {
+            t!("Never asks for permission")
+        }
     }
 }
 

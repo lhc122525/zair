@@ -71,7 +71,12 @@ impl Settings for AgentChatSettings {
         .map(|(kind, _)| kind)
         .collect();
         if agents.is_empty() {
-            agents = AgentKind::ALL.to_vec();
+            // Registry agents need a configured entry, so the fallback stays the static five.
+            agents = AgentKind::ALL
+                .iter()
+                .copied()
+                .filter(|kind| *kind != AgentKind::CustomAcp)
+                .collect();
         }
         Self {
             enabled: content.enabled.unwrap_or(true),
@@ -201,7 +206,7 @@ impl AgentKind {
             AgentKind::Codex => AgentChatAgent::Codex,
             AgentKind::Opencode => AgentChatAgent::Opencode,
             AgentKind::Antigravity => AgentChatAgent::Antigravity,
-            AgentKind::Custom => AgentChatAgent::Custom,
+            AgentKind::Custom | AgentKind::CustomAcp => AgentChatAgent::Custom,
         }
     }
 }

@@ -46,7 +46,8 @@ impl UsageRequest {
         let mut usage = match harness {
             HarnessId::ClaudeCode => claude_usage_windows(body),
             HarnessId::Codex => codex_usage_snapshot(body),
-            HarnessId::Opencode | HarnessId::Antigravity | HarnessId::Custom => None,
+            HarnessId::Opencode | HarnessId::Antigravity | HarnessId::Custom
+            | HarnessId::CustomAcp => None,
         }?;
         if usage.plan_label.is_none() {
             usage.plan_label = self.plan_label.clone();
@@ -70,7 +71,9 @@ pub async fn usage_request(harness: HarnessId) -> Result<UsageRequest, String> {
         }
         HarnessId::Opencode => Err(i18n::translate(OPENCODE_NO_USAGE).to_string()),
         HarnessId::Antigravity => Err(i18n::translate(ANTIGRAVITY_NO_USAGE).to_string()),
-        HarnessId::Custom => Err(i18n::translate(CUSTOM_NO_USAGE).to_string()),
+        HarnessId::Custom | HarnessId::CustomAcp => {
+            Err(i18n::translate(CUSTOM_NO_USAGE).to_string())
+        }
     }
 }
 

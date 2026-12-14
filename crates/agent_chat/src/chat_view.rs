@@ -459,11 +459,12 @@ impl ChatView {
 
     fn start_lookups(&mut self, cx: &mut Context<Self>) {
         let kind = self.session.read(cx).kind();
+        let custom_agent_id = self.session.read(cx).metadata().custom_agent_id.clone();
         let check_update = std::mem::take(&mut self.update_check_due);
         let store = self.store.clone();
         cx.defer(move |cx| {
             store.update(cx, |store, cx| {
-                store.ensure_models(kind, cx);
+                store.ensure_models(kind, custom_agent_id.as_deref(), cx);
                 store.refresh_plan_usage(kind, false, cx);
                 if check_update {
                     store.update_agent_if_due(kind, cx);
@@ -6367,7 +6368,7 @@ mod tests {
         run_until(cx, |cx| {
             store.read_with(cx, |store, _| {
                 store
-                    .commands(AgentKind::Claude, directory.path())
+                    .commands(AgentKind::Claude, None, directory.path())
                     .is_some_and(|catalog| catalog.loaded)
             })
         });
@@ -6417,7 +6418,7 @@ mod tests {
         run_until(cx, |cx| {
             store.read_with(cx, |store, _| {
                 store
-                    .commands(AgentKind::Claude, directory.path())
+                    .commands(AgentKind::Claude, None, directory.path())
                     .is_some_and(|catalog| catalog.loaded)
             })
         });

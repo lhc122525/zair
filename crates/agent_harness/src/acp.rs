@@ -10,6 +10,7 @@ use futures::future::BoxFuture;
 use futures::stream::{BoxStream, FuturesUnordered};
 use futures::{FutureExt as _, StreamExt as _};
 use i18n::t;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tokio::io::AsyncBufReadExt;
 use tokio::sync::mpsc;
@@ -47,17 +48,221 @@ pub struct AcpAgent {
     pub reasoning_levels: &'static [ReasoningLevel],
 }
 
-impl AcpAgent {
-    fn mode(&self, permission: PermissionMode) -> Option<&'static str> {
-        self.modes
-            .iter()
-            .find(|(mode, _)| *mode == permission)
-            .map(|(_, id)| *id)
+/// An ACP agent either ships as a static preset (`AcpAgent`) or is defined at
+/// runtime by the user (an `AcpAgentsConfig` entry); this owned shape serves both.
+#[derive(Clone, Debug)]
+pub struct AcpAgentSpec {
+    pub id: HarnessId,
+    pub name: String,
+    pub program: String,
+    pub args: Vec<String>,
+    pub env: Vec<(String, String)>,
+    pub executable_env: Option<String>,
+    pub install_paths: Vec<PathBuf>,
+    pub searched: String,
+    pub update_args: &'static [&'static str],
+    pub modes: Vec<(PermissionMode, String)>,
+    pub steers_mid_turn: bool,
+    pub sign_in_hint: &'static str,
+    pub command_output: fn(&str) -> &str,
+    pub reasoning_levels: &'static [ReasoningLevel],
+}
+
+impl From<&'static AcpAgent> for AcpAgentSpec {
+    fn from(agent: &'static AcpAgent) -> Self {
+        Self {
+            id: agent.id,
+            name: agent.name.to_owned(),
+            program: agent.program.to_owned(),
+            args: agent.args.iter().map(|arg| (*arg).to_owned()).collect(),
+            env: Vec::new(),
+            executable_env: Some(agent.executable_env.to_owned()),
+            install_paths: (agent.install_paths)(),
+            searched: agent.searched.to_owned(),
+            update_args: agent.update_args,
+            modes: agent
+                .modes
+                .iter()
+                .map(|(mode, id)| (*mode, (*id).to_owned()))
+                .collect(),
+            steers_mid_turn: agent.steers_mid_turn,
+            sign_in_hint: agent.sign_in_hint,
+            command_output: agent.command_output,
+            reasoning_levels: agent.reasoning_levels,
+        }
     }
 }
 
+impl AcpAgentSpec {
+    fn mode(&self, permission: PermissionMode) -> Option<&str> {
+        self.modes
+            .iter()
+            .find(|(mode, _)| *mode == permission)
+            .map(|(_, id)| id.as_str())
+    }
+}
+
+fn passthrough_output(text: &str) -> &str {
+    text
+}
+
+pub const ACP_AGENTS_FILE: &str = "acp-agents.json";
+
+/// A well-known ACP agent shown in the registry, ready to be added as a
+/// `CustomAcpAgent`. Launch commands follow the official registry at
+/// <https://agentclientprotocol.com/get-started/registry>.
+pub struct AcpPreset {
+    pub name: &'static str,
+    pub program: &'static str,
+    pub args: &'static [&'static str],
+    /// `n!` install hint, shown when the command isn't found on PATH.
+    pub install_hint: &'static str,
+    /// `n!` one-line description.
+    pub note: &'static str,
+}
+
+pub const ACP_PRESETS: &[AcpPreset] = &[
+    AcpPreset {
+        name: "Gemini CLI",
+        program: "gemini",
+        args: &["--acp"],
+        install_hint: i18n::n!("Install it with `npm install -g @google/gemini-cli`"),
+        note: i18n::n!("Google's official CLI for Gemini"),
+    },
+    AcpPreset {
+        name: "Kimi Code",
+        program: "kimi-code",
+        args: &["acp"],
+        install_hint: i18n::n!("Install it with `npm install -g @moonshot-ai/kimi-code`"),
+        note: i18n::n!("Moonshot AI's next-gen coding agent"),
+    },
+    AcpPreset {
+        name: "Qwen Code",
+        program: "qwen",
+        args: &["--acp"],
+        install_hint: i18n::n!("Install it with `npm install -g @qwen-code/qwen-code`"),
+        note: i18n::n!("Alibaba's Qwen coding assistant"),
+    },
+    AcpPreset {
+        name: "GitHub Copilot CLI",
+        program: "copilot",
+        args: &["--acp"],
+        install_hint: i18n::n!("Install it with `npm install -g @github/copilot`"),
+        note: i18n::n!("GitHub Copilot in the terminal"),
+    },
+    AcpPreset {
+        name: "GLM Agent",
+        program: "glm-acp-agent",
+        args: &[],
+        install_hint: i18n::n!("Install it with `npm install -g glm-acp-agent`"),
+        note: i18n::n!("ACP agent for Zhipu AI's GLM coding models"),
+    },
+];
+
+/// A user-defined ACP agent from the registry. Each entry becomes an
+/// `AcpAgentSpec` and spawns its command over stdio exactly like a preset.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct CustomAcpAgent {
+    pub id: String,
+    pub name: String,
+    pub command: String,
+    pub args: Vec<String>,
+}
+
+impl Default for CustomAcpAgent {
+    fn default() -> Self {
+        Self {
+            id: uuid::Uuid::new_v4().to_string(),
+            name: String::new(),
+            command: String::new(),
+            args: Vec::new(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct AcpAgentsConfig {
+    pub agents: Vec<CustomAcpAgent>,
+}
+
+pub fn acp_agents_path() -> PathBuf {
+    paths::data_dir().join(ACP_AGENTS_FILE)
+}
+
+pub fn load_acp_agents() -> AcpAgentsConfig {
+    match std::fs::read(acp_agents_path()) {
+        Ok(bytes) => serde_json::from_slice(&bytes).unwrap_or_else(|error| {
+            log::warn!("couldn't parse {}: {error}", acp_agents_path().display());
+            AcpAgentsConfig::default()
+        }),
+        Err(_) => AcpAgentsConfig::default(),
+    }
+}
+
+pub fn save_acp_agents(config: &AcpAgentsConfig) -> Result<(), String> {
+    let bytes = serde_json::to_vec_pretty(config)
+        .map_err(|error| format!("Couldn't serialize ACP agents: {error}"))?;
+    crate::accounts::write_file_atomic(&acp_agents_path(), &bytes, true)
+}
+
+impl CustomAcpAgent {
+    pub fn from_preset(preset: &AcpPreset) -> Self {
+        Self {
+            id: uuid::Uuid::new_v4().to_string(),
+            name: preset.name.to_owned(),
+            command: preset.program.to_owned(),
+            args: preset.args.iter().map(|arg| (*arg).to_owned()).collect(),
+        }
+    }
+
+    /// Whether this entry was added from `preset` (matched by command and args).
+    pub fn is_preset(&self, preset: &AcpPreset) -> bool {
+        self.command.trim() == preset.program && self.args.len() == preset.args.len()
+            && self
+                .args
+                .iter()
+                .zip(preset.args)
+                .all(|(arg, preset_arg)| arg == preset_arg)
+    }
+
+    /// `command` is a plain executable name unless it points at a file, so
+    /// pasting an absolute path skips the PATH search.
+    pub fn spec(&self) -> AcpAgentSpec {
+        let command = self.command.trim();
+        let searched = i18n::t!(
+            "searched PATH; set the command to a full path if it isn't on it"
+        )
+        .to_string();
+        AcpAgentSpec {
+            id: HarnessId::CustomAcp,
+            name: if self.name.trim().is_empty() {
+                command.to_owned()
+            } else {
+                self.name.trim().to_owned()
+            },
+            program: command.to_owned(),
+            args: self.args.clone(),
+            env: Vec::new(),
+            executable_env: None,
+            install_paths: Vec::new(),
+            searched,
+            update_args: &[],
+            modes: Vec::new(),
+            steers_mid_turn: true,
+            sign_in_hint: SIGN_IN_HINT,
+            command_output: passthrough_output,
+            reasoning_levels: &[],
+        }
+    }
+}
+
+const SIGN_IN_HINT: &str =
+    i18n::n!("This agent isn't signed in. Run its command in a terminal to sign in, then try again.");
+
 pub struct AcpHarness {
-    agent: &'static AcpAgent,
+    spec: AcpAgentSpec,
     models_cache: crate::catalog::Catalog,
     executable: Option<PathBuf>,
     interrupt_grace: Duration,
@@ -74,8 +279,12 @@ struct Connection {
 
 impl AcpHarness {
     pub fn new(agent: &'static AcpAgent) -> Self {
+        Self::from_spec(AcpAgentSpec::from(agent))
+    }
+
+    pub fn from_spec(spec: AcpAgentSpec) -> Self {
         Self {
-            agent,
+            spec,
             models_cache: crate::catalog::Catalog::default(),
             executable: None,
             interrupt_grace: Duration::from_secs(2),
@@ -99,13 +308,22 @@ impl AcpHarness {
         if let Some(path) = &self.executable {
             return crate::executable::validate_native_override(path);
         }
-        if let Some(path) =
-            std::env::var_os(self.agent.executable_env).filter(|path| !path.is_empty())
+        if let Some(path) = self
+            .spec
+            .executable_env
+            .as_deref()
+            .and_then(|name| std::env::var_os(name))
+            .filter(|path| !path.is_empty())
         {
             return crate::executable::validate_native_override(&PathBuf::from(path));
         }
-        crate::executable::find_on_paths(self.agent.program, (self.agent.install_paths)())
-            .ok_or_else(|| HarnessError::agent_missing(self.agent.id, self.agent.searched))
+        if self.spec.program.contains(['/', '\\']) {
+            return crate::executable::validate_native_override(&PathBuf::from(
+                self.spec.program.as_str(),
+            ));
+        }
+        crate::executable::find_on_paths(&self.spec.program, self.spec.install_paths.clone())
+            .ok_or_else(|| HarnessError::agent_missing(self.spec.id, &self.spec.searched))
     }
 
     fn current_model_context(&self) -> Result<crate::ModelContext, HarnessError> {
@@ -115,7 +333,13 @@ impl AcpHarness {
     async fn connect(&self, cwd: &Path) -> Result<Connection, HarnessError> {
         let exe = self.resolve_executable()?;
         let mut cmd = crate::process::command(&exe);
-        cmd.args(self.agent.args);
+        cmd.args(&self.spec.args);
+        cmd.envs(
+            self.spec
+                .env
+                .iter()
+                .map(|(name, value)| (name.as_str(), value.as_str())),
+        );
         cmd.current_dir(cwd);
         crate::compose_child_path(&mut cmd, &exe);
         cmd.stdin(Stdio::piped())
@@ -133,13 +357,13 @@ impl AcpHarness {
             shutdown_child(&mut child, self.kill_grace).await;
             return Err(HarnessError::Protocol(format!(
                 "{} has no stdio",
-                self.agent.program
+                self.spec.program
             )));
         };
         let stderr_tail = crate::StderrTail::default();
         let stderr_read = child.stderr.take().map(|stderr| {
             let tail = stderr_tail.clone();
-            let agent = self.agent.name;
+            let agent = self.spec.name.clone();
             tokio::spawn(async move {
                 let mut lines = tokio::io::BufReader::new(stderr).lines();
                 while let Ok(Some(line)) = lines.next_line().await {
@@ -184,14 +408,14 @@ impl AcpHarness {
         let kill_grace = self.kill_grace;
         tokio::spawn(async move { shutdown_child(&mut child, kill_grace).await });
         match result {
-            Ok(inner) => inner.map_err(|error| signed_out(self.agent, error)),
+            Ok(inner) => inner.map_err(|error| signed_out(&self.spec, error)),
             Err(_) => Err(HarnessError::Protocol(timeout_message.into())),
         }
     }
 
     async fn discover_models(&self) -> Result<Vec<Model>, HarnessError> {
         let cwd = crate::executable::scratch_dir();
-        let agent = self.agent;
+        let agent = &self.spec;
         self.probe(
             None,
             PROBE_TIMEOUT,
@@ -266,7 +490,7 @@ fn needs_sign_in(error: &HarnessError) -> bool {
         if message.contains("(code -32000)") || message.contains("Authentication required"))
 }
 
-fn sign_in_message(agent: &AcpAgent, error: &HarnessError) -> String {
+fn sign_in_message(agent: &AcpAgentSpec, error: &HarnessError) -> String {
     if needs_sign_in(error) {
         i18n::translate(agent.sign_in_hint).to_string()
     } else {
@@ -274,7 +498,7 @@ fn sign_in_message(agent: &AcpAgent, error: &HarnessError) -> String {
     }
 }
 
-fn signed_out(agent: &AcpAgent, error: HarnessError) -> HarnessError {
+fn signed_out(agent: &AcpAgentSpec, error: HarnessError) -> HarnessError {
     if needs_sign_in(&error) {
         HarnessError::Protocol(sign_in_message(agent, &error))
     } else {
@@ -282,7 +506,7 @@ fn signed_out(agent: &AcpAgent, error: HarnessError) -> HarnessError {
     }
 }
 
-fn session_id(agent: &AcpAgent, result: &Value) -> Result<String, HarnessError> {
+fn session_id(agent: &AcpAgentSpec, result: &Value) -> Result<String, HarnessError> {
     result
         .get("sessionId")
         .and_then(Value::as_str)
@@ -568,23 +792,23 @@ fn thought_level(level: ReasoningLevel) -> &'static str {
 #[async_trait]
 impl Harness for AcpHarness {
     fn id(&self) -> HarnessId {
-        self.agent.id
+        self.spec.id
     }
     fn display_name(&self) -> &str {
-        self.agent.name
+        &self.spec.name
     }
     fn supports_steering(&self) -> bool {
         true
     }
     fn steering_mode(&self) -> SteeringMode {
-        if self.agent.steers_mid_turn {
+        if self.spec.steers_mid_turn {
             SteeringMode::StepBoundary
         } else {
             SteeringMode::TurnBoundary
         }
     }
     fn reasoning_levels(&self) -> &[ReasoningLevel] {
-        self.agent.reasoning_levels
+        self.spec.reasoning_levels
     }
     fn stops_turn_in_place(&self) -> bool {
         true
@@ -605,7 +829,7 @@ impl Harness for AcpHarness {
         self.resolve_executable().ok()
     }
     fn update_args(&self) -> &'static [&'static str] {
-        self.agent.update_args
+        self.spec.update_args
     }
     fn model_context(&self) -> Result<Option<crate::ModelContext>, HarnessError> {
         self.current_model_context().map(Some)
@@ -630,7 +854,7 @@ impl Harness for AcpHarness {
 
     /// Agents may list their commands a moment after the session opens.
     async fn commands(&self, cwd: &Path) -> Result<Vec<SlashCommand>, HarnessError> {
-        let agent = self.agent;
+        let agent = &self.spec;
         self.probe(
             Some(cwd),
             PROBE_TIMEOUT,
@@ -720,7 +944,7 @@ impl Harness for AcpHarness {
         cwd: &Path,
         session_id: &str,
     ) -> Result<Vec<AgentEvent>, HarnessError> {
-        let command_output = self.agent.command_output;
+        let command_output = self.spec.command_output;
         self.probe(
             Some(cwd),
             Duration::from_secs(60),
@@ -751,7 +975,7 @@ impl Harness for AcpHarness {
     ) -> Result<BoxStream<'static, Result<AgentEvent, HarnessError>>, HarnessError> {
         if request.fork.is_some() && request.resume.is_none() {
             return Err(HarnessError::Protocol(
-                t!("{agent} can't copy a chat.", agent = self.agent.name).to_string(),
+                t!("{agent} can't copy a chat.", agent = self.spec.name).to_string(),
             ));
         }
         // Agents save every session in its folder, and one-off runs mustn't show up as saved chats.
@@ -763,7 +987,7 @@ impl Harness for AcpHarness {
         let connection = self.connect(&cwd).await?;
         let (event_tx, event_rx) = mpsc::channel::<Result<AgentEvent, HarnessError>>(256);
         tokio::spawn(run_session(Session {
-            agent: self.agent,
+            agent: self.spec.clone(),
             cwd,
             connection,
             event_tx,
@@ -780,7 +1004,7 @@ impl Harness for AcpHarness {
 }
 
 struct Session {
-    agent: &'static AcpAgent,
+    agent: AcpAgentSpec,
     cwd: PathBuf,
     connection: Connection,
     event_tx: mpsc::Sender<Result<AgentEvent, HarnessError>>,
@@ -807,7 +1031,7 @@ struct Opened {
 }
 
 async fn open_session(
-    agent: &AcpAgent,
+    agent: &AcpAgentSpec,
     client: &RpcClient,
     incoming: &mut mpsc::Receiver<Incoming>,
     request: &RunRequest,
@@ -934,11 +1158,11 @@ fn send_prompt(
 }
 
 fn stop_status(
-    agent: &AcpAgent,
+    agent: &AcpAgentSpec,
     result: &Value,
     interrupted: bool,
 ) -> (DoneStatus, Option<String>) {
-    let agent = agent.name;
+    let agent = agent.name.as_str();
     match result.get("stopReason").and_then(Value::as_str) {
         _ if interrupted => (DoneStatus::Interrupted, None),
         Some("cancelled") => (DoneStatus::Interrupted, None),
@@ -1007,8 +1231,8 @@ async fn run_session(session: Session) {
     let mut permission_open = true;
 
     let opened = tokio::select! {
-        opened = open_session(agent, &client, &mut incoming, &request, &cwd) => {
-            opened.map_err(|error| signed_out(agent, error))
+        opened = open_session(&agent, &client, &mut incoming, &request, &cwd) => {
+            opened.map_err(|error| signed_out(&agent, error))
         }
         _ = interrupt.cancelled() => {
             send_final(&event_tx, AgentEvent::Done {
@@ -1161,7 +1385,7 @@ async fn run_session(session: Session) {
                 Some(Incoming::Request { id, method, params }) => {
                     if method == "session/request_permission" {
                         answer_permission(
-                            agent,
+                            &agent,
                             &client,
                             id,
                             &params,
@@ -1170,7 +1394,7 @@ async fn run_session(session: Session) {
                             &unanswered,
                         );
                     } else {
-                        tracing::debug!(target: "agent_harness::acp", agent = agent.name, "unhandled server request: {method}");
+                        tracing::debug!(target: "agent_harness::acp", agent = agent.name.as_str(), "unhandled server request: {method}");
                         client.respond_error(&id, -32601, &format!("unsupported method: {method}"));
                     }
                 }
@@ -1185,9 +1409,9 @@ async fn run_session(session: Session) {
                 running = false;
                 let cancelled = interrupted || stopping;
                 let (status, error) = match &result {
-                    Ok(result) => stop_status(agent, result, cancelled),
+                    Ok(result) => stop_status(&agent, result, cancelled),
                     Err(_) if cancelled => (DoneStatus::Interrupted, None),
-                    Err(error) => (DoneStatus::Errored, Some(sign_in_message(agent, error))),
+                    Err(error) => (DoneStatus::Errored, Some(sign_in_message(&agent, error))),
                 };
                 if let Some(usage) = result.as_ref().ok().and_then(usage_event)
                     && !send(&event_tx, usage).await
@@ -1289,7 +1513,7 @@ async fn run_session(session: Session) {
                     {
                         config.assume(MODE, mode);
                         let change = client.request_now(method, params);
-                        let agent = agent.name;
+                        let agent = agent.name.clone();
                         tokio::spawn(async move {
                             if let Err(error) = change.await {
                                 tracing::warn!(target: "agent_harness::acp", agent, "changing the mode failed: {error}");
@@ -1332,7 +1556,7 @@ async fn run_session(session: Session) {
             {
                 tracing::debug!(target: "agent_harness::acp", agent = agent.name, "stderr still open after exit");
             }
-            error = Some(crate::crash_message(agent.name, exit, &stderr_tail));
+            error = Some(crate::crash_message(&agent.name, exit, &stderr_tail));
         }
         send_final(
             &event_tx,
@@ -1393,9 +1617,9 @@ fn permission_choices(params: &Value) -> PermissionChoices {
     }
 }
 
-fn permission_question(agent: &AcpAgent, params: &Value) -> UserInputQuestion {
+fn permission_question(agent: &AcpAgentSpec, params: &Value) -> UserInputQuestion {
     let tool = params.get("toolCall").unwrap_or(&Value::Null);
-    let agent = agent.name;
+    let agent = agent.name.as_str();
     let question = match normalize::tool_call(tool) {
         crate::ToolCall::Exec { command } if !command.is_empty() => t!(
             "{agent} wants to run `{command}`. Allow it?",
@@ -1441,7 +1665,7 @@ fn selected(option_id: &str) -> Value {
 
 /// Every request needs a reply, or the turn waits on it forever.
 fn answer_permission(
-    agent: &AcpAgent,
+    agent: &AcpAgentSpec,
     client: &RpcClient,
     id: Value,
     params: &Value,
@@ -1485,7 +1709,9 @@ fn answer_permission(
 mod tests {
     use super::*;
 
-    const AGENT: &AcpAgent = &crate::antigravity::ANTIGRAVITY;
+    fn agent() -> AcpAgentSpec {
+        AcpAgentSpec::from(&crate::antigravity::ANTIGRAVITY)
+    }
 
     #[test]
     fn permission_questions_are_allow_or_deny_mapped_to_the_agents_options() {
@@ -1500,7 +1726,7 @@ mod tests {
                 { "optionId": "deny", "name": "Deny", "kind": "reject_once" },
             ],
         });
-        let question = permission_question(AGENT, &params);
+        let question = permission_question(&agent(), &params);
         assert_eq!(question.options, ["Allow", "Deny"]);
         assert_eq!(question.header, crate::claude::PERMISSION_HEADER);
         assert!(question.question.starts_with("Antigravity "));
@@ -1521,8 +1747,9 @@ mod tests {
 
     #[test]
     fn stop_reasons_map_to_done_statuses() {
+        let agent = agent();
         let status = |reason: &str, interrupted| {
-            stop_status(AGENT, &json!({ "stopReason": reason }), interrupted).0
+            stop_status(&agent, &json!({ "stopReason": reason }), interrupted).0
         };
         assert_eq!(status("end_turn", false), DoneStatus::Completed);
         assert_eq!(status("cancelled", false), DoneStatus::Interrupted);
@@ -1616,14 +1843,48 @@ mod tests {
     #[test]
     fn sign_in_errors_use_the_agents_hint() {
         let error = signed_out(
-            AGENT,
+            &agent(),
             HarnessError::Protocol("session/new: Authentication required (code -32000)".into()),
         );
         assert!(error.to_string().contains("agy"));
-        let other = signed_out(AGENT, HarnessError::Protocol("session/new: busy".into()));
+        let other = signed_out(&agent(), HarnessError::Protocol("session/new: busy".into()));
         assert_eq!(
             other.to_string(),
             HarnessError::Protocol("session/new: busy".into()).to_string()
         );
+    }
+
+    #[test]
+    fn custom_agent_configs_become_specs() {
+        let config = CustomAcpAgent {
+            id: "one".into(),
+            name: "My Gateway".into(),
+            command: " C:\\tools\\agent-cli.exe ".into(),
+            args: vec!["--acp".into()],
+        };
+        let spec = config.spec();
+        assert_eq!(spec.id, HarnessId::CustomAcp);
+        assert_eq!(spec.name, "My Gateway");
+        assert_eq!(spec.program, "C:\\tools\\agent-cli.exe");
+        assert_eq!(spec.args, ["--acp"]);
+        assert!(spec.modes.is_empty());
+        assert_eq!((spec.command_output)("hi"), "hi");
+    }
+
+    #[test]
+    fn custom_agent_configs_round_trip_through_json() {
+        let config = AcpAgentsConfig {
+            agents: vec![CustomAcpAgent {
+                id: "one".into(),
+                name: "Gemini".into(),
+                command: "gemini".into(),
+                args: vec!["--experimental-acp".into()],
+            }],
+        };
+        let bytes = serde_json::to_vec(&config).unwrap();
+        let parsed: AcpAgentsConfig = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(parsed, config);
+        let empty: AcpAgentsConfig = serde_json::from_slice(b"{}").unwrap();
+        assert!(empty.agents.is_empty());
     }
 }

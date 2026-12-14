@@ -252,5 +252,19 @@
   "X-High": "超高",
   "Every attempted path returned 404: {urls}": "所有尝试的路径都返回了 404：{urls}。请求地址会按填写的原样拼接 /chat/completions 使用——请从服务商的 API 文档复制 /chat/completions 前面的地址前缀",
   "old_string wasn't found in the file, even after ignoring whitespace differences; read it again and copy exactly": "old_string 在文件里找不到（忽略空白差异后也没有）；请重新读取文件并原样复制",
-  "old_string matched {matches} locations after ignoring whitespace differences; include more surrounding lines to make it unique": "忽略空白差异后 old_string 匹配了 {matches} 处；请多带上一些上下文行使其唯一"
+  "old_string matched {matches} locations after ignoring whitespace differences; include more surrounding lines to make it unique": "忽略空白差异后 old_string 匹配了 {matches} 处；请多带上一些上下文行使其唯一",
+  "This agent isn't signed in. Run its command in a terminal to sign in, then try again.": "此 agent 尚未登录。请在终端运行它的命令完成登录后重试。",
+  "This agent's command isn't on PATH. Open the agent registry and set its command to a full path.": "该 agent 的命令不在 PATH 中。请打开 agent 注册表，把命令改为完整路径。",
+  "Every permission request from this agent asks you first": "此 agent 的每个权限请求都会先询问你",
+  "searched PATH; set the command to a full path if it isn't on it": "已搜索 PATH；若不在其中，请把命令设置为完整路径",
+  "Install it with `npm install -g @google/gemini-cli`": "请先用 `npm install -g @google/gemini-cli` 安装",
+  "Google's official CLI for Gemini": "Google 官方的 Gemini 命令行",
+  "Install it with `npm install -g @moonshot-ai/kimi-code`": "请先用 `npm install -g @moonshot-ai/kimi-code` 安装",
+  "Moonshot AI's next-gen coding agent": "月之暗面的新一代编程智能体",
+  "Install it with `npm install -g @qwen-code/qwen-code`": "请先用 `npm install -g @qwen-code/qwen-code` 安装",
+  "Alibaba's Qwen coding assistant": "阿里的 Qwen 编程助手",
+  "Install it with `npm install -g @github/copilot`": "请先用 `npm install -g @github/copilot` 安装",
+  "GitHub Copilot in the terminal": "终端里的 GitHub Copilot",
+  "Install it with `npm install -g glm-acp-agent`": "请先用 `npm install -g glm-acp-agent` 安装",
+  "ACP agent for Zhipu AI's GLM coding models": "对接智谱 GLM 编程模型的 ACP agent"
 }

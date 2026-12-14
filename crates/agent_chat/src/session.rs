@@ -1,8 +1,8 @@
 use agent_harness::{
-    AcpHarness, AgentEvent, CancellationToken, ClaudeHarness, CodexHarness, CustomHarness,
-    DoneStatus, ExternalSession, Harness, HarnessId, Model, OpencodeHarness, PermissionMode,
-    ReasoningLevel, RunControls, RunRequest, SkillRef, SlashCommand, Steer, SteerMessage, ToolCall,
-    TurnSettings, UserInputAnswer, UserInputQuestion, usage::PlanUsage,
+    AcpHarness, AgentEvent, CancellationToken, ClaudeHarness, CodexHarness, CustomAcpAgent,
+    CustomHarness, DoneStatus, ExternalSession, Harness, HarnessId, Model, OpencodeHarness,
+    PermissionMode, ReasoningLevel, RunControls, RunRequest, SkillRef, SlashCommand, Steer,
+    SteerMessage, ToolCall, TurnSettings, UserInputAnswer, UserInputQuestion, usage::PlanUsage,
 };
 use anyhow::{Context as _, Result};
 use collections::{HashMap, HashSet};
@@ -206,10 +206,11 @@ impl AgentKind {
             AgentKind::Opencode => HarnessId::Opencode,
             AgentKind::Antigravity => HarnessId::Antigravity,
             AgentKind::Custom => HarnessId::Custom,
+            AgentKind::CustomAcp => HarnessId::CustomAcp,
         }
     }
 
-    fn new_harness(self) -> Arc<dyn Harness> {
+    fn new_harness(self, custom_agent_id: Option<&str>) -> Arc<dyn Harness> {
         match self {
             AgentKind::Claude => Arc::new(ClaudeHarness::new()),
             AgentKind::Codex => Arc::new(CodexHarness::new()),
@@ -218,6 +219,19 @@ impl AgentKind {
                 Arc::new(AcpHarness::new(&agent_harness::antigravity::ANTIGRAVITY))
             }
             AgentKind::Custom => Arc::new(CustomHarness::new()),
+            AgentKind::CustomAcp => {
+                let config = agent_harness::load_acp_agents();
+                let spec = custom_agent_id
+                    .and_then(|id| {
+                        config
+                            .agents
+                            .iter()
+                            .find(|agent| agent.id == id)
+                            .map(|agent| agent.spec())
+                    })
+                    .unwrap_or_else(|| CustomAcpAgent::default().spec());
+                Arc::new(AcpHarness::from_spec(spec))
+            }
         }
     }
 }
@@ -286,6 +300,9 @@ pub struct SessionMetadata {
     /// so the code can be rolled back to the state at any conversation node.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub checkpoints: Vec<TurnCheckpoint>,
+    /// The registry entry this chat runs, when `kind` is `CustomAcp`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_agent_id: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -329,6 +346,7 @@ impl SessionMetadata {
             branch: None,
             dropped_prompt: None,
             checkpoints: Vec::new(),
+            custom_agent_id: None,
         }
     }
 
@@ -1943,6 +1961,7 @@ impl AgentSession {
             && !matches!(
                 self.kind(),
                 AgentKind::Claude | AgentKind::Antigravity | AgentKind::Custom
+                    | AgentKind::CustomAcp
             )
         {
             let notice = i18n::format(
@@ -3036,13 +3055,13 @@ pub struct AgentStore {
     released: HashMap<String, WeakEntity<AgentSession>>,
     idle_watch: Option<Task<()>>,
     languages: Arc<LanguageRegistry>,
-    harnesses: HashMap<AgentKind, Arc<dyn Harness>>,
-    catalogs: HashMap<AgentKind, ModelCatalog>,
+    harnesses: HashMap<(AgentKind, Option<String>), Arc<dyn Harness>>,
+    catalogs: HashMap<(AgentKind, Option<String>), ModelCatalog>,
     unlisted_models: HashMap<AgentKind, Vec<String>>,
     defaults: HashMap<AgentKind, RunSettings>,
     plan_usage: HashMap<AgentKind, PlanUsageState>,
-    commands: HashMap<(AgentKind, PathBuf), CommandCatalog>,
-    skills: HashMap<(AgentKind, PathBuf), SkillCatalog>,
+    commands: HashMap<(AgentKind, Option<String>, PathBuf), CommandCatalog>,
+    skills: HashMap<(AgentKind, Option<String>, PathBuf), SkillCatalog>,
     accounts: HashMap<AgentKind, AccountsState>,
     list_prefs: ChatListPrefs,
     save_list_prefs_task: Task<()>,
@@ -3532,18 +3551,40 @@ impl AgentStore {
     }
 
     pub(crate) fn harness(&mut self, kind: AgentKind) -> Arc<dyn Harness> {
+        self.harness_for(kind, None)
+    }
+
+    /// `custom_agent_id` picks the registry entry a `CustomAcp` harness runs;
+    /// other kinds ignore it.
+    pub(crate) fn harness_for(
+        &mut self,
+        kind: AgentKind,
+        custom_agent_id: Option<&str>,
+    ) -> Arc<dyn Harness> {
+        let key = (kind, custom_agent_id.map(str::to_owned));
+        if let Some(harness) = self.harnesses.get(&key) {
+            return harness.clone();
+        }
+        let harness = kind.new_harness(custom_agent_id);
+        self.harnesses.insert(key, harness.clone());
+        harness
+    }
+
+    /// Registry edits swap the command a cached `CustomAcp` harness spawns, so they start fresh.
+    /// Open pickers re-discover the models on their next open.
+    pub fn refresh_custom_agents(&mut self, _cx: &mut Context<Self>) {
         self.harnesses
-            .entry(kind)
-            .or_insert_with(|| kind.new_harness())
-            .clone()
+            .retain(|(kind, _), _| *kind != AgentKind::CustomAcp);
+        self.catalogs
+            .retain(|(kind, _), _| *kind != AgentKind::CustomAcp);
     }
 
     pub fn languages(&self) -> &Arc<LanguageRegistry> {
         &self.languages
     }
 
-    pub fn models(&self, kind: AgentKind) -> &[Model] {
-        match self.catalogs.get(&kind) {
+    pub fn models(&self, kind: AgentKind, custom_agent_id: Option<&str>) -> &[Model] {
+        match self.catalogs.get(&(kind, custom_agent_id.map(str::to_owned))) {
             Some(catalog) if !catalog.models.is_empty() => &catalog.models,
             Some(catalog) => &catalog.fallback,
             None => &[],
@@ -3551,8 +3592,13 @@ impl AgentStore {
     }
 
     /// The catalog plus models chats used that it doesn't list, so a switch away can be undone.
-    pub fn picker_models(&self, kind: AgentKind, selected: Option<&str>) -> Vec<Model> {
-        let mut models = self.models(kind).to_vec();
+    pub fn picker_models(
+        &self,
+        kind: AgentKind,
+        custom_agent_id: Option<&str>,
+        selected: Option<&str>,
+    ) -> Vec<Model> {
+        let mut models = self.models(kind, custom_agent_id).to_vec();
         let remembered = self.unlisted_models.get(&kind).into_iter().flatten();
         for id in selected.into_iter().chain(remembered.map(String::as_str)) {
             if agent_harness::view::selected_catalog_model(&models, Some(id)).is_none() {
@@ -3569,7 +3615,8 @@ impl AgentStore {
     }
 
     pub fn remember_unlisted_model(&mut self, kind: AgentKind, id: &str) {
-        if agent_harness::view::selected_catalog_model(self.models(kind), Some(id)).is_some() {
+        if agent_harness::view::selected_catalog_model(self.models(kind, None), Some(id)).is_some()
+        {
             return;
         }
         let remembered = self.unlisted_models.entry(kind).or_default();
@@ -3578,9 +3625,13 @@ impl AgentStore {
         }
     }
 
-    pub(crate) fn discovered_models(&self, kind: AgentKind) -> Option<&[Model]> {
+    pub(crate) fn discovered_models(
+        &self,
+        kind: AgentKind,
+        custom_agent_id: Option<&str>,
+    ) -> Option<&[Model]> {
         self.catalogs
-            .get(&kind)
+            .get(&(kind, custom_agent_id.map(str::to_owned)))
             .filter(|catalog| catalog.loaded)
             .map(|catalog| catalog.models.as_slice())
     }
@@ -3588,18 +3639,24 @@ impl AgentStore {
     /// Custom models come from a config file, so their catalog must be
     /// re-fetched after the user edits that file.
     pub fn refresh_custom_models(&mut self, cx: &mut Context<Self>) {
-        if let Some(catalog) = self.catalogs.get_mut(&AgentKind::Custom) {
+        if let Some(catalog) = self.catalogs.get_mut(&(AgentKind::Custom, None)) {
             catalog.loaded = false;
             catalog.models.clear();
             catalog._task = None;
         }
-        self.ensure_models(AgentKind::Custom, cx);
+        self.ensure_models(AgentKind::Custom, None, cx);
     }
 
-    pub fn ensure_models(&mut self, kind: AgentKind, cx: &mut Context<Self>) {
-        let harness = self.harness(kind);
+    pub fn ensure_models(
+        &mut self,
+        kind: AgentKind,
+        custom_agent_id: Option<&str>,
+        cx: &mut Context<Self>,
+    ) {
+        let harness = self.harness_for(kind, custom_agent_id);
         let env_loaded = shell_env_is_loaded(cx);
-        let catalog = self.catalogs.entry(kind).or_default();
+        let key = (kind, custom_agent_id.map(str::to_owned));
+        let catalog = self.catalogs.entry(key.clone()).or_default();
         if catalog.fallback.is_empty() && env_loaded {
             catalog.fallback = harness.fallback_models();
         }
@@ -3607,6 +3664,7 @@ impl AgentStore {
             return;
         }
         let discovery = spawn_agent_work(cx, async move { harness.models().await });
+        let task_key = key.clone();
         let task = cx.spawn(async move |this, cx| {
             let models = match discovery.await {
                 Ok(Ok(models)) => {
@@ -3628,8 +3686,10 @@ impl AgentStore {
                 }
             };
             this.update(cx, |this, cx| {
-                let fallback = this.harness(kind).fallback_models();
-                let catalog = this.catalogs.entry(kind).or_default();
+                let fallback = this
+                    .harness_for(kind, task_key.1.as_deref())
+                    .fallback_models();
+                let catalog = this.catalogs.entry(task_key).or_default();
                 catalog.fallback = fallback;
                 catalog.loaded = !models.is_empty();
                 catalog.models = models;
@@ -3638,17 +3698,29 @@ impl AgentStore {
             })
             .log_err();
         });
-        if let Some(catalog) = self.catalogs.get_mut(&kind) {
+        if let Some(catalog) = self.catalogs.get_mut(&key) {
             catalog._task = Some(task);
         }
     }
 
-    pub fn skills(&self, kind: AgentKind, cwd: &Path) -> Option<&SkillCatalog> {
-        self.skills.get(&(kind, cwd.to_path_buf()))
+    pub fn skills(
+        &self,
+        kind: AgentKind,
+        custom_agent_id: Option<&str>,
+        cwd: &Path,
+    ) -> Option<&SkillCatalog> {
+        self.skills
+            .get(&(kind, custom_agent_id.map(str::to_owned), cwd.to_path_buf()))
     }
 
-    pub fn refresh_skills(&mut self, kind: AgentKind, cwd: PathBuf, cx: &mut Context<Self>) {
-        let key = (kind, cwd.clone());
+    pub fn refresh_skills(
+        &mut self,
+        kind: AgentKind,
+        custom_agent_id: Option<&str>,
+        cwd: PathBuf,
+        cx: &mut Context<Self>,
+    ) {
+        let key = (kind, custom_agent_id.map(str::to_owned), cwd.clone());
         if self.skills.get(&key).is_some_and(|catalog| {
             catalog._task.is_some()
                 || catalog
@@ -3657,7 +3729,7 @@ impl AgentStore {
         }) {
             return;
         }
-        let harness = self.harness(kind);
+        let harness = self.harness_for(kind, custom_agent_id);
         let discovery = spawn_agent_work(cx, async move { harness.skills(&cwd).await });
         let task = cx.spawn({
             let key = key.clone();
@@ -3687,12 +3759,24 @@ impl AgentStore {
         self.skills.entry(key).or_default()._task = Some(task);
     }
 
-    pub fn commands(&self, kind: AgentKind, cwd: &Path) -> Option<&CommandCatalog> {
-        self.commands.get(&(kind, cwd.to_path_buf()))
+    pub fn commands(
+        &self,
+        kind: AgentKind,
+        custom_agent_id: Option<&str>,
+        cwd: &Path,
+    ) -> Option<&CommandCatalog> {
+        self.commands
+            .get(&(kind, custom_agent_id.map(str::to_owned), cwd.to_path_buf()))
     }
 
-    pub fn refresh_commands(&mut self, kind: AgentKind, cwd: PathBuf, cx: &mut Context<Self>) {
-        let key = (kind, cwd.clone());
+    pub fn refresh_commands(
+        &mut self,
+        kind: AgentKind,
+        custom_agent_id: Option<&str>,
+        cwd: PathBuf,
+        cx: &mut Context<Self>,
+    ) {
+        let key = (kind, custom_agent_id.map(str::to_owned), cwd.clone());
         if self.commands.get(&key).is_some_and(|catalog| {
             catalog.is_loading()
                 || catalog
@@ -3701,7 +3785,7 @@ impl AgentStore {
         }) {
             return;
         }
-        let harness = self.harness(kind);
+        let harness = self.harness_for(kind, custom_agent_id);
         let discovery = spawn_agent_work(cx, async move { harness.commands(&cwd).await });
         let task = cx.spawn({
             let key = key.clone();
@@ -3846,11 +3930,11 @@ impl AgentStore {
                 if let Some(usage) = this.plan_usage.get_mut(&kind) {
                     usage.fetched_at = None;
                 }
-                if let Some(catalog) = this.catalogs.get_mut(&kind) {
+                if let Some(catalog) = this.catalogs.get_mut(&(kind, None)) {
                     catalog.loaded = false;
                 }
                 this.refresh_plan_usage(kind, true, cx);
-                this.ensure_models(kind, cx);
+                this.ensure_models(kind, None, cx);
                 this.refresh_accounts(kind, cx);
             })
             .log_err();
@@ -4315,7 +4399,7 @@ impl AgentStore {
     ) -> Entity<AgentSession> {
         let languages = self.languages.clone();
         let directory = self.directory.clone();
-        let harness = self.harness(metadata.kind);
+        let harness = self.harness_for(metadata.kind, metadata.custom_agent_id.as_deref());
         let session = cx.new(|cx| {
             let mut session =
                 AgentSession::new(directory, harness, metadata.clone(), saved, languages, cx);
@@ -4401,12 +4485,27 @@ impl AgentStore {
         branch: Option<String>,
         cx: &mut Context<Self>,
     ) -> Entity<AgentSession> {
+        self.create_custom_session_in(kind, cwd, project_root, branch, None, cx)
+    }
+
+    /// `custom_agent_id` names the registry entry for a `CustomAcp` chat.
+    pub fn create_custom_session_in(
+        &mut self,
+        kind: AgentKind,
+        cwd: PathBuf,
+        project_root: Option<PathBuf>,
+        branch: Option<String>,
+        custom_agent_id: Option<String>,
+        cx: &mut Context<Self>,
+    ) -> Entity<AgentSession> {
         let mut metadata = SessionMetadata::new(kind, cwd, self.new_chat_settings(kind, cx));
         metadata.project_root = project_root.filter(|root| *root != metadata.cwd);
         metadata.branch = branch;
+        metadata.custom_agent_id = custom_agent_id;
         let languages = self.languages.clone();
         let directory = self.directory.clone();
-        let harness = self.harness(kind);
+        let harness =
+            self.harness_for(kind, metadata.custom_agent_id.as_deref());
         let session = cx.new(|cx| {
             AgentSession::new(
                 directory,
@@ -4462,7 +4561,8 @@ impl AgentStore {
                     anyhow::bail!("chat {} was deleted", metadata.id);
                 }
                 let languages = this.languages.clone();
-                let harness = this.harness(metadata.kind);
+                let harness =
+                    this.harness_for(metadata.kind, metadata.custom_agent_id.as_deref());
                 let pending_write = this.metadata_writes.remove(&metadata.id);
                 let session = cx.new(|cx| {
                     let mut session =
@@ -4519,7 +4619,7 @@ impl AgentStore {
 
     pub fn models_discovered(&self, kind: AgentKind) -> Option<&[Model]> {
         self.catalogs
-            .get(&kind)
+            .get(&(kind, None))
             .filter(|catalog| catalog.loaded && !catalog.models.is_empty())
             .map(|catalog| catalog.models.as_slice())
     }
@@ -4583,7 +4683,11 @@ impl AgentStore {
             }
             SessionEvent::CommandsReported(commands) => {
                 let session = session.read(cx);
-                let key = (session.kind(), session.metadata.cwd.clone());
+                let key = (
+                    session.kind(),
+                    session.metadata.custom_agent_id.clone(),
+                    session.metadata.cwd.clone(),
+                );
                 let catalog = this.commands.entry(key).or_default();
                 catalog.commands = commands.clone();
                 catalog.error = None;
@@ -5537,7 +5641,7 @@ done
     fn use_quick_stopping_claude(store: &Entity<AgentStore>, cx: &mut TestAppContext) {
         store.update(cx, |store, _| {
             store.harnesses.insert(
-                AgentKind::Claude,
+                (AgentKind::Claude, None),
                 Arc::new(
                     ClaudeHarness::new()
                         .with_executable(fake_claude())
@@ -6831,7 +6935,7 @@ done
         let ids = |selected: &str, cx: &mut TestAppContext| {
             store.read_with(cx, |store, _| {
                 store
-                    .picker_models(AgentKind::Codex, Some(selected))
+                    .picker_models(AgentKind::Codex, None, Some(selected))
                     .into_iter()
                     .map(|model| model.id)
                     .collect::<Vec<_>>()

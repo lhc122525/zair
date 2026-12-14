@@ -1,6 +1,7 @@
 use crate::{
     AgentChatSettings, AgentKind, ConfigureCustomModels, ContinueSavedChat, NewAntigravityChat,
-    NewClaudeChat, NewCodexChat, NewCustomChat, NewOpencodeChat, ToggleFocus,
+    NewClaudeChat, NewCodexChat, NewCustomChat, NewOpencodeChat, OpenAgentRegistry, ToggleFocus,
+    agent_registry_modal::entry_label,
     chat_style::{accent, ink, selected_row, text_faint, ui, wash, working_animation},
     chat_view::ChatView,
     session::{AgentSession, AgentStore, ChatListPrefs, ChatOutcome, SessionSummary},
@@ -95,6 +96,11 @@ pub fn init(cx: &mut App) {
                     crate::custom_model_modal::toggle(workspace, window, cx);
                 }
             })
+            .register_action(|workspace, _: &OpenAgentRegistry, window, cx| {
+                if agent_chat_enabled(cx) {
+                    crate::agent_registry_modal::toggle(workspace, window, cx);
+                }
+            })
             .register_action(|workspace, _: &ContinueSavedChat, window, cx| {
                 if agent_chat_enabled(cx) {
                     crate::saved_chats::toggle(workspace, window, cx);
@@ -143,7 +149,17 @@ fn new_chat(
     window: &mut Window,
     cx: &mut Context<Workspace>,
 ) {
-    if let Some(session) = create_session(workspace, kind, cx) {
+    new_chat_for(workspace, kind, None, window, cx);
+}
+
+fn new_chat_for(
+    workspace: &mut Workspace,
+    kind: AgentKind,
+    custom_agent_id: Option<String>,
+    window: &mut Window,
+    cx: &mut Context<Workspace>,
+) {
+    if let Some(session) = create_custom_session(workspace, kind, custom_agent_id, cx) {
         open_chat(workspace, session, window, cx);
     }
 }
@@ -151,6 +167,16 @@ fn new_chat(
 pub(crate) fn create_session(
     workspace: &mut Workspace,
     kind: AgentKind,
+    cx: &mut Context<Workspace>,
+) -> Option<Entity<AgentSession>> {
+    create_custom_session(workspace, kind, None, cx)
+}
+
+/// `custom_agent_id` names the registry entry for a `CustomAcp` chat.
+pub(crate) fn create_custom_session(
+    workspace: &mut Workspace,
+    kind: AgentKind,
+    custom_agent_id: Option<String>,
     cx: &mut Context<Workspace>,
 ) -> Option<Entity<AgentSession>> {
     let project = workspace.project().clone();
@@ -170,7 +196,9 @@ pub(crate) fn create_session(
         .next()
         .unwrap_or_else(|| paths::home_dir().clone());
     let store = store_for(workspace, cx);
-    Some(store.update(cx, |store, cx| store.create_session(kind, cwd, cx)))
+    Some(store.update(cx, |store, cx| {
+        store.create_custom_session_in(kind, cwd, None, None, custom_agent_id, cx)
+    }))
 }
 
 pub(crate) fn chat_view_for(
@@ -609,6 +637,7 @@ impl AgentPanel {
             .menu(move |window, cx| {
                 let workspace = workspace.clone();
                 let agents = AgentChatSettings::get_global(cx).agents().to_vec();
+                let custom_agents = agent_harness::load_acp_agents().agents;
                 Some(ContextMenu::build(window, cx, move |menu, _, _| {
                     let menu = agents.into_iter().fold(menu, |menu, kind| {
                         let workspace = workspace.clone();
@@ -630,6 +659,34 @@ impl AgentPanel {
                             },
                         )
                     });
+                    let menu = custom_agents.into_iter().fold(menu, |menu, agent| {
+                        let workspace = workspace.clone();
+                        let id = agent.id.clone();
+                        menu.entry(entry_label(&agent), None, move |window, cx| {
+                            let id = id.clone();
+                            workspace
+                                .update(cx, |workspace, cx| {
+                                    if embedded {
+                                        crate::chat_panel::new_chat_in_panel_for(
+                                            workspace,
+                                            AgentKind::CustomAcp,
+                                            Some(id),
+                                            window,
+                                            cx,
+                                        )
+                                    } else {
+                                        new_chat_for(
+                                            workspace,
+                                            AgentKind::CustomAcp,
+                                            Some(id),
+                                            window,
+                                            cx,
+                                        )
+                                    }
+                                })
+                                .log_err();
+                        })
+                    });
                     menu.separator()
                         .entry(
                             t!("Configure Custom Models…"),
@@ -640,6 +697,22 @@ impl AgentPanel {
                                     workspace
                                         .update(cx, |workspace, cx| {
                                             crate::custom_model_modal::toggle(
+                                                workspace, window, cx,
+                                            )
+                                        })
+                                        .log_err();
+                                }
+                            },
+                        )
+                        .entry(
+                            t!("Add More Agents…"),
+                            Some(OpenAgentRegistry.boxed_clone()),
+                            {
+                                let workspace = workspace.clone();
+                                move |window, cx| {
+                                    workspace
+                                        .update(cx, |workspace, cx| {
+                                            crate::agent_registry_modal::toggle(
                                                 workspace, window, cx,
                                             )
                                         })
@@ -772,14 +845,14 @@ impl AgentPanel {
         let text = colors.text;
         let hover = colors.element_hover;
         let agents = AgentChatSettings::get_global(cx).agents();
-        let only_one = agents.len() == 1;
+        let custom_agents = agent_harness::load_acp_agents().agents;
+        let only_one = agents.len() == 1 && custom_agents.is_empty();
         let embedded = self.embedded;
-        let new_chat_button = |kind: AgentKind| {
+        let new_chat_button = move |kind: AgentKind, label: SharedString, id: Option<String>| {
             let workspace = self.workspace.clone();
             h_flex()
                 .id(SharedString::from(format!(
-                    "agent-panel-empty-{}",
-                    kind.label()
+                    "agent-panel-empty-{label}"
                 )))
                 .w_full()
                 .h(px(32.))
@@ -794,14 +867,15 @@ impl AgentPanel {
                 .cursor_pointer()
                 .hover(move |style| style.bg(hover))
                 .on_click(move |_, window, cx| {
+                    let id = id.clone();
                     workspace
                         .update(cx, |workspace, cx| {
                             if embedded {
-                                crate::chat_panel::new_chat_in_panel(
-                                    workspace, kind, window, cx,
+                                crate::chat_panel::new_chat_in_panel_for(
+                                    workspace, kind, id, window, cx,
                                 )
                             } else {
-                                new_chat(workspace, kind, window, cx)
+                                new_chat_for(workspace, kind, id, window, cx)
                             }
                         })
                         .log_err();
@@ -812,9 +886,9 @@ impl AgentPanel {
                     agent_tint(kind).unwrap_or(text),
                 ))
                 .child(if only_one {
-                    t!("New {agent} chat", agent = kind.label())
+                    t!("New {agent} chat", agent = label)
                 } else {
-                    kind.label().into()
+                    label
                 })
         };
         v_flex()
@@ -845,7 +919,20 @@ impl AgentPanel {
                     .max_w(px(220.))
                     .pt(px(16.))
                     .gap(px(6.))
-                    .children(agents.iter().map(|kind| new_chat_button(*kind))),
+                    .children(agents.iter().map(|kind| {
+                        new_chat_button(
+                            *kind,
+                            SharedString::from(kind.label()),
+                            None,
+                        )
+                    }))
+                    .children(custom_agents.iter().map(|agent| {
+                        new_chat_button(
+                            AgentKind::CustomAcp,
+                            SharedString::from(entry_label(agent)),
+                            Some(agent.id.clone()),
+                        )
+                    })),
             )
     }
 
@@ -1583,16 +1670,18 @@ fn agent_logo(kind: AgentKind) -> IconName {
         AgentKind::Codex => IconName::AgentCodex,
         AgentKind::Opencode => IconName::AgentOpencode,
         AgentKind::Antigravity => IconName::AgentAntigravity,
-        AgentKind::Custom => IconName::AgentCustom,
+        AgentKind::Custom | AgentKind::CustomAcp => IconName::AgentCustom,
     }
 }
 
 fn agent_tint(kind: AgentKind) -> Option<Hsla> {
     match kind {
         AgentKind::Claude => Some(rgb(CLAUDE_BRAND).into()),
-        AgentKind::Codex | AgentKind::Opencode | AgentKind::Antigravity | AgentKind::Custom => {
-            None
-        }
+        AgentKind::Codex
+        | AgentKind::Opencode
+        | AgentKind::Antigravity
+        | AgentKind::Custom
+        | AgentKind::CustomAcp => None,
     }
 }
 
@@ -1979,6 +2068,8 @@ pub(crate) fn new_chat_action(kind: AgentKind) -> Box<dyn Action> {
         AgentKind::Opencode => Box::new(NewOpencodeChat),
         AgentKind::Antigravity => Box::new(NewAntigravityChat),
         AgentKind::Custom => Box::new(NewCustomChat),
+        // Registry agents carry their id in the menu entry, so no action fits.
+        AgentKind::CustomAcp => Box::new(OpenAgentRegistry),
     }
 }
 

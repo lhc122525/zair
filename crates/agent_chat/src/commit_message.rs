@@ -30,17 +30,18 @@ pub fn generate_commit_message(
     };
     let candidates: Vec<Candidate> = kinds
         .into_iter()
+        .filter(|kind| *kind != AgentKind::CustomAcp)
         .map(|kind| {
             let discovered_models = store
                 .read(cx)
-                .discovered_models(kind)
+                .discovered_models(kind, None)
                 .map(<[Model]>::to_vec);
             let harness = store.update(cx, |store, cx| {
                 if matches!(
                     kind,
                     AgentKind::Codex | AgentKind::Antigravity | AgentKind::Custom
                 ) {
-                    store.ensure_models(kind, cx);
+                    store.ensure_models(kind, None, cx);
                 }
                 store.harness(kind)
             });
@@ -98,7 +99,7 @@ async fn small_model(candidate: &Candidate) -> Option<String> {
                 .find(|model| model.id.contains(small))
                 .map(|model| model.id)
         }
-        AgentKind::Opencode | AgentKind::Custom => None,
+        AgentKind::Opencode | AgentKind::Custom | AgentKind::CustomAcp => None,
     }
 }
 
@@ -111,13 +112,15 @@ pub(crate) async fn run_once(
 ) -> Result<String> {
     let permission = match kind {
         AgentKind::Codex => PermissionMode::ReadOnly,
-        AgentKind::Claude | AgentKind::Opencode | AgentKind::Antigravity | AgentKind::Custom => {
-            PermissionMode::Ask
-        }
+        AgentKind::Claude
+        | AgentKind::Opencode
+        | AgentKind::Antigravity
+        | AgentKind::Custom
+        | AgentKind::CustomAcp => PermissionMode::Ask,
     };
     let reasoning = match kind {
         AgentKind::Claude | AgentKind::Codex | AgentKind::Antigravity => Some(ReasoningLevel::Low),
-        AgentKind::Opencode | AgentKind::Custom => None,
+        AgentKind::Opencode | AgentKind::Custom | AgentKind::CustomAcp => None,
     };
     let request = RunRequest {
         prompt,
@@ -234,7 +237,7 @@ pub fn commit_message_menu(
     let kinds = AgentChatSettings::get_global(cx).agents().to_vec();
     store.update(cx, |store, cx| {
         for kind in &kinds {
-            store.ensure_models(*kind, cx);
+            store.ensure_models(*kind, None, cx);
         }
     });
     ContextMenu::build(window, cx, move |mut menu, _, cx| {
@@ -259,7 +262,7 @@ pub fn commit_message_menu(
                     None,
                     move |_, cx| pick(Some(kind), None, cx),
                 );
-                let models = store.read(cx).models(kind).to_vec();
+                let models = store.read(cx).models(kind, None).to_vec();
                 if models.is_empty() {
                     menu = menu.label(t!("Loading models…"));
                 }
