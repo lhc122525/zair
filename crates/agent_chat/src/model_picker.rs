@@ -635,6 +635,7 @@ impl ModelPicker {
         cx: &Context<Self>,
     ) -> impl IntoElement {
         let harness = kind.harness_id();
+        let colors = cx.theme().colors();
         let rows = PermissionMode::choices(harness).iter().map(|&mode| {
             permission_row(
                 mode,
