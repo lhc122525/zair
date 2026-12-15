@@ -42,9 +42,9 @@ jobs:
       - name: Check that the tag matches the crate version
         if: github.event_name == 'push'
         run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' crates/zair/Cargo.toml | head -1)
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
-            echo "Tag ${GITHUB_REF_NAME} does not match crates/zair/Cargo.toml version ${version}"
+            echo "Tag ${GITHUB_REF_NAME} does not match the root Cargo.toml version ${version}"
             exit 1
           fi
       - name: Check that the changelog has entries for this version

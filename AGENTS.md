@@ -135,6 +135,10 @@ Other entities can then register a callback to handle these events by doing `cx.
 
 - Use `./script/clippy` instead of `cargo clippy`
 
+# Releases
+
+Read `RELEASE.md` before cutting a release. `script/release` is the only entry point; the version lives in the root `Cargo.toml` `[workspace.package]` and the script bumps it automatically.
+
 # Pull request hygiene
 
 When an agent opens or updates a pull request, it must:

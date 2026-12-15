@@ -1,24 +1,40 @@
 #!/usr/bin/env bash
 
 # Cuts a release: bumps the version, dates the changelog, commits, tags, and
-# pushes. Pushing the tag starts the release workflow.
+# pushes. Pushing the tag starts the release workflow. See RELEASE.md.
 #
-# Usage: script/release 1.0.8 [--no-push]
+# Usage: script/release [<version> | --patch] [--no-push]
+#
+# Without an explicit version the minor component is bumped by one
+# (1.7.0 -> 1.8.0); --patch bumps the patch component instead (1.7.0 -> 1.7.1).
 
 set -euo pipefail
 
-version=${1:?usage: script/release <version> [--no-push]}
+version_arg=""
+bump_patch=false
 push=true
-if [[ "${2:-}" == "--no-push" ]]; then
-  push=false
-elif [[ -n "${2:-}" ]]; then
-  echo "unknown argument: $2" >&2
-  exit 1
-fi
+for arg in "$@"; do
+  case "$arg" in
+    --no-push) push=false ;;
+    --patch) bump_patch=true ;;
+    -*)
+      echo "unknown argument: $arg" >&2
+      exit 1
+      ;;
+    *)
+      if [[ -n "$version_arg" ]]; then
+        echo "error: multiple versions given: '$version_arg' and '$arg'" >&2
+        exit 1
+      fi
+      version_arg=$arg
+      ;;
+  esac
+done
 
 cd "$(dirname "$0")/.."
 
-manifest=crates/zair/Cargo.toml
+# The version lives in the root manifest's [workspace.package]; crates/zair only inherits it.
+manifest=Cargo.toml
 changelog=.github/release/CHANGELOG.md
 tag="v$version"
 
@@ -27,11 +43,26 @@ fail() {
   exit 1
 }
 
-if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  fail "version must look like 1.2.3, got '$version'"
+current=$(sed -n 's/^version = "\(.*\)"/\1/p' "$manifest" | head -1)
+
+if [[ -z "$version_arg" ]]; then
+  if [[ "$current" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+    if [[ "$bump_patch" == true ]]; then
+      version="${current%.*}.$((BASH_REMATCH[3] + 1))"
+    else
+      version="${BASH_REMATCH[1]}.$((BASH_REMATCH[2] + 1)).0"
+    fi
+  else
+    fail "current version '$current' in $manifest is not x.y.z"
+  fi
+else
+  if [[ "$version_arg" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    version=$version_arg
+  else
+    fail "version must look like 1.2.3, got '$version_arg'"
+  fi
 fi
 
-current=$(sed -n 's/^version = "\(.*\)"/\1/p' "$manifest" | head -1)
 if [[ "$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -1)" != "$version" || "$current" == "$version" ]]; then
   fail "version $version is not newer than the current version $current"
 fi

@@ -193,6 +193,7 @@ members = [
 default-members = ["crates/zair"]
 
 [workspace.package]
+version = "1.7.0"
 publish = false
 edition = "2024"
 
