@@ -2001,7 +2001,30 @@ impl ChatView {
                                 })
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     cx.stop_propagation();
-                                    this.fork_from_turn(node, window, cx)
+                                    this.fork_from_turn(node, true, window, cx)
+                                })),
+                        )
+                        .child(
+                            div()
+                                .id(("fork-message-instant", node.user_index))
+                                .size(px(SPACE_MD * 2.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .rounded(px(6.))
+                                .cursor_pointer()
+                                .hover(|style| style.bg(ink(0.08, cx)))
+                                .tooltip(Tooltip::text(t!(
+                                    "Fork chat from this message with full context"
+                                )))
+                                .child(
+                                    icon(IconName::GitBranchPlus, 14.)
+                                        .text_color(muted)
+                                        .into_any_element(),
+                                )
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    cx.stop_propagation();
+                                    this.fork_from_turn(node, false, window, cx)
                                 })),
                         )
                     }),
@@ -2584,7 +2607,13 @@ impl ChatView {
         .into_any_element()
     }
 
-    fn fork_from_turn(&mut self, node: TurnNode, window: &mut Window, cx: &mut Context<Self>) {
+    fn fork_from_turn(
+        &mut self,
+        node: TurnNode,
+        summarize: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.forking_turn.is_some() {
             return;
         }
@@ -2596,6 +2625,25 @@ impl ChatView {
                     cx,
                 )
             });
+            return;
+        }
+        if !summarize {
+            let session = self.session.clone();
+            let store = self.store.clone();
+            let docked = self.docked;
+            let forked = store.update(cx, |store, cx| {
+                store.fork_session_at_node(&session, node.items_end, None, cx)
+            });
+            self.workspace
+                .update(cx, |workspace, cx| {
+                    if docked {
+                        open_embedded(workspace, forked, window, cx);
+                    } else {
+                        open_chat_in(workspace, forked, false, window, cx);
+                    }
+                })
+                .log_err();
+            cx.notify();
             return;
         }
         let Some(history) = self.session.read(cx).history_context(node.items_end, cx) else {
@@ -2670,7 +2718,7 @@ impl ChatView {
                 return;
             }
             let forked = store.update(cx, |store, cx| {
-                store.fork_session_at_node(&session, node.items_end, summary, cx)
+                store.fork_session_at_node(&session, node.items_end, Some(summary), cx)
             });
             this.update(cx, |this, cx| {
                 this.forking_turn = None;

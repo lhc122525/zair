@@ -4344,13 +4344,15 @@ impl AgentStore {
     }
 
     /// Forks `parent` at a conversation node: the new chat keeps the parent's
-    /// transcript entries before `items_end` visually, but its context is only
-    /// the model-written `summary` of them, so it starts compact.
+    /// transcript entries before `items_end` visually. With a `summary`, its
+    /// context is only that model-written digest, so it starts compact; with
+    /// `None`, the full pre-node transcript becomes the context instead,
+    /// which skips the summarizing run and forks instantly.
     pub fn fork_session_at_node(
         &mut self,
         parent: &Entity<AgentSession>,
         items_end: usize,
-        summary: String,
+        summary: Option<String>,
         cx: &mut Context<Self>,
     ) -> Entity<AgentSession> {
         let mut entries = parent.read(cx).transcript.serialize(cx);
@@ -4365,7 +4367,9 @@ impl AgentStore {
         metadata.settings.permission = parent_metadata.settings.permission;
         metadata.project_root = parent_metadata.project_root.clone();
         metadata.branch = parent_metadata.branch.clone();
-        metadata.fork_context = Some(format!("Summary of the earlier conversation:\n\n{summary}"));
+        metadata.fork_context = summary
+            .map(|summary| format!("Summary of the earlier conversation:\n\n{summary}"))
+            .or_else(|| fork_context(&entries));
         // Checkpoints of turns that are part of the fork stay usable; the entry
         // indices are unchanged because this is a prefix slice of the transcript.
         metadata.checkpoints = parent_metadata
@@ -7023,7 +7027,12 @@ done
         });
 
         let fork = store.update(cx, |store, cx| {
-            store.fork_session_at_node(&parent, 1, "The user greeted the agent.".to_string(), cx)
+            store.fork_session_at_node(
+                &parent,
+                1,
+                Some("The user greeted the agent.".to_string()),
+                cx,
+            )
         });
         fork.read_with(cx, |fork, cx| {
             let summary = summarize(fork.entries(), cx);

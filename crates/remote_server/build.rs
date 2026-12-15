@@ -1,14 +1,20 @@
 #![allow(clippy::disallowed_methods, reason = "build scripts are exempt")]
 use std::process::Command;
 
-const ZED_MANIFEST: &str = include_str!("../zair/Cargo.toml");
+const WORKSPACE_MANIFEST: &str = include_str!("../../Cargo.toml");
 
 fn main() {
-    let zed_cargo_toml: cargo_toml::Manifest =
-        toml::from_str(ZED_MANIFEST).expect("failed to parse zed Cargo.toml");
+    let workspace_manifest: cargo_toml::Manifest =
+        toml::from_str(WORKSPACE_MANIFEST).expect("failed to parse the root Cargo.toml");
     println!(
         "cargo:rustc-env=ZED_PKG_VERSION={}",
-        zed_cargo_toml.package.unwrap().version.unwrap()
+        workspace_manifest
+            .workspace
+            .expect("root Cargo.toml has no [workspace] table")
+            .package
+            .expect("root Cargo.toml has no [workspace.package] table")
+            .version
+            .expect("root Cargo.toml has no [workspace.package] version")
     );
     println!(
         "cargo:rustc-env=TARGET={}",

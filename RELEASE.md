@@ -38,8 +38,10 @@ cargo metadata --no-deps --format-version 1 | grep -oE '"name":"zair","version":
 不要把版本写回子 crate，也不要在别处再存一份。
 
 读取方：`release.yml` 的 tag 校验和 `script/bundle-windows.ps1` 直接读根 `Cargo.toml`；
-其余脚本（bundle-linux/freebsd、`script/get-crate-version`）走
-`cargo metadata` / `cargo bundle`，自动跟随继承，改源头即可。
+`crates/remote_server/build.rs` 用 `include_str` 解析根 `Cargo.toml` 的
+`[workspace.package] version`；其余脚本（bundle-linux/freebsd、
+`script/get-crate-version`）走 `cargo metadata` / `cargo bundle`，自动跟随继承。
+给版本号加新的读取方时，一律指向根 manifest。
 
 ### 版本号与上游 tag 空间
 
