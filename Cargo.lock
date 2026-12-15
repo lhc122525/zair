@@ -7222,6 +7222,9 @@ dependencies = [
 [[package]]
 name = "msvc_spectre_libs"
 version = "0.1.3"
+dependencies = [
+ "cc",
+]
 
 [[package]]
 name = "multi_buffer"
