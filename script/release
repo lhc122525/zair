@@ -36,7 +36,6 @@ cd "$(dirname "$0")/.."
 # The version lives in the root manifest's [workspace.package]; crates/zair only inherits it.
 manifest=Cargo.toml
 changelog=.github/release/CHANGELOG.md
-tag="v$version"
 
 fail() {
   echo "error: $1" >&2
@@ -66,6 +65,8 @@ fi
 if [[ "$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -1)" != "$version" || "$current" == "$version" ]]; then
   fail "version $version is not newer than the current version $current"
 fi
+
+tag="v$version"
 
 if [[ "$(git branch --show-current)" != "main" ]]; then
   fail "releases are cut from main, current branch is $(git branch --show-current)"
