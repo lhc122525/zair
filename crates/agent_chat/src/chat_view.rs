@@ -61,6 +61,10 @@ use std::{
     rc::Rc,
     {sync::Arc, time::Duration},
 };
+use task::{
+    HideStrategy, RevealStrategy, RevealTarget, SaveStrategy, Shell, SpawnInTerminal, TaskId,
+};
+use terminal_view::{default_working_directory, terminal_panel::TerminalPanel};
 use theme::ActiveTheme as _;
 use util::ResultExt as _;
 use ui::{
@@ -72,10 +76,6 @@ use gpui::ExternalPaths;
 use workspace::{
     DraggedSelection, Workspace,
     item::{Item, ItemEvent, TabContentParams},
-};
-use terminal_view::{default_working_directory, terminal_panel::TerminalPanel};
-use task::{
-    HideStrategy, RevealStrategy, RevealTarget, SaveStrategy, Shell, SpawnInTerminal, TaskId,
 };
 
 const CONTENT_WIDTH: f32 = 736.;
@@ -1670,8 +1670,20 @@ impl ChatView {
     fn is_shell_language(language: &str) -> bool {
         matches!(
             language.trim().to_ascii_lowercase().as_str(),
-            "bash" | "sh" | "shell" | "shellscript" | "zsh" | "fish" | "powershell" | "pwsh"
-                | "ps" | "ps1" | "cmd" | "bat" | "batch" | "dosbatch"
+            "bash"
+                | "sh"
+                | "shell"
+                | "shellscript"
+                | "zsh"
+                | "fish"
+                | "powershell"
+                | "pwsh"
+                | "ps"
+                | "ps1"
+                | "cmd"
+                | "bat"
+                | "batch"
+                | "dosbatch"
         )
     }
 
@@ -1709,7 +1721,7 @@ impl ChatView {
             show_rerun: false,
             save: SaveStrategy::None,
         };
-        let Some(panel) = workspace.panel::<TerminalPanel>(cx) else {
+        let Some(panel) = workspace.read(cx).panel::<TerminalPanel>(cx) else {
             return;
         };
         panel
