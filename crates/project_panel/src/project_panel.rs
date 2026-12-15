@@ -19,15 +19,15 @@ use git;
 use git::status::GitSummary;
 use git_ui_core::file_diff_view::FileDiffView;
 use gpui::{
-    Action, Anchor, AnyElement, App, AsyncWindowContext, Bounds, ClipboardItem, Context,
-    CursorStyle, DismissEvent, Div, DragMoveEvent, Entity, EventEmitter, ExternalDragPayload,
-    ExternalPaths, FileDragPaths, FileDropEvent, FocusHandle, Focusable, FontWeight, Hsla,
-    InteractiveElement, KeyContext, ListHorizontalSizingBehavior, ListSizingBehavior, Modifiers,
-    ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseExitEvent, ParentElement,
-    PathPromptOptions, Pixels, Point, PromptButton, PromptLevel, Render, ScrollStrategy, Stateful,
-    Styled, Subscription, Task, UniformListScrollHandle, WeakEntity, Window, actions, anchored,
-    deferred, div, hsla, linear_color_stop, linear_gradient, point, px, size, transparent_white,
-    uniform_list,
+    Action, Anchor, AnyElement, App, AsyncWindowContext, Bounds, ClickEvent, ClipboardItem,
+    Context, CursorStyle, DismissEvent, Div, DragMoveEvent, Entity, EventEmitter,
+    ExternalDragPayload, ExternalPaths, FileDragPaths, FileDropEvent, FocusHandle, Focusable,
+    FontWeight, Hsla, InteractiveElement, KeyContext, ListHorizontalSizingBehavior,
+    ListSizingBehavior, Modifiers, ModifiersChangedEvent, MouseButton, MouseDownEvent,
+    MouseExitEvent, ParentElement, PathPromptOptions, Pixels, Point, PromptButton, PromptLevel,
+    Render, ScrollStrategy, Stateful, Styled, Subscription, Task, UniformListScrollHandle,
+    WeakEntity, Window, actions, anchored, deferred, div, hsla, linear_color_stop, linear_gradient,
+    point, px, size, transparent_white, uniform_list,
 };
 use i18n::{n, t, tc};
 use language::DiagnosticSeverity;
@@ -42,6 +42,8 @@ use project::{
 };
 use project_panel_settings::ProjectPanelSettings;
 use rayon::slice::ParallelSliceMut;
+use recent_projects::{RemoteSettings, open_remote_project};
+use remote::RemoteConnectionOptions;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use settings::{
@@ -64,7 +66,8 @@ use theme_settings::ThemeSettings;
 use ui::{
     ContextMenu, DecoratedIcon, IconDecoration, IconDecorationKind, IndentGuideColors,
     IndentGuideLayout, Indicator, KeyBinding, ListItem, ListItemSpacing, ProjectEmptyState,
-    ScrollAxes, ScrollableHandle, Scrollbars, StickyCandidate, Tooltip, WithScrollbar, prelude::*,
+    RecentProject, ScrollAxes, ScrollableHandle, Scrollbars, StickyCandidate, Tooltip,
+    WithScrollbar, prelude::*,
 };
 use util::{
     ResultExt, TakeUntilExt, TryFutureExt,
@@ -74,12 +77,13 @@ use util::{
     rel_path::{RelPath, RelPathBuf},
 };
 use workspace::{
-    DraggedSelection, OpenInTerminal, OpenMode, OpenOptions, OpenVisible, PreviewTabsSettings,
-    SelectedEntry, SplitDirection, Workspace, WorkspaceSettings, copy_file_permalink,
+    DraggedSelection, MultiWorkspace, OpenInTerminal, OpenMode, OpenOptions, OpenVisible,
+    PreviewTabsSettings, RecentWorkspace, SelectedEntry, SerializedWorkspaceLocation,
+    SplitDirection, Workspace, WorkspaceDb, WorkspaceSettings, copy_file_permalink,
     dock::{DockPosition, Panel, PanelEvent},
     focus_follows_mouse::FocusFollowsMouse as _,
     notifications::{DetachAndPromptErr, NotifyResultExt, NotifyTaskExt},
-    open_file_permalink,
+    open_file_permalink, welcome::project_name,
 };
 use worktree::CreatedEntry;
 use zair_actions::{
@@ -94,6 +98,7 @@ use crate::{
 
 const PROJECT_PANEL_KEY: &str = "ProjectPanel";
 const NEW_ENTRY_ID: ProjectEntryId = ProjectEntryId::MAX;
+const MAX_RECENT_PROJECTS: usize = 8;
 
 struct VisibleEntriesForWorktree {
     worktree_id: WorktreeId,
@@ -180,6 +185,8 @@ pub struct ProjectPanel {
     update_visible_entries_task: UpdateVisibleEntriesTask,
     undo_manager: UndoManager,
     state: State,
+    recent_workspaces: Option<Vec<RecentWorkspace>>,
+    recent_workspaces_loading: bool,
 }
 
 struct UpdateVisibleEntriesTask {
@@ -828,6 +835,7 @@ impl ProjectPanel {
                     }
                     project::Event::WorktreeRemoved(id) => {
                         this.state.expanded_dir_ids.remove(id);
+                        this.recent_workspaces = None;
                         this.update_visible_entries(None, false, false, window, cx);
                         cx.notify();
                     }
@@ -961,6 +969,8 @@ impl ProjectPanel {
                 },
                 update_visible_entries_task: Default::default(),
                 undo_manager: UndoManager::new(workspace.weak_handle(), weak_project_panel, &cx),
+                recent_workspaces: None,
+                recent_workspaces_loading: false,
             };
             this.update_visible_entries(None, false, false, window, cx);
 
@@ -8582,6 +8592,9 @@ impl Render for ProjectPanel {
             let focus_handle = self.focus_handle(cx);
             let workspace = self.workspace.clone();
             let workspace_clone = self.workspace.clone();
+            let drag_and_drop = panel_settings.drag_and_drop;
+            self.load_recent_workspaces(cx);
+            let recent_projects = self.recent_project_entries();
 
             v_flex()
                 .id("empty-project_panel-wrapper")
@@ -8606,10 +8619,11 @@ impl Render for ProjectPanel {
                                 window.dispatch_action(git::Clone.boxed_clone(), cx);
                             })
                             .log_err();
-                    }),
+                    })
+                    .recent_projects(recent_projects),
                 )
                 .when(is_local, |div| {
-                    div.when(panel_settings.drag_and_drop, |div| {
+                    div.when(drag_and_drop, |div| {
                         div.drag_over::<ExternalPaths>(|style, _, _, cx| {
                             style.bg(cx.theme().colors().drop_target_background)
                         })
@@ -8779,6 +8793,137 @@ impl ProjectPanel {
             worktree_id: project_path.worktree_id,
             entry_id: entry.id,
         });
+    }
+
+    fn load_recent_workspaces(&mut self, cx: &mut Context<Self>) {
+        if self.recent_workspaces.is_some() || self.recent_workspaces_loading {
+            return;
+        }
+        let Some(fs) = self
+            .workspace
+            .upgrade()
+            .map(|workspace| workspace.read(cx).app_state().fs.clone())
+        else {
+            return;
+        };
+        self.recent_workspaces_loading = true;
+        let db = WorkspaceDb::global(cx);
+        cx.spawn(async move |this, cx| {
+            let workspaces = db
+                .recent_project_workspaces(fs.as_ref())
+                .await
+                .log_err()
+                .unwrap_or_default();
+            this.update(cx, |this, cx| {
+                this.recent_workspaces_loading = false;
+                this.recent_workspaces = Some(workspaces);
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn recent_project_entries(&self) -> Vec<RecentProject> {
+        let Some(recent_workspaces) = self.recent_workspaces.as_ref() else {
+            return Vec::new();
+        };
+        let weak_workspace = self.workspace.clone();
+        recent_workspaces
+            .iter()
+            .take(MAX_RECENT_PROJECTS)
+            .map(|recent_workspace| {
+                let full_paths: Vec<String> = recent_workspace
+                    .identity_paths
+                    .ordered_paths()
+                    .map(|path| path.compact().to_string_lossy().to_string())
+                    .collect();
+                let tooltip: SharedString = match &recent_workspace.location {
+                    SerializedWorkspaceLocation::Remote(options) => {
+                        let host = options.display_name();
+                        if full_paths.len() == 1 {
+                            format!("{} ({})", full_paths[0], host).into()
+                        } else {
+                            format!("{}\n({})", full_paths.join("\n"), host).into()
+                        }
+                    }
+                    _ => full_paths.join("\n").into(),
+                };
+
+                let weak_workspace = weak_workspace.clone();
+                let location = recent_workspace.location.clone();
+                let paths = recent_workspace.paths.clone();
+                RecentProject::new(
+                    project_name(&recent_workspace.identity_paths),
+                    tooltip,
+                    match &recent_workspace.location {
+                        SerializedWorkspaceLocation::Local => IconName::Folder,
+                        SerializedWorkspaceLocation::Remote(_) => IconName::Server,
+                    },
+                    move |_: &ClickEvent, window: &mut Window, cx: &mut App| {
+                        let Some(workspace) = weak_workspace.upgrade() else {
+                            return;
+                        };
+                        match &location {
+                            SerializedWorkspaceLocation::Local => {
+                                let paths = paths.paths().to_vec();
+                                if let Some(handle) =
+                                    window.window_handle().downcast::<MultiWorkspace>()
+                                {
+                                    cx.defer(move |cx| {
+                                        if let Some(task) = handle
+                                            .update(cx, |multi_workspace, window, cx| {
+                                                multi_workspace.open_project(
+                                                    paths,
+                                                    OpenMode::Activate,
+                                                    window,
+                                                    cx,
+                                                )
+                                            })
+                                            .log_err()
+                                        {
+                                            task.detach_and_log_err(cx);
+                                        }
+                                    });
+                                }
+                            }
+                            SerializedWorkspaceLocation::Remote(connection) => {
+                                let mut connection = connection.clone();
+                                let app_state = workspace.read(cx).app_state().clone();
+                                let open_options = OpenOptions {
+                                    requesting_window: window
+                                        .window_handle()
+                                        .downcast::<MultiWorkspace>(),
+                                    ..Default::default()
+                                };
+                                if let RemoteConnectionOptions::Ssh(connection) = &mut connection {
+                                    RemoteSettings::get_global(cx)
+                                        .fill_connection_options_from_settings(connection);
+                                }
+                                let paths = paths.paths().to_vec();
+                                window
+                                    .spawn(cx, async move |cx| {
+                                        open_remote_project(
+                                            connection.clone(),
+                                            paths,
+                                            app_state,
+                                            open_options,
+                                            cx,
+                                        )
+                                        .await
+                                    })
+                                    .detach_and_prompt_err(
+                                        &t!("Failed to open project"),
+                                        window,
+                                        cx,
+                                        |_, _, _| None,
+                                    );
+                            }
+                        }
+                    },
+                )
+            })
+            .collect()
     }
 }
 

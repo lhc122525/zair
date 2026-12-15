@@ -597,7 +597,7 @@ mod persistence {
     }
 }
 
-fn project_name(paths: &PathList) -> String {
+pub fn project_name(paths: &PathList) -> String {
     let joined = paths
         .paths()
         .iter()

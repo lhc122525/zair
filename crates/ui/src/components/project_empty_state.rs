@@ -1,8 +1,31 @@
-use crate::{Divider, DividerColor, KeyBinding, prelude::*};
+use crate::{Divider, DividerColor, KeyBinding, Tooltip, prelude::*};
 use gpui::{ClickEvent, FocusHandle};
 use i18n::t;
 
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
+
+pub struct RecentProject {
+    label: SharedString,
+    tooltip: SharedString,
+    icon: IconName,
+    on_click: ClickHandler,
+}
+
+impl RecentProject {
+    pub fn new(
+        label: impl Into<SharedString>,
+        tooltip: impl Into<SharedString>,
+        icon: IconName,
+        on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        Self {
+            label: label.into(),
+            tooltip: tooltip.into(),
+            icon,
+            on_click: Box::new(on_click),
+        }
+    }
+}
 
 #[derive(IntoElement)]
 pub struct ProjectEmptyState {
@@ -11,6 +34,7 @@ pub struct ProjectEmptyState {
     open_project_key_binding: KeyBinding,
     on_open_project: Option<ClickHandler>,
     on_clone_repo: Option<ClickHandler>,
+    recent_projects: Vec<RecentProject>,
 }
 
 impl ProjectEmptyState {
@@ -25,6 +49,7 @@ impl ProjectEmptyState {
             open_project_key_binding,
             on_open_project: None,
             on_clone_repo: None,
+            recent_projects: Vec::new(),
         }
     }
 
@@ -41,6 +66,11 @@ impl ProjectEmptyState {
         handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self {
         self.on_clone_repo = Some(Box::new(handler));
+        self
+    }
+
+    pub fn recent_projects(mut self, projects: Vec<RecentProject>) -> Self {
+        self.recent_projects = projects;
         self
     }
 }
@@ -97,7 +127,37 @@ impl RenderOnce for ProjectEmptyState {
                             .when_some(self.on_clone_repo, |button, handler| {
                                 button.on_click(handler)
                             }),
-                    ),
+                    )
+                    .when(!self.recent_projects.is_empty(), |column| {
+                        column
+                            .child(
+                                h_flex()
+                                    .mt_3()
+                                    .gap_2()
+                                    .child(Divider::horizontal().color(DividerColor::Border))
+                                    .child(
+                                        Label::new(t!("Recent Projects"))
+                                            .size(LabelSize::XSmall)
+                                            .color(Color::Muted),
+                                    )
+                                    .child(Divider::horizontal().color(DividerColor::Border)),
+                            )
+                            .children(
+                                self.recent_projects
+                                    .into_iter()
+                                    .enumerate()
+                                    .map(|(index, project)| {
+                                        Button::new(("recent-project", index), project.label)
+                                            .full_width()
+                                            .start_icon(
+                                                Icon::new(project.icon).color(Color::Muted),
+                                            )
+                                            .truncate(true)
+                                            .tooltip(Tooltip::text(project.tooltip))
+                                            .on_click(project.on_click)
+                                    }),
+                            )
+                    }),
             )
     }
 }
