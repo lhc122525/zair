@@ -3,3 +3,6 @@
 
 # Ensure the WSL script always has LF line endings, even on Windows
 crates/zair/resources/windows/zed.sh text eol=lf
+
+# Bash scripts break with '\r' errors under Git Bash; keep the whole directory LF
+script/** text eol=lf
