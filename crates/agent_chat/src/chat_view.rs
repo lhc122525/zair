@@ -2617,15 +2617,24 @@ impl ChatView {
         self.forking_turn = Some(node.user_index);
         cx.notify();
         cx.spawn_in(window, async move |this, cx| {
-            let summary = match commit_message::run_once(
-                kind,
-                harness,
-                metadata.settings.model.clone(),
-                prompt,
-                metadata.cwd.clone(),
+            // The harness requires a Tokio runtime context, so this must run on
+            // a Tokio worker rather than being polled on the main thread.
+            let summary = match gpui_tokio::Tokio::spawn(
+                cx,
+                commit_message::run_once(
+                    kind,
+                    harness,
+                    metadata.settings.model.clone(),
+                    prompt,
+                    metadata.cwd.clone(),
+                ),
             )
             .await
             {
+                Ok(result) => result,
+                Err(error) => Err(anyhow::anyhow!(error)),
+            };
+            let summary = match summary {
                 Ok(summary) => summary,
                 Err(error) => {
                     this.update(cx, |this, cx| {

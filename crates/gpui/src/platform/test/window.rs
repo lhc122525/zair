@@ -537,7 +537,7 @@ impl PlatformAtlas for TestAtlas {
             Option<(Size<crate::DevicePixels>, std::borrow::Cow<'a, [u8]>)>,
         >,
     ) -> anyhow::Result<Option<crate::AtlasTile>> {
-        let mut state = self.0.lock();
+        let state = self.0.lock();
         if let Some(&tile) = state.tiles.get(key) {
             return Ok(Some(tile));
         }

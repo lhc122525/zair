@@ -402,7 +402,7 @@ impl<V: View> Element for ViewElement<V> {
 
                         let refreshing = mem::replace(&mut window.refreshing, true);
                         let prepaint_start = window.prepaint_index();
-                        let (mut element, accessed_entities) = cx.detect_accessed_entities(|cx| {
+                        let (element, accessed_entities) = cx.detect_accessed_entities(|cx| {
                             let mut element = self
                                 .view
                                 .take()

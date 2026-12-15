@@ -166,7 +166,7 @@ mod conditional {
                         .renderers_by_type_id
                         .remove(type_id)
                     {
-                        let mut element = (render_inspector)(
+                        let element = (render_inspector)(
                             active_element.id.clone(),
                             state.as_ref(),
                             window,
