@@ -1,0 +1,10 @@
+{
+  "cli::InstallCliBinary": {
+    "description": "Zair のコマンドラインツールをシステムの PATH にインストールします。",
+    "name": "CLI をインストール"
+  },
+  "cli::RegisterZairScheme": {
+    "description": "zair:// リンクのハンドラーを登録します。",
+    "name": "zair:// リンクを登録"
+  }
+}

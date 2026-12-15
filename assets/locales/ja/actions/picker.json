@@ -1,0 +1,38 @@
+{
+  "picker::ConfirmCompletion": {
+    "description": "ピッカーで選択中の補完項目を確定します。",
+    "name": "補完を確定"
+  },
+  "picker::ConfirmInput": {
+    "description": "ConfirmInput は別の種類のエディター操作です。ピッカー内の現在の項目を選ぶのではなく、ピッカーの入力欄のテキストをそのまま使って操作を実行します。",
+    "name": "入力を確定"
+  },
+  "picker::MultiSelectNext": {
+    "description": "複数選択モードで現在の項目を選択状態にして次の項目へ進みます。複数選択モードが有効でない場合は有効化します。",
+    "name": "複数選択して次へ"
+  },
+  "picker::SetPreviewBelow": {
+    "description": "結果の下にプレビューを表示します。",
+    "name": "下にプレビューを表示"
+  },
+  "picker::SetPreviewHidden": {
+    "description": "プレビューを非表示にします。",
+    "name": "プレビューを隠す"
+  },
+  "picker::SetPreviewRight": {
+    "description": "結果の右側にプレビューを表示します。",
+    "name": "右にプレビューを表示"
+  },
+  "picker::ToggleActionsMenu": {
+    "description": "下部の操作メニューを開きます。",
+    "name": "操作メニューを切り替え"
+  },
+  "picker::ToggleMultiSelect": {
+    "description": "複数選択モードのオン/オフを切り替えます。複数選択モードでは、項目をクリックすると開く代わりに選択範囲に追加されます。",
+    "name": "複数選択を切り替え"
+  },
+  "picker::TogglePreview": {
+    "description": "プレビューの表示を切り替えます。",
+    "name": "プレビューを切り替え"
+  }
+}

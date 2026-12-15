@@ -1,0 +1,15 @@
+{
+  "Auto-updates disabled for non-bundled app.": "バンドルされていないアプリでは自動更新が無効になっています。",
+  "Could not auto-update because the required rsync utility was not found.": "必要な rsync ユーティリティが見つからないため、自動更新できませんでした。",
+  "Could not check for updates": "更新を確認できませんでした",
+  "Downloading remote server": "リモートサーバーをダウンロードしています",
+  "Fetching remote server release": "リモートサーバーのリリースを取得しています",
+  "Install it with: sudo apt install rsync": "インストールコマンド: sudo apt install rsync",
+  "Install it with: sudo dnf install rsync": "インストールコマンド: sudo dnf install rsync",
+  "Install it with: sudo pacman -S rsync": "インストールコマンド: sudo pacman -S rsync",
+  "Install pkgs.rsync from nixpkgs": "nixpkgs から pkgs.rsync をインストールしてください",
+  "OK": "OK",
+  "Please install rsync using your package manager": "パッケージマネージャーで rsync をインストールしてください",
+  "Zair was installed via a package manager.": "Zair はパッケージマネージャー経由でインストールされました。",
+  "rsync is required for auto-updates but is not installed. {install_hint}": "自動更新には rsync が必要ですが、インストールされていません。{install_hint}"
+}

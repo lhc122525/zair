@@ -1,0 +1,10 @@
+{
+  "snippets::ConfigureSnippets": {
+    "name": "スニペットを設定",
+    "description": "スニペットの設定ファイルを開きます。"
+  },
+  "snippets::OpenFolder": {
+    "name": "フォルダーを開く",
+    "description": "スニペットのフォルダーをファイルマネージャーで開きます。"
+  }
+}

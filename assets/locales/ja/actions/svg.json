@@ -1,0 +1,14 @@
+{
+  "svg::OpenFollowingPreview": {
+    "name": "フォロープレビューを開く",
+    "description": "エディターに同期するフォロー式の SVG プレビューを開きます。"
+  },
+  "svg::OpenPreview": {
+    "name": "プレビューを開く",
+    "description": "現在のファイルの SVG プレビューを開きます。"
+  },
+  "svg::OpenPreviewToTheSide": {
+    "name": "サイドにプレビューを開く",
+    "description": "分割ペインで SVG プレビューを開きます。"
+  }
+}

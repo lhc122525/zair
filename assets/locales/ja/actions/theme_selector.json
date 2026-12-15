@@ -1,0 +1,10 @@
+{
+  "theme_selector::Reload": {
+    "description": "すべてのテーマをディスクから再読み込みします。",
+    "name": "再読み込み"
+  },
+  "theme_selector::Toggle": {
+    "description": "テーマセレクターの表示を切り替えます。",
+    "name": "テーマセレクターを切り替え"
+  }
+}

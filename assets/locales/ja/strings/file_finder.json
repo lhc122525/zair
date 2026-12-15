@@ -1,0 +1,14 @@
+{
+  "Create File: {path}": "ファイルを作成: {path}",
+  "Create file {path}?": "ファイル {path} を作成しますか？",
+  "Exclude Ignored Files": "無視されたファイルを除外",
+  "Include Ignored Files": "無視されたファイルを含める",
+  "Open File": "ファイルを開く",
+  "Open multiple": "複数開く",
+  "Search project files...": "プロジェクトファイルを検索…",
+  "Split…": "分割…",
+  "split|Down": "下",
+  "split|Left": "左",
+  "split|Right": "右",
+  "split|Up": "上"
+}

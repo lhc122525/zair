@@ -1,0 +1,20 @@
+{
+  "Cannot have two different hosts in debug configuration": "デバッグ設定に異なるホストを 2 つ指定することはできません",
+  "Cannot have two different ports in debug configuration": "デバッグ設定に異なるポートを 2 つ指定することはできません",
+  "Checking latest version of {name}...": "{name} の最新バージョンを確認しています…",
+  "Could not find a Python installation": "Python のインストールが見つかりません",
+  "Could not find a Python installation. Install Python from the Microsoft Store, or manually from https://www.python.org/downloads/windows.": "Python のインストールが見つかりません。Microsoft Store からインストールするか、https://www.python.org/downloads/windows から手動でインストールしてください。",
+  "Could not find gdb path or it's not installed": "gdb のパスが見つからないか、インストールされていません",
+  "Failed to create base virtual environment with {base_python} in:\n{debug_adapter_path}\nstderr:\n{stderr}\nstdout:\n{stdout}\n": "{base_python} でベース仮想環境の作成に失敗しました。場所:\n{debug_adapter_path}\nstderr:\n{stderr}\nstdout:\n{stdout}\n",
+  "Failed to install {name}: {error}": "{name} のインストールに失敗しました: {error}",
+  "Go not found in path. Please install Go first, then Dlv will be installed automatically.": "PATH に Go が見つかりません。先に Go をインストールすると、Dlv は自動的にインストールされます。",
+  "Installing {name} for WebAssembly debugging...": "WebAssembly デバッグ用に {name} をインストールしています…",
+  "No cached adapter directory": "キャッシュされたアダプターディレクトリーがありません",
+  "No cached adapter found": "キャッシュされたアダプターが見つかりません",
+  "Searching for adapters in: {path}": "次の場所でアダプターを検索しています: {path}",
+  "Unable to fetch latest version": "最新バージョンを取得できません",
+  "debugpy installation failed (could not fetch Debugpy's wheel)": "debugpy のインストールに失敗しました（Debugpy の wheel を取得できませんでした）",
+  "failed to find binary path for Python": "Python の実行ファイルのパスが見つかりません",
+  "failed to install dlv via `go install`. stdout: {stdout}, stderr: {stderr}\n Please try installing it manually using 'go install github.com/go-delve/delve/cmd/dlv@latest'": "`go install` による dlv のインストールに失敗しました。stdout: {stdout}、stderr: {stderr}\n'go install github.com/go-delve/delve/cmd/dlv@latest' で手動インストールを試してください",
+  "{name} debug adapter is up to date": "{name} デバッグアダプターは最新です"
+}

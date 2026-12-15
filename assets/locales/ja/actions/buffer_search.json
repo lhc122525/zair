@@ -1,0 +1,22 @@
+{
+  "buffer_search::Deploy": {
+    "name": "検索を開く",
+    "description": "指定した設定でバッファ検索を開きます。"
+  },
+  "buffer_search::DeployReplace": {
+    "name": "置換を開く",
+    "description": "検索と置換を開きます。"
+  },
+  "buffer_search::Dismiss": {
+    "name": "閉じる",
+    "description": "検索バーを閉じます。"
+  },
+  "buffer_search::FocusEditor": {
+    "name": "エディターにフォーカス",
+    "description": "フォーカスをエディターに戻します。"
+  },
+  "buffer_search::UseSelectionForFind": {
+    "name": "選択範囲を検索に使用",
+    "description": "選択範囲またはカーソル位置の単語を検索語として使用します。"
+  }
+}

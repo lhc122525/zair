@@ -1,0 +1,14 @@
+{
+  "new_process_modal::ActivateAttachTab": {
+    "name": "「アタッチ」タブに切り替え"
+  },
+  "new_process_modal::ActivateDebugTab": {
+    "name": "「デバッグ」タブに切り替え"
+  },
+  "new_process_modal::ActivateLaunchTab": {
+    "name": "「起動」タブに切り替え"
+  },
+  "new_process_modal::ActivateTaskTab": {
+    "name": "「タスク」タブに切り替え"
+  }
+}

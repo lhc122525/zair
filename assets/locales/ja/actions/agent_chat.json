@@ -1,0 +1,106 @@
+{
+  "agent_chat::AcceptCommand": {
+    "name": "コマンドを受け入れる",
+    "description": "スラッシュコマンドメニューでハイライトされているコマンドを選択します。"
+  },
+  "agent_chat::ConfigureCustomModels": {
+    "name": "カスタムモデルを設定",
+    "description": "チャット用のカスタムモデルを管理し、OpenAI 互換の API に接続します。"
+  },
+  "agent_chat::ConfirmMcpServer": {
+    "name": "MCP サーバーを追加",
+    "description": "MCP 管理パネルで名前とコマンドを確定し、サーバーを追加します。"
+  },
+  "agent_chat::ConfirmSkillName": {
+    "name": "スキル名を確定",
+    "description": "スキル管理パネルで名前を確定し、新しいスキルを作成します。"
+  },
+  "agent_chat::ContinueSavedChat": {
+    "name": "保存済みのチャットを続きから開く",
+    "description": "Claude Code、Codex、OpenCode、Antigravity で開始したチャットを続けます。"
+  },
+  "agent_chat::CyclePermissionMode": {
+    "name": "権限モードを切り替え",
+    "description": "現在のエージェントが対応している権限モードを順番に切り替えます。"
+  },
+  "agent_chat::DismissCommands": {
+    "name": "コマンドメニューを閉じる",
+    "description": "スラッシュコマンドメニューを閉じます。"
+  },
+  "agent_chat::MoveChatToPanel": {
+    "name": "チャットをチャットパネルへ移動",
+    "description": "チャットをタブからチャットパネルへ移動します。"
+  },
+  "agent_chat::MoveChatToTab": {
+    "name": "チャットをタブへ戻す",
+    "description": "チャットパネル内のチャットをタブへ戻します。"
+  },
+  "agent_chat::NewAntigravityChat": {
+    "name": "新規 Antigravity チャット",
+    "description": "新しい Antigravity チャットを開始します。"
+  },
+  "agent_chat::NewClaudeChat": {
+    "name": "新規 Claude チャット",
+    "description": "新しい Claude Code チャットを開始します。"
+  },
+  "agent_chat::NewCodexChat": {
+    "name": "新規 Codex チャット",
+    "description": "新しい Codex チャットを開始します。"
+  },
+  "agent_chat::NewCustomChat": {
+    "name": "新規カスタムモデルチャット",
+    "description": "カスタムモデルで新しいチャットを開始します。"
+  },
+  "agent_chat::NewOpencodeChat": {
+    "name": "新規 OpenCode チャット",
+    "description": "新しい OpenCode チャットを開始します。"
+  },
+  "agent_chat::OpenAgentRegistry": {
+    "name": "エージェントレジストリを開く",
+    "description": "新規チャットメニュー内の ACP エージェントを追加または編集します。"
+  },
+  "agent_chat::RecallNextPrompt": {
+    "name": "次のメッセージを呼び出す",
+    "description": "送信した次のメッセージを呼び出します。最後まで到達すると編集中の下書きに戻ります。"
+  },
+  "agent_chat::RecallPreviousPrompt": {
+    "name": "前のメッセージを呼び出す",
+    "description": "このチャットで送信した前のメッセージを呼び出します。"
+  },
+  "agent_chat::RenameChat": {
+    "name": "チャットの名前を変更",
+    "description": "タブ上でチャットの名前を変更します。"
+  },
+  "agent_chat::SelectNextCommand": {
+    "name": "次のコマンドを選択",
+    "description": "スラッシュコマンドメニューの次のコマンドをハイライトします。"
+  },
+  "agent_chat::SelectPreviousCommand": {
+    "name": "前のコマンドを選択",
+    "description": "スラッシュコマンドメニューの前のコマンドをハイライトします。"
+  },
+  "agent_chat::Send": {
+    "name": "送信",
+    "description": "チャット入力欄のメッセージを送信します。"
+  },
+  "agent_chat::Stop": {
+    "name": "停止",
+    "description": "エージェントの現在のターンの返信を停止します。"
+  },
+  "agent_chat::SubmitAnswer": {
+    "name": "回答を送信",
+    "description": "エージェントの質問に回答して次の質問へ進みます。最後の質問ではそのまま送信します。"
+  },
+  "agent_chat::ToggleChatPanel": {
+    "name": "チャットパネルを切り替え",
+    "description": "チャットパネルの表示を切り替えます。"
+  },
+  "agent_chat::ToggleDictation": {
+    "name": "ディクテーションを切り替え",
+    "description": "チャット入力欄でディクテーションを開始または停止します。"
+  },
+  "agent_chat::ToggleFocus": {
+    "name": "フォーカスを切り替え",
+    "description": "エージェントパネルのフォーカスを切り替えます。"
+  }
+}

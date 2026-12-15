@@ -1,0 +1,6 @@
+{
+  "icon_theme_selector::Toggle": {
+    "description": "アイコンテーマセレクターの表示を切り替えます。",
+    "name": "アイコンテーマセレクターを切り替え"
+  }
+}

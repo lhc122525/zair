@@ -1,0 +1,22 @@
+{
+  "image_viewer::FitToView": {
+    "name": "表示に合わせる",
+    "description": "画像をビューに収まるサイズに拡大縮小します。"
+  },
+  "image_viewer::ResetZoom": {
+    "name": "ズームをリセット",
+    "description": "ズームを 100% に戻します。"
+  },
+  "image_viewer::ZoomIn": {
+    "name": "拡大",
+    "description": "画像を拡大します。"
+  },
+  "image_viewer::ZoomOut": {
+    "name": "縮小",
+    "description": "画像を縮小します。"
+  },
+  "image_viewer::ZoomToActualSize": {
+    "name": "実際のサイズに拡大縮小",
+    "description": "実際のサイズ（100%）に拡大縮小します。"
+  }
+}

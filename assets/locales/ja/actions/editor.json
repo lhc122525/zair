@@ -1,0 +1,1149 @@
+{
+  "editor::AddSelectionAbove": {
+    "name": "上にカーソルを追加",
+    "description": "現在の選択範囲の上にカーソルを追加します。"
+  },
+  "editor::AddSelectionBelow": {
+    "name": "下にカーソルを追加",
+    "description": "現在の選択範囲の下にカーソルを追加します。"
+  },
+  "editor::AlignSelections": {
+    "name": "選択範囲を揃え",
+    "description": "複数行の選択範囲を同じ列に揃えます。"
+  },
+  "editor::ApplyAllDiffHunks": {
+    "name": "すべてのハンクを適用",
+    "description": "エディター内のすべてのハンクを適用します。"
+  },
+  "editor::ApplyDiffHunk": {
+    "name": "ハンクを適用",
+    "description": "現在位置のハンクを適用します。"
+  },
+  "editor::AutoIndent": {
+    "name": "自動インデント",
+    "description": "コンテキストに応じてインデントを自動調整します。"
+  },
+  "editor::Backspace": {
+    "name": "バックスペース",
+    "description": "カーソルの前の文字を削除します。"
+  },
+  "editor::Backtab": {
+    "name": "インデントを減らす",
+    "description": "タブを削除するか、インデントを減らします。"
+  },
+  "editor::BlameHover": {
+    "name": "Blame 情報を表示",
+    "description": "現在の行の Git Blame 情報を表示します。"
+  },
+  "editor::BlamePreviousRevision": {
+    "name": "前のリビジョンを Blame",
+    "description": "カーソル位置の Blame エントリーの前のリビジョンのファイル Blame を開きます。"
+  },
+  "editor::BlameRevision": {
+    "name": "このリビジョンを Blame",
+    "description": "カーソル位置の Blame エントリーが属するリビジョンのファイル Blame を開きます。"
+  },
+  "editor::Cancel": {
+    "name": "キャンセル",
+    "description": "現在の操作をキャンセルします。"
+  },
+  "editor::CancelFlycheck": {
+    "name": "Flycheck をキャンセル",
+    "description": "実行中の Flycheck をキャンセルします。"
+  },
+  "editor::CancelLanguageServerWork": {
+    "name": "言語サーバーの処理をキャンセル",
+    "description": "言語サーバーの保留中の処理をキャンセルします。"
+  },
+  "editor::ClearFlycheck": {
+    "name": "Flycheck をクリア",
+    "description": "Flycheck の結果を消去します。"
+  },
+  "editor::CollapseAllDiffHunks": {
+    "name": "すべてのハンクを折りたたむ",
+    "description": "エディター内のすべてのハンクを折りたたみます。"
+  },
+  "editor::ComposeCompletion": {
+    "name": "補完を組み合わせ",
+    "description": "複数の補完候補を 1 つの補完に組み合わせます。"
+  },
+  "editor::ConfirmCodeAction": {
+    "name": "コードアクションを確定",
+    "description": "現在選択中のコードアクションを確定して適用します。"
+  },
+  "editor::ConfirmCompletion": {
+    "name": "補完を確定",
+    "description": "現在選択中の補完候補を確定して受け入れます。"
+  },
+  "editor::ConfirmCompletionInsert": {
+    "name": "挿入して補完を確定",
+    "description": "カーソル位置に挿入して補完を確定します。"
+  },
+  "editor::ConfirmCompletionReplace": {
+    "name": "置換して補完を確定",
+    "description": "既存のテキストを置き換えて補完を確定します。"
+  },
+  "editor::ConfirmRename": {
+    "name": "名前変更を確定",
+    "description": "名前変更操作を確定します。"
+  },
+  "editor::ContextMenuFirst": {
+    "name": "コンテキストメニューの最初の項目",
+    "description": "コンテキストメニューの最初の項目へ移動します。"
+  },
+  "editor::ContextMenuLast": {
+    "name": "コンテキストメニューの最後の項目",
+    "description": "コンテキストメニューの最後の項目へ移動します。"
+  },
+  "editor::ContextMenuNext": {
+    "name": "コンテキストメニューの次の項目",
+    "description": "コンテキストメニューの次の項目へ移動します。"
+  },
+  "editor::ContextMenuPrevious": {
+    "name": "コンテキストメニューの前の項目",
+    "description": "コンテキストメニューの前の項目へ移動します。"
+  },
+  "editor::ConvertFromBase64": {
+    "name": "Base64 からデコード",
+    "description": "選択したテキストまたはカーソル位置の単語を Base64 デコードします。"
+  },
+  "editor::ConvertIndentationToSpaces": {
+    "name": "インデントをスペースに変換",
+    "description": "インデントをタブからスペースに変換します。"
+  },
+  "editor::ConvertIndentationToTabs": {
+    "name": "インデントをタブに変換",
+    "description": "インデントをスペースからタブに変換します。"
+  },
+  "editor::ConvertToBase64": {
+    "name": "Base64 にエンコード",
+    "description": "選択したテキストまたはカーソル位置の単語を Base64 エンコードします。"
+  },
+  "editor::ConvertToKebabCase": {
+    "name": "ケバブケースに変換",
+    "description": "選択したテキストを kebab-case に変換します。"
+  },
+  "editor::ConvertToLowerCamelCase": {
+    "name": "ローワーキャメルケースに変換",
+    "description": "選択したテキストを lowerCamelCase に変換します。"
+  },
+  "editor::ConvertToLowerCase": {
+    "name": "小文字に変換",
+    "description": "選択したテキストを小文字に変換します。"
+  },
+  "editor::ConvertToOppositeCase": {
+    "name": "大文字小文字を反転",
+    "description": "選択したテキストの大文字と小文字を切り替えます。"
+  },
+  "editor::ConvertToRot13": {
+    "name": "ROT13 に変換",
+    "description": "選択したテキストに ROT13 変換を適用します。"
+  },
+  "editor::ConvertToRot47": {
+    "name": "ROT47 に変換",
+    "description": "選択したテキストに ROT47 変換を適用します。"
+  },
+  "editor::ConvertToSentenceCase": {
+    "name": "文頭大文字に変換",
+    "description": "選択したテキストを文頭のみ大文字に変換します。"
+  },
+  "editor::ConvertToSnakeCase": {
+    "name": "スネークケースに変換",
+    "description": "選択したテキストを snake_case に変換します。"
+  },
+  "editor::ConvertToTitleCase": {
+    "name": "タイトルケースに変換",
+    "description": "選択したテキストを Title Case に変換します。"
+  },
+  "editor::ConvertToUpperCamelCase": {
+    "name": "アッパーキャメルケースに変換",
+    "description": "選択したテキストを UpperCamelCase に変換します。"
+  },
+  "editor::ConvertToUpperCase": {
+    "name": "大文字に変換",
+    "description": "選択したテキストを UPPERCASE に変換します。"
+  },
+  "editor::Copy": {
+    "name": "コピー",
+    "description": "選択したテキストをクリップボードにコピーします。"
+  },
+  "editor::CopyAndTrim": {
+    "name": "コピーしてインデントを削除",
+    "description": "選択したテキストをクリップボードにコピーし、複数行の選択範囲に共通する先頭のインデントを削除します。"
+  },
+  "editor::CopyFileLocation": {
+    "name": "ファイル位置をコピー",
+    "description": "現在のファイル位置をクリップボードにコピーします。"
+  },
+  "editor::CopyFileName": {
+    "name": "ファイル名をコピー",
+    "description": "現在のファイル名をクリップボードにコピーします。"
+  },
+  "editor::CopyFileNameWithoutExtension": {
+    "name": "拡張子なしのファイル名をコピー",
+    "description": "拡張子を除いたファイル名をクリップボードにコピーします。"
+  },
+  "editor::CopyHighlightJson": {
+    "name": "ハイライト JSON をコピー",
+    "description": "ハイライトされたテキストを JSON としてコピーします。"
+  },
+  "editor::CopyPermalinkToLine": {
+    "name": "行のパーマリンクをコピー",
+    "description": "現在の行または選択範囲のパーマリンクをコピーします。"
+  },
+  "editor::Cut": {
+    "name": "切り取り",
+    "description": "選択したテキストをクリップボードに切り取ります。"
+  },
+  "editor::CutToEndOfLine": {
+    "name": "行末まで切り取り",
+    "description": "カーソル位置から行末まで切り取ります。"
+  },
+  "editor::Delete": {
+    "name": "削除",
+    "description": "カーソルの後の文字を削除します。"
+  },
+  "editor::DeleteLine": {
+    "name": "行を削除",
+    "description": "現在の行を削除します。"
+  },
+  "editor::DeleteToBeginningOfLine": {
+    "name": "行頭まで削除",
+    "description": "カーソル位置から現在の行の先頭まで削除します。"
+  },
+  "editor::DeleteToEndOfLine": {
+    "name": "行末まで削除",
+    "description": "カーソル位置から行末まで削除します。"
+  },
+  "editor::DeleteToNextSubwordEnd": {
+    "name": "次のサブワード末尾まで削除",
+    "description": "カーソル位置から次のサブワードの末尾まで削除します。2 つ以上連続する空白文字に到達すると、次のサブワードの末尾の手前で止まります。"
+  },
+  "editor::DeleteToNextWordEnd": {
+    "name": "次の単語末尾まで削除",
+    "description": "カーソル位置から次の単語の末尾まで削除します。2 つ以上連続する空白文字に到達すると、次の単語の末尾の手前で止まります。"
+  },
+  "editor::DeleteToPreviousSubwordStart": {
+    "name": "前のサブワード先頭まで削除",
+    "description": "カーソル位置から前のサブワードの先頭まで削除します。2 つ以上連続する空白文字に到達すると、前のサブワードの先頭の手前で止まります。"
+  },
+  "editor::DeleteToPreviousWordStart": {
+    "name": "前の単語先頭まで削除",
+    "description": "カーソル位置から前の単語の先頭まで削除します。2 つ以上連続する空白文字に到達すると、前の単語の先頭の手前で止まります。"
+  },
+  "editor::DiffClipboardWithSelection": {
+    "name": "クリップボードと選択範囲を比較",
+    "description": "クリップボード内のテキストと現在の選択範囲の差分を比較します。"
+  },
+  "editor::DisableBreakpoint": {
+    "name": "ブレークポイントを無効化",
+    "description": "現在の行のブレークポイントを無効化します。"
+  },
+  "editor::DuplicateLineDown": {
+    "name": "行を下へ複製",
+    "description": "現在の行を下に複製します。"
+  },
+  "editor::DuplicateLineUp": {
+    "name": "行を上へ複製",
+    "description": "現在の行を上に複製します。"
+  },
+  "editor::DuplicateSelection": {
+    "name": "選択範囲を複製",
+    "description": "選択範囲の後に同じ内容をもう 1 つ挿入します。"
+  },
+  "editor::EditBookmark": {
+    "name": "ブックマークを編集",
+    "description": "現在の行のブックマークのラベルを編集します。"
+  },
+  "editor::EditLogBreakpoint": {
+    "name": "ログブレークポイントを編集",
+    "description": "ブレークポイントのログメッセージを編集します。"
+  },
+  "editor::EnableBreakpoint": {
+    "name": "ブレークポイントを有効化",
+    "description": "現在の行のブレークポイントを有効化します。"
+  },
+  "editor::ExpandAllDiffHunks": {
+    "name": "すべてのハンクを展開",
+    "description": "エディター内のすべてのハンクを展開します。"
+  },
+  "editor::ExpandExcerpts": {
+    "name": "抜粋を展開",
+    "description": "選択範囲を含むすべての抜粋を展開します。"
+  },
+  "editor::ExpandExcerptsDown": {
+    "name": "抜粋を下へ展開",
+    "description": "現在位置の抜粋を下へ展開します。"
+  },
+  "editor::ExpandExcerptsUp": {
+    "name": "抜粋を上へ展開",
+    "description": "現在位置の抜粋を上へ展開します。"
+  },
+  "editor::ExpandMacroRecursively": {
+    "name": "マクロを再帰的に展開",
+    "description": "カーソル位置のマクロを再帰的に展開します。"
+  },
+  "editor::FindAllReferences": {
+    "name": "すべての参照を検索",
+    "description": "カーソル位置のシンボルのすべての参照を検索します。"
+  },
+  "editor::FindNextMatch": {
+    "name": "次の一致箇所を検索",
+    "description": "検索で次の一致箇所を見つけます。"
+  },
+  "editor::FindPreviousMatch": {
+    "name": "前の一致箇所を検索",
+    "description": "検索で前の一致箇所を見つけます。"
+  },
+  "editor::Fold": {
+    "name": "折りたたむ",
+    "description": "現在のコードブロックを折りたたみます。"
+  },
+  "editor::FoldAll": {
+    "name": "すべて折りたたむ",
+    "description": "エディター内の折りたたみ可能なすべての領域を折りたたみます。"
+  },
+  "editor::FoldAtLevel": {
+    "name": "指定レベルで折りたたむ",
+    "description": "指定したインデントレベルのすべてのコードブロックを折りたたみます。"
+  },
+  "editor::FoldAtLevel_1": {
+    "name": "レベル 1 を折りたたむ",
+    "description": "インデントレベル 1 のすべてのコードブロックを折りたたみます。"
+  },
+  "editor::FoldAtLevel_2": {
+    "name": "レベル 2 を折りたたむ",
+    "description": "インデントレベル 2 のすべてのコードブロックを折りたたみます。"
+  },
+  "editor::FoldAtLevel_3": {
+    "name": "レベル 3 を折りたたむ",
+    "description": "インデントレベル 3 のすべてのコードブロックを折りたたみます。"
+  },
+  "editor::FoldAtLevel_4": {
+    "name": "レベル 4 を折りたたむ",
+    "description": "インデントレベル 4 のすべてのコードブロックを折りたたみます。"
+  },
+  "editor::FoldAtLevel_5": {
+    "name": "レベル 5 を折りたたむ",
+    "description": "インデントレベル 5 のすべてのコードブロックを折りたたみます。"
+  },
+  "editor::FoldAtLevel_6": {
+    "name": "レベル 6 を折りたたむ",
+    "description": "インデントレベル 6 のすべてのコードブロックを折りたたみます。"
+  },
+  "editor::FoldAtLevel_7": {
+    "name": "レベル 7 を折りたたむ",
+    "description": "インデントレベル 7 のすべてのコードブロックを折りたたみます。"
+  },
+  "editor::FoldAtLevel_8": {
+    "name": "レベル 8 を折りたたむ",
+    "description": "インデントレベル 8 のすべてのコードブロックを折りたたみます。"
+  },
+  "editor::FoldAtLevel_9": {
+    "name": "レベル 9 を折りたたむ",
+    "description": "インデントレベル 9 のすべてのコードブロックを折りたたみます。"
+  },
+  "editor::FoldFunctionBodies": {
+    "name": "関数本体を折りたたむ",
+    "description": "エディター内のすべての関数本体を折りたたみます。"
+  },
+  "editor::FoldRecursive": {
+    "name": "再帰的に折りたたむ",
+    "description": "現在のコードブロックとそのすべての子ブロックを折りたたみます。"
+  },
+  "editor::FoldSelectedRanges": {
+    "name": "選択範囲を折りたたむ",
+    "description": "選択した範囲を折りたたみます。"
+  },
+  "editor::Format": {
+    "name": "ドキュメントをフォーマット",
+    "description": "ドキュメント全体をフォーマットします。"
+  },
+  "editor::FormatSelections": {
+    "name": "選択範囲をフォーマット",
+    "description": "選択したテキストのみフォーマットします。\n\n現在のフォーマッターが範囲フォーマットに対応している場合のみ使用できます。言語サーバーを使用する場合、選択範囲ごとに LSP の範囲フォーマット要求を送ります。選択したバッファの言語サーバーが範囲フォーマットに対応していない場合、このコマンドは表示されません。Prettier を使用する場合は、Prettier 独自の範囲フォーマットで全選択範囲を含む範囲をフォーマットし、選択範囲外の変更は破棄されます。外部コマンドのフォーマッターは範囲フォーマットに対応していないためスキップされます。"
+  },
+  "editor::GoToDeclaration": {
+    "name": "宣言へ移動",
+    "description": "カーソル位置のシンボルの宣言へ移動します。"
+  },
+  "editor::GoToDeclarationSplit": {
+    "name": "分割ペインで宣言へ移動",
+    "description": "分割ペインで宣言へ移動します。"
+  },
+  "editor::GoToDefinition": {
+    "name": "定義へ移動",
+    "description": "カーソル位置のシンボルの定義へ移動します。"
+  },
+  "editor::GoToDefinitionSplit": {
+    "name": "分割ペインで定義へ移動",
+    "description": "分割ペインで定義へ移動します。"
+  },
+  "editor::GoToDiagnostic": {
+    "name": "次の診断へ移動",
+    "description": "診断が未アクティブの場合は、カーソル位置の診断（あれば）を展開します。それ以外はファイル内の次の診断へ移動します。"
+  },
+  "editor::GoToHunk": {
+    "name": "次のハンクへ移動",
+    "description": "次のハンクへ移動します。"
+  },
+  "editor::GoToImplementation": {
+    "name": "実装へ移動",
+    "description": "カーソル位置のシンボルの実装へ移動します。"
+  },
+  "editor::GoToImplementationSplit": {
+    "name": "分割ペインで実装へ移動",
+    "description": "分割ペインで実装へ移動します。"
+  },
+  "editor::GoToNextBookmark": {
+    "name": "次のブックマークへ移動",
+    "description": "ファイル内の次のブックマークへ移動します。"
+  },
+  "editor::GoToNextChange": {
+    "name": "次の変更へ移動",
+    "description": "ファイル内の次の変更へ移動します。"
+  },
+  "editor::GoToNextDocumentHighlight": {
+    "name": "次のドキュメントハイライトへ移動",
+    "description": "次のドキュメントハイライトへ移動します。"
+  },
+  "editor::GoToNextReference": {
+    "name": "次の参照へ移動",
+    "description": "カーソル位置のシンボルの次の参照へ移動します。"
+  },
+  "editor::GoToNextSymbol": {
+    "name": "次のシンボルへ移動",
+    "description": "次のシンボルへ移動します。"
+  },
+  "editor::GoToParentModule": {
+    "name": "親モジュールへ移動",
+    "description": "現在のファイルの親モジュールへ移動します。"
+  },
+  "editor::GoToPreviousBookmark": {
+    "name": "前のブックマークへ移動",
+    "description": "ファイル内の前のブックマークへ移動します。"
+  },
+  "editor::GoToPreviousChange": {
+    "name": "前の変更へ移動",
+    "description": "ファイル内の前の変更へ移動します。"
+  },
+  "editor::GoToPreviousDiagnostic": {
+    "name": "前の診断へ移動",
+    "description": "診断が未アクティブの場合は、カーソル位置の診断（あれば）を展開します。それ以外はファイル内の前の診断へ移動します。"
+  },
+  "editor::GoToPreviousDocumentHighlight": {
+    "name": "前のドキュメントハイライトへ移動",
+    "description": "前のドキュメントハイライトへ移動します。"
+  },
+  "editor::GoToPreviousHunk": {
+    "name": "前のハンクへ移動",
+    "description": "前のハンクへ移動します。"
+  },
+  "editor::GoToPreviousReference": {
+    "name": "前の参照へ移動",
+    "description": "カーソル位置のシンボルの前の参照へ移動します。"
+  },
+  "editor::GoToPreviousSymbol": {
+    "name": "前のシンボルへ移動",
+    "description": "前のシンボルへ移動します。"
+  },
+  "editor::GoToTypeDefinition": {
+    "name": "型定義へ移動",
+    "description": "カーソル位置のシンボルの型定義へ移動します。"
+  },
+  "editor::GoToTypeDefinitionSplit": {
+    "name": "分割ペインで型定義へ移動",
+    "description": "分割ペインで型定義へ移動します。"
+  },
+  "editor::HalfPageDown": {
+    "name": "半ページ下へスクロール",
+    "description": "半ページ下へスクロールします。"
+  },
+  "editor::HalfPageUp": {
+    "name": "半ページ上へスクロール",
+    "description": "半ページ上へスクロールします。"
+  },
+  "editor::HandleInput": {
+    "name": "入力を処理",
+    "description": "エディター内のテキスト入力を処理します。"
+  },
+  "editor::Hover": {
+    "name": "ホバー情報を表示",
+    "description": "カーソル位置のシンボルのホバー情報を表示します。"
+  },
+  "editor::Indent": {
+    "name": "インデントを増やす",
+    "description": "選択した行のインデントを増やします。"
+  },
+  "editor::InsertSnippet": {
+    "name": "スニペットを挿入",
+    "description": "カーソル位置にスニペットを挿入します。"
+  },
+  "editor::InsertUuidV4": {
+    "name": "UUID v4 を挿入",
+    "description": "カーソル位置に UUID v4 を挿入します。"
+  },
+  "editor::InsertUuidV7": {
+    "name": "UUID v7 を挿入",
+    "description": "カーソル位置に UUID v7 を挿入します。"
+  },
+  "editor::JoinLines": {
+    "name": "行を連結",
+    "description": "現在の行と次の行を連結します。"
+  },
+  "editor::KillRingCut": {
+    "name": "キルリングへ切り取り",
+    "description": "キルリングへ切り取ります（Emacs 方式）。"
+  },
+  "editor::KillRingYank": {
+    "name": "キルリングから貼り付け",
+    "description": "キルリングから貼り付けます（Emacs 方式）。"
+  },
+  "editor::LineDown": {
+    "name": "1 行下へ",
+    "description": "カーソルを 1 行下へ移動します。"
+  },
+  "editor::LineUp": {
+    "name": "1 行上へ",
+    "description": "カーソルを 1 行上へ移動します。"
+  },
+  "editor::MoveDown": {
+    "name": "下へ移動",
+    "description": "カーソルを下へ移動します。"
+  },
+  "editor::MoveDownByLines": {
+    "name": "複数行下へ移動",
+    "description": "カーソルを指定した行数だけ下へ移動します。"
+  },
+  "editor::MoveLeft": {
+    "name": "左へ移動",
+    "description": "カーソルを左へ移動します。"
+  },
+  "editor::MoveLineDown": {
+    "name": "行を下へ移動",
+    "description": "現在の行を下へ移動します。"
+  },
+  "editor::MoveLineUp": {
+    "name": "行を上へ移動",
+    "description": "現在の行を上へ移動します。"
+  },
+  "editor::MovePageDown": {
+    "name": "1 ページ下へ移動",
+    "description": "カーソルを 1 ページ分下へ移動します。"
+  },
+  "editor::MovePageUp": {
+    "name": "1 ページ上へ移動",
+    "description": "カーソルを 1 ページ分上へ移動します。"
+  },
+  "editor::MoveRight": {
+    "name": "右へ移動",
+    "description": "カーソルを右へ移動します。"
+  },
+  "editor::MoveToBeginning": {
+    "name": "ドキュメントの先頭へ移動",
+    "description": "カーソルをドキュメントの先頭へ移動します。"
+  },
+  "editor::MoveToBeginningOfLine": {
+    "name": "行頭へ移動",
+    "description": "カーソルを現在の行の先頭へ移動します。"
+  },
+  "editor::MoveToEnclosingBracket": {
+    "name": "対応する括弧へ移動",
+    "description": "カーソルを外側の括弧へ移動します。"
+  },
+  "editor::MoveToEnd": {
+    "name": "ドキュメントの末尾へ移動",
+    "description": "カーソルをドキュメントの末尾へ移動します。"
+  },
+  "editor::MoveToEndOfExcerpt": {
+    "name": "抜粋の末尾へ移動",
+    "description": "カーソルを現在の抜粋の末尾へ移動します。"
+  },
+  "editor::MoveToEndOfLargerSyntaxNode": {
+    "name": "より大きな構文ノードの末尾へ移動",
+    "description": "カーソルを次により大きな構文ノードの末尾へ移動します。"
+  },
+  "editor::MoveToEndOfLine": {
+    "name": "行末へ移動",
+    "description": "カーソルを現在の行の末尾へ移動します。"
+  },
+  "editor::MoveToEndOfParagraph": {
+    "name": "段落の末尾へ移動",
+    "description": "カーソルを段落の末尾へ移動します。"
+  },
+  "editor::MoveToEndOfPreviousExcerpt": {
+    "name": "前の抜粋の末尾へ移動",
+    "description": "カーソルを前の抜粋の末尾へ移動します。"
+  },
+  "editor::MoveToNextCommentParagraph": {
+    "name": "次のコメント段落へ移動",
+    "description": "カーソルを次のコメント段落の先頭へ移動します。"
+  },
+  "editor::MoveToNextSubwordEnd": {
+    "name": "次のサブワード末尾へ移動",
+    "description": "カーソルを次のサブワードの末尾へ移動します。"
+  },
+  "editor::MoveToNextWordEnd": {
+    "name": "次の単語末尾へ移動",
+    "description": "カーソルを次の単語の末尾へ移動します。"
+  },
+  "editor::MoveToPreviousCommentParagraph": {
+    "name": "前のコメント段落へ移動",
+    "description": "カーソルを前のコメント段落の先頭へ移動します。"
+  },
+  "editor::MoveToPreviousSubwordStart": {
+    "name": "前のサブワード先頭へ移動",
+    "description": "カーソルを前のサブワードの先頭へ移動します。"
+  },
+  "editor::MoveToPreviousWordStart": {
+    "name": "前の単語先頭へ移動",
+    "description": "カーソルを前の単語の先頭へ移動します。"
+  },
+  "editor::MoveToStartOfExcerpt": {
+    "name": "抜粋の先頭へ移動",
+    "description": "カーソルを現在の抜粋の先頭へ移動します。"
+  },
+  "editor::MoveToStartOfLargerSyntaxNode": {
+    "name": "より大きな構文ノードの先頭へ移動",
+    "description": "カーソルを次により大きな構文ノードの先頭へ移動します。"
+  },
+  "editor::MoveToStartOfNextExcerpt": {
+    "name": "次の抜粋の先頭へ移動",
+    "description": "カーソルを次の抜粋の先頭へ移動します。"
+  },
+  "editor::MoveToStartOfParagraph": {
+    "name": "段落の先頭へ移動",
+    "description": "カーソルを段落の先頭へ移動します。"
+  },
+  "editor::MoveUp": {
+    "name": "上へ移動",
+    "description": "カーソルを上へ移動します。"
+  },
+  "editor::MoveUpByLines": {
+    "name": "複数行上へ移動",
+    "description": "カーソルを指定した行数だけ上へ移動します。"
+  },
+  "editor::Newline": {
+    "name": "改行",
+    "description": "新しい行を挿入し、カーソルをその行へ移動します。"
+  },
+  "editor::NewlineAbove": {
+    "name": "上に新しい行を挿入",
+    "description": "現在の行の上に新しい行を挿入します。"
+  },
+  "editor::NewlineBelow": {
+    "name": "下に新しい行を挿入",
+    "description": "現在の行の下に新しい行を挿入します。"
+  },
+  "editor::NextScreen": {
+    "name": "次の画面へ",
+    "description": "次の画面へスクロールします。"
+  },
+  "editor::NextSnippetTabstop": {
+    "name": "次のスニペットタブストップ",
+    "description": "次のスニペットタブストップがあればそこへ移動します。"
+  },
+  "editor::OpenContextMenu": {
+    "name": "コンテキストメニューを開く",
+    "description": "カーソル位置でコンテキストメニューを開きます。"
+  },
+  "editor::OpenDocs": {
+    "name": "ドキュメントを開く",
+    "description": "カーソル位置のシンボルのドキュメントを開きます。"
+  },
+  "editor::OpenExcerpts": {
+    "name": "抜粋を開く",
+    "description": "現在のファイル内の抜粋を開きます。"
+  },
+  "editor::OpenExcerptsSplit": {
+    "name": "分割ペインで抜粋を開く",
+    "description": "分割ペインで抜粋を開きます。"
+  },
+  "editor::OpenGitBlameCommit": {
+    "name": "Blame のコミットを開く",
+    "description": "カーソル位置の Blame に対応する Git コミットを開きます。"
+  },
+  "editor::OpenPermalinkToLine": {
+    "name": "行のパーマリンクを開く",
+    "description": "現在の行または選択範囲のパーマリンクを開きます。"
+  },
+  "editor::OpenProposedChangesEditor": {
+    "name": "提案変更エディターを開く",
+    "description": "提案変更エディターを開きます。"
+  },
+  "editor::OpenSelectedFilename": {
+    "name": "選択したファイル名を開く",
+    "description": "エディターで選択したファイル名に対応するファイルを開きます。"
+  },
+  "editor::OpenSelectionsInMultibuffer": {
+    "name": "マルチバッファで選択範囲を開く",
+    "description": "すべての選択範囲をマルチバッファで開きます。"
+  },
+  "editor::OpenUrl": {
+    "name": "リンクを開く",
+    "description": "カーソル位置の URL を開きます。"
+  },
+  "editor::OrganizeImports": {
+    "name": "インポートを整理",
+    "description": "import 文を整理します。"
+  },
+  "editor::Outdent": {
+    "name": "インデントを減らす",
+    "description": "選択した行のインデントを減らします。"
+  },
+  "editor::PageDown": {
+    "name": "次のページへ",
+    "description": "1 ページ分下へスクロールします。"
+  },
+  "editor::PageUp": {
+    "name": "前のページへ",
+    "description": "1 ページ分上へスクロールします。"
+  },
+  "editor::Paste": {
+    "name": "貼り付け",
+    "description": "クリップボードから貼り付けます。"
+  },
+  "editor::PreviousSnippetTabstop": {
+    "name": "前のスニペットタブストップ",
+    "description": "前のスニペットタブストップがあればそこへ移動します。"
+  },
+  "editor::Redo": {
+    "name": "やり直し",
+    "description": "直前に取り消した編集をやり直します。"
+  },
+  "editor::RedoSelection": {
+    "name": "選択範囲の変更をやり直し",
+    "description": "直前の選択範囲の変更をやり直します。"
+  },
+  "editor::ReloadFile": {
+    "name": "ファイルを再読み込み",
+    "description": "ファイルをディスクから再読み込みします。"
+  },
+  "editor::Rename": {
+    "name": "シンボルの名前を変更",
+    "description": "カーソル位置のシンボルの名前を変更します。"
+  },
+  "editor::RestartLanguageServer": {
+    "name": "言語サーバーを再起動",
+    "description": "現在のファイルの言語サーバーを再起動します。"
+  },
+  "editor::RevealInFileManager": {
+    "name": "ファイルマネージャーで表示",
+    "description": "現在のファイルをシステムのファイルマネージャーで表示します。"
+  },
+  "editor::ReverseLines": {
+    "name": "行の順序を反転",
+    "description": "選択した行の順序を反転します。"
+  },
+  "editor::Rewrap": {
+    "name": "再折り返し",
+    "description": "テキストが推奨行長を超えないように再折り返しします。"
+  },
+  "editor::RotateSelectionsBackward": {
+    "name": "選択範囲を後ろへローテート",
+    "description": "選択範囲または行を後ろ方向にローテートします。"
+  },
+  "editor::RotateSelectionsForward": {
+    "name": "選択範囲を前へローテート",
+    "description": "選択範囲または行を前方向にローテートします。"
+  },
+  "editor::RunFlycheck": {
+    "name": "Flycheck を実行",
+    "description": "Flycheck の診断を実行します。"
+  },
+  "editor::SaveLocation": {
+    "name": "位置を保存",
+    "description": "現在の位置をナビゲーション履歴に保存します。"
+  },
+  "editor::ScrollCursorBottom": {
+    "name": "カーソルを下端へスクロール",
+    "description": "カーソルが表示領域の下端に来るようビューをスクロールします。"
+  },
+  "editor::ScrollCursorCenter": {
+    "name": "カーソルを中央へスクロール",
+    "description": "カーソルが表示領域の中央に来るようビューをスクロールします。"
+  },
+  "editor::ScrollCursorCenterTopBottom": {
+    "name": "カーソルを中央/上端/下端でローテート",
+    "description": "カーソル位置を中央・上端・下端の間でローテートします。"
+  },
+  "editor::ScrollCursorTop": {
+    "name": "カーソルを上端へスクロール",
+    "description": "カーソルが表示領域の上端に来るようビューをスクロールします。"
+  },
+  "editor::SelectAll": {
+    "name": "すべて選択",
+    "description": "エディター内のすべてのテキストを選択します。"
+  },
+  "editor::SelectAllMatches": {
+    "name": "すべての一致箇所を選択",
+    "description": "現在の選択範囲に一致するすべての箇所を選択します。"
+  },
+  "editor::SelectAroundDelimiters": {
+    "name": "区切り文字と内容を選択",
+    "description": "最も近い外側の区切り文字（角括弧、波括弧、丸括弧、引用符）とその内容を選択します。繰り返すと選択範囲が 1 つ外側の区切り文字へ広がります。"
+  },
+  "editor::SelectDown": {
+    "name": "下へ選択",
+    "description": "選択範囲を下へ拡張します。"
+  },
+  "editor::SelectDownByLines": {
+    "name": "複数行下へ選択",
+    "description": "選択範囲を指定した行数だけ下へ拡張します。"
+  },
+  "editor::SelectEnclosingSymbol": {
+    "name": "外側のシンボルを選択",
+    "description": "外側のシンボルを選択します。"
+  },
+  "editor::SelectInsideDelimiters": {
+    "name": "区切り文字内の内容を選択",
+    "description": "最も近い外側の区切り文字（角括弧、波括弧、丸括弧、引用符）の内容を選択します。区切り文字自体は含みません。繰り返すと選択範囲が 1 つ外側の区切り文字へ広がります。"
+  },
+  "editor::SelectLargerSyntaxNode": {
+    "name": "より大きな構文ノードを選択",
+    "description": "次により大きな構文ノードを選択します。"
+  },
+  "editor::SelectLeft": {
+    "name": "左へ選択",
+    "description": "選択範囲を左へ拡張します。"
+  },
+  "editor::SelectLine": {
+    "name": "行を選択",
+    "description": "現在の行を選択します。"
+  },
+  "editor::SelectNext": {
+    "name": "次の一致箇所を選択",
+    "description": "現在の選択範囲に一致する次の箇所を選択します。"
+  },
+  "editor::SelectNextSyntaxNode": {
+    "name": "次の構文ノードを選択",
+    "description": "次の同じ階層の構文ノードを選択します。"
+  },
+  "editor::SelectPageDown": {
+    "name": "1 ページ下へ選択",
+    "description": "選択範囲を 1 ページ分下へ拡張します。"
+  },
+  "editor::SelectPageUp": {
+    "name": "1 ページ上へ選択",
+    "description": "選択範囲を 1 ページ分上へ拡張します。"
+  },
+  "editor::SelectPrevious": {
+    "name": "前の一致箇所を選択",
+    "description": "現在の選択範囲に一致する前の箇所を選択します。"
+  },
+  "editor::SelectPreviousSyntaxNode": {
+    "name": "前の構文ノードを選択",
+    "description": "前の同じ階層の構文ノードを選択します。"
+  },
+  "editor::SelectRight": {
+    "name": "右へ選択",
+    "description": "選択範囲を右へ拡張します。"
+  },
+  "editor::SelectSmallerSyntaxNode": {
+    "name": "より小さな構文ノードを選択",
+    "description": "次により小さな構文ノードを選択します。"
+  },
+  "editor::SelectToBeginning": {
+    "name": "ドキュメントの先頭まで選択",
+    "description": "ドキュメントの先頭まで選択します。"
+  },
+  "editor::SelectToBeginningOfLine": {
+    "name": "行頭まで選択",
+    "description": "カーソル位置から現在の行の先頭まで選択します。"
+  },
+  "editor::SelectToEnd": {
+    "name": "ドキュメントの末尾まで選択",
+    "description": "ドキュメントの末尾まで選択します。"
+  },
+  "editor::SelectToEndOfExcerpt": {
+    "name": "抜粋の末尾まで選択",
+    "description": "現在の抜粋の末尾まで選択します。"
+  },
+  "editor::SelectToEndOfLargerSyntaxNode": {
+    "name": "より大きな構文ノードの末尾まで選択",
+    "description": "次により大きな構文ノードの末尾まで選択します。"
+  },
+  "editor::SelectToEndOfLine": {
+    "name": "行末まで選択",
+    "description": "カーソル位置から現在の行の末尾まで選択します。"
+  },
+  "editor::SelectToEndOfParagraph": {
+    "name": "段落の末尾まで選択",
+    "description": "段落の末尾まで選択します。"
+  },
+  "editor::SelectToEndOfPreviousExcerpt": {
+    "name": "前の抜粋の末尾まで選択",
+    "description": "前の抜粋の末尾まで選択します。"
+  },
+  "editor::SelectToNextSubwordEnd": {
+    "name": "次のサブワード末尾まで選択",
+    "description": "次のサブワードの末尾まで選択します。"
+  },
+  "editor::SelectToNextWordEnd": {
+    "name": "次の単語末尾まで選択",
+    "description": "次の単語の末尾まで選択します。"
+  },
+  "editor::SelectToPreviousSubwordStart": {
+    "name": "前のサブワード先頭まで選択",
+    "description": "前のサブワードの先頭まで選択します。"
+  },
+  "editor::SelectToPreviousWordStart": {
+    "name": "前の単語先頭まで選択",
+    "description": "前の単語の先頭まで選択します。"
+  },
+  "editor::SelectToStartOfExcerpt": {
+    "name": "抜粋の先頭まで選択",
+    "description": "現在の抜粋の先頭まで選択します。"
+  },
+  "editor::SelectToStartOfLargerSyntaxNode": {
+    "name": "より大きな構文ノードの先頭まで選択",
+    "description": "次により大きな構文ノードの先頭まで選択します。"
+  },
+  "editor::SelectToStartOfNextExcerpt": {
+    "name": "次の抜粋の先頭まで選択",
+    "description": "次の抜粋の先頭まで選択します。"
+  },
+  "editor::SelectToStartOfParagraph": {
+    "name": "段落の先頭まで選択",
+    "description": "段落の先頭まで選択します。"
+  },
+  "editor::SelectUp": {
+    "name": "上へ選択",
+    "description": "選択範囲を上へ拡張します。"
+  },
+  "editor::SelectUpByLines": {
+    "name": "複数行上へ選択",
+    "description": "選択範囲を指定した行数だけ上へ拡張します。"
+  },
+  "editor::SetMark": {
+    "name": "マークを設定",
+    "description": "現在の位置にマークを設定します。"
+  },
+  "editor::ShowCharacterPalette": {
+    "name": "文字パレットを表示",
+    "description": "システムの文字パレットを表示します。"
+  },
+  "editor::ShowCompletions": {
+    "name": "補完を表示",
+    "description": "カーソル位置にコード補完の候補を表示します。"
+  },
+  "editor::ShowSignatureHelp": {
+    "name": "シグネチャヘルプを表示",
+    "description": "現在の関数のシグネチャヘルプを表示します。"
+  },
+  "editor::ShowWordCompletions": {
+    "name": "単語補完を表示",
+    "description": "単語の補完を表示します。"
+  },
+  "editor::ShuffleLines": {
+    "name": "行をシャッフル",
+    "description": "選択した行の順序をランダムにシャッフルします。"
+  },
+  "editor::SignatureHelpNext": {
+    "name": "次のシグネチャ",
+    "description": "シグネチャヘルプのポップアップで次のシグネチャへ移動します。"
+  },
+  "editor::SignatureHelpPrevious": {
+    "name": "前のシグネチャ",
+    "description": "シグネチャヘルプのポップアップで前のシグネチャへ移動します。"
+  },
+  "editor::SortLinesByLength": {
+    "name": "行を長さで並び替え",
+    "description": "選択した行を長さで並び替えます。"
+  },
+  "editor::SortLinesCaseInsensitive": {
+    "name": "行を並び替え（大文字小文字を無視）",
+    "description": "大文字小文字を無視して選択した行を並び替えます。"
+  },
+  "editor::SortLinesCaseSensitive": {
+    "name": "行を並び替え（大文字小文字を区別）",
+    "description": "大文字小文字を区別して選択した行を並び替えます。"
+  },
+  "editor::SpawnNearestTask": {
+    "name": "近くのタスクを実行",
+    "description": "現在のカーソル位置に最も近い利用可能なタスクを実行します。"
+  },
+  "editor::SplitSelectionIntoLines": {
+    "name": "選択範囲を行に分割",
+    "description": "選択範囲を個別の行に分割します。"
+  },
+  "editor::StopLanguageServer": {
+    "name": "言語サーバーを停止",
+    "description": "現在のファイルの言語サーバーを停止します。"
+  },
+  "editor::SwapSelectionEnds": {
+    "name": "選択範囲の両端を入れ替え",
+    "description": "現在の選択範囲の先頭と末尾を入れ替えます。"
+  },
+  "editor::SwitchSourceHeader": {
+    "name": "ソース/ヘッダーを切り替え",
+    "description": "ソースファイルとヘッダーファイルの間で切り替えます。"
+  },
+  "editor::Tab": {
+    "name": "タブを挿入",
+    "description": "タブを挿入するか、インデントを増やします。"
+  },
+  "editor::ToggleAllDiffHunks": {
+    "name": "すべてのハンクを切り替え",
+    "description": "エディター内のすべてのハンクを切り替えます。展開されているハンクが 1 つでもあればすべて折りたたみ、なければすべて展開します。"
+  },
+  "editor::ToggleAutoSignatureHelp": {
+    "name": "自動シグネチャヘルプを切り替え",
+    "description": "シグネチャヘルプの自動表示のオン/オフを切り替えます。"
+  },
+  "editor::ToggleBlockComments": {
+    "name": "ブロックコメントを切り替え",
+    "description": "選択したテキストにブロックコメントのマークを追加または削除します。"
+  },
+  "editor::ToggleBookmark": {
+    "name": "ブックマークを切り替え",
+    "description": "現在の行にブックマークを追加または削除します。"
+  },
+  "editor::ToggleBookmarkWithLabel": {
+    "name": "ラベル付きブックマークを切り替え",
+    "description": "現在の行にブックマークを追加または削除します。追加時はラベルの入力を求められます。"
+  },
+  "editor::ToggleBreadcrumb": {
+    "name": "パンくずリストを切り替え",
+    "description": "パンくずリストの表示を切り替えます。"
+  },
+  "editor::ToggleBreakpoint": {
+    "name": "ブレークポイントを切り替え",
+    "description": "現在の行にブレークポイントを追加または削除します。"
+  },
+  "editor::ToggleCase": {
+    "name": "大文字小文字を切り替え",
+    "description": "選択したテキストの大文字と小文字を切り替えます。"
+  },
+  "editor::ToggleCodeActions": {
+    "name": "コードアクションを切り替え",
+    "description": "カーソル位置で利用可能なコードアクションの表示を切り替えます。"
+  },
+  "editor::ToggleCodeLens": {
+    "name": "CodeLens を切り替え",
+    "description": "CodeLens の表示を切り替えます。"
+  },
+  "editor::ToggleComments": {
+    "name": "コメントを切り替え",
+    "description": "選択した行にコメントのマークを追加または削除します。"
+  },
+  "editor::ToggleDiagnostics": {
+    "name": "診断を切り替え",
+    "description": "診断パネルの表示を切り替えます。"
+  },
+  "editor::ToggleFocus": {
+    "name": "フォーカスを切り替え",
+    "description": "フォーカスを前にアクティブだったバッファーへ切り替えます。"
+  },
+  "editor::ToggleFold": {
+    "name": "折りたたみを切り替え",
+    "description": "現在位置の折りたたみ/展開を切り替えます。"
+  },
+  "editor::ToggleFoldAll": {
+    "name": "すべての折りたたみを切り替え",
+    "description": "バッファー内のすべての折りたたみ領域、またはマルチバッファ内のすべての抜粋を折りたたむか展開します。"
+  },
+  "editor::ToggleFoldRecursive": {
+    "name": "再帰折りたたみを切り替え",
+    "description": "現在位置を再帰的に折りたたむか展開します。"
+  },
+  "editor::ToggleGitBlameInline": {
+    "name": "インライン Blame を切り替え",
+    "description": "行内の Git Blame 情報の表示を切り替えます。"
+  },
+  "editor::ToggleIndentGuides": {
+    "name": "インデントガイドを切り替え",
+    "description": "インデントガイドの表示を切り替えます。"
+  },
+  "editor::ToggleInlayHints": {
+    "name": "インレイヒントを切り替え",
+    "description": "インレイヒントの表示を切り替えます。"
+  },
+  "editor::ToggleInlineDiagnostics": {
+    "name": "インライン診断を切り替え",
+    "description": "インライン診断の表示を切り替えます。"
+  },
+  "editor::ToggleInlineValues": {
+    "name": "インライン値を切り替え",
+    "description": "インライン値の表示を切り替えます。"
+  },
+  "editor::ToggleLineNumbers": {
+    "name": "行番号を切り替え",
+    "description": "行番号の表示を切り替えます。"
+  },
+  "editor::ToggleMinimap": {
+    "name": "ミニマップを切り替え",
+    "description": "ミニマップの表示を切り替えます。"
+  },
+  "editor::ToggleRelativeLineNumbers": {
+    "name": "相対行番号を切り替え",
+    "description": "相対行番号の表示を切り替えます。"
+  },
+  "editor::ToggleSelectedDiffHunks": {
+    "name": "選択したハンクを切り替え",
+    "description": "選択したハンクの差分の表示を切り替えます。"
+  },
+  "editor::ToggleSelectionMenu": {
+    "name": "選択メニューを切り替え",
+    "description": "選択メニューの表示を切り替えます。"
+  },
+  "editor::ToggleSemanticHighlights": {
+    "name": "セマンティックハイライトを切り替え",
+    "description": "セマンティックハイライトの表示を切り替えます。"
+  },
+  "editor::ToggleSoftWrap": {
+    "name": "折り返しを切り替え",
+    "description": "ソフト折り返しのオン/オフを切り替えます。"
+  },
+  "editor::ToggleSplitDiff": {
+    "name": "分割差分ビューを切り替え"
+  },
+  "editor::ToggleTabBar": {
+    "name": "タブバーを切り替え",
+    "description": "タブバーの表示を切り替えます。"
+  },
+  "editor::Transpose": {
+    "name": "文字を入れ替え",
+    "description": "カーソルの両側の文字を入れ替えます。"
+  },
+  "editor::Undo": {
+    "name": "元に戻す",
+    "description": "直前の編集を元に戻します。"
+  },
+  "editor::UndoSelection": {
+    "name": "選択範囲の変更を元に戻す",
+    "description": "直前の選択範囲の変更を元に戻します。"
+  },
+  "editor::UnfoldAll": {
+    "name": "すべて展開",
+    "description": "折りたたまれているすべての領域を展開します。"
+  },
+  "editor::UnfoldLines": {
+    "name": "行を展開",
+    "description": "カーソル位置の行を展開します。"
+  },
+  "editor::UnfoldRecursive": {
+    "name": "再帰的に展開",
+    "description": "カーソル位置を再帰的に展開します。"
+  },
+  "editor::UniqueLinesCaseInsensitive": {
+    "name": "重複行を削除（大文字小文字を無視）",
+    "description": "重複している行を削除します（大文字小文字を無視）。"
+  },
+  "editor::UniqueLinesCaseSensitive": {
+    "name": "重複行を削除（大文字小文字を区別）",
+    "description": "重複している行を削除します（大文字小文字を区別）。"
+  },
+  "editor::UnwrapSyntaxNode": {
+    "name": "外側の構文ノードを削除",
+    "description": "現在の選択範囲から外側の構文ノード（括弧やクロージャーなど）を取り除きます。"
+  },
+  "editor::ViewBookmarks": {
+    "name": "ブックマークを表示",
+    "description": "プロジェクト内のすべてのブックマークを一覧表示するビューを開きます。"
+  },
+  "editor::WrapSelectionsInTag": {
+    "name": "選択範囲をタグで囲む",
+    "description": "選択範囲を現在の言語で指定されたタグで囲みます。"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "recent_projects::AddToWorkspace": {
+    "name": "ワークスペースに追加"
+  },
+  "recent_projects::RemoveSelected": {
+    "name": "選択した項目を削除"
+  },
+  "recent_projects::ToggleActionsMenu": {
+    "name": "操作メニューを切り替え"
+  }
+}

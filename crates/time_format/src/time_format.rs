@@ -70,6 +70,14 @@ fn uses_chinese_locale() -> bool {
     i18n::language() == i18n::Language::SimplifiedChinese
 }
 
+// Chinese and Japanese both write dates year-first, e.g. 2026/12/15 or 2026年12月15日.
+fn uses_year_first_dates() -> bool {
+    matches!(
+        i18n::language(),
+        i18n::Language::SimplifiedChinese | i18n::Language::Japanese
+    )
+}
+
 fn format_absolute_date(
     timestamp: OffsetDateTime,
     reference: OffsetDateTime,
@@ -376,7 +384,7 @@ fn format_naive_date(date: time::Date, is_12_hour_time: bool) -> String {
     let year = date.year();
     let month = date.month() as u8;
     let day = date.day();
-    if uses_chinese_locale() {
+    if uses_year_first_dates() {
         format!("{year}/{month}/{day}")
     } else if is_12_hour_time {
         format!("{month:02}/{day:02}/{year}")
@@ -387,7 +395,7 @@ fn format_naive_date(date: time::Date, is_12_hour_time: bool) -> String {
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 fn format_naive_date_medium(date: time::Date, is_12_hour_time: bool) -> String {
-    if uses_chinese_locale() {
+    if uses_year_first_dates() {
         format!("{}年{}月{}日", date.year(), date.month() as u8, date.day())
     } else {
         format_naive_date(date, is_12_hour_time)
@@ -436,7 +444,7 @@ static CURRENT_LOCALE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 fn uses_12_hour_time() -> bool {
-    if uses_chinese_locale() {
+    if uses_year_first_dates() {
         return false;
     }
     let current_locale = CURRENT_LOCALE

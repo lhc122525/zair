@@ -1,0 +1,15 @@
+{
+  "Deprecated, use {new_name}": "非推奨です。{new_name} を使用してください",
+  "Emacs (beta)": "Emacs（ベータ版）",
+  "Errors in user keymap file.": "ユーザーのキーマップファイルにエラーがあります。",
+  "In binding {keystrokes}, {error}": "キーバインド {keystrokes} のエラー: {error}",
+  "In section with {context}:": "{context} のセクション内:",
+  "In section without context predicate:": "コンテキスト条件のないセクション内:",
+  "In unbind {keystrokes}, {error}": "バインド解除 {keystrokes} のエラー: {error}",
+  "No action named this.": "この名前のコマンドはありません。",
+  "No language with this name is installed.": "この名前の言語はインストールされていません。",
+  "Parse error in section `context` field: {error}": "セクションの `context` フィールドの解析エラー: {error}",
+  "This action does not take input - just the action name string should be used.": "このコマンドは入力を受け付けません。コマンド名の文字列だけを指定してください。",
+  "Unrecognized fields: {fields}": "認識できないフィールド: {fields}",
+  "Zair (Default)": "Zair（デフォルト）"
+}

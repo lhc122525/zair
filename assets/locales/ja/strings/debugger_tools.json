@@ -1,0 +1,9 @@
+{
+  "Adapter Logs": "アダプターログ",
+  "Clear": "クリア",
+  "DAP Logs": "DAP ログ",
+  "Initialization Sequence": "初期化シーケンス",
+  "No adapter selected": "アダプターが選択されていません",
+  "RPC Messages": "RPC メッセージ",
+  "Session {id} (child)": "セッション {id}（子セッション）"
+}

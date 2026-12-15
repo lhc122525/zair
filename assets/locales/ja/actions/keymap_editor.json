@@ -1,0 +1,46 @@
+{
+  "keymap_editor::CopyAction": {
+    "name": "コマンドをコピー",
+    "description": "コマンド名をクリップボードにコピーします。"
+  },
+  "keymap_editor::CopyContext": {
+    "name": "コンテキストをコピー",
+    "description": "コンテキスト条件をクリップボードにコピーします。"
+  },
+  "keymap_editor::CreateBinding": {
+    "name": "キーバインドを作成",
+    "description": "選択したコマンドに新しいキーバインドを作成します。"
+  },
+  "keymap_editor::DeleteBinding": {
+    "name": "キーバインドを削除",
+    "description": "選択したキーバインドを削除します。"
+  },
+  "keymap_editor::EditBinding": {
+    "name": "キーバインドを編集",
+    "description": "選択したキーバインドを編集します。"
+  },
+  "keymap_editor::OpenCreateKeybindingModal": {
+    "name": "キーバインドを新規作成",
+    "description": "新しいキーバインドをゼロから作成し、コマンドの選択を促します。"
+  },
+  "keymap_editor::ShowMatchingKeybinds": {
+    "name": "一致するキーバインドを表示",
+    "description": "選択したキーバインドと同じキー入力を持つキーバインドを表示します。"
+  },
+  "keymap_editor::ToggleConflictFilter": {
+    "name": "競合の絞り込みを切り替え",
+    "description": "競合の絞り込みを切り替えます。"
+  },
+  "keymap_editor::ToggleExactKeystrokeMatching": {
+    "name": "キー入力の完全一致を切り替え",
+    "description": "キー入力検索の完全一致を切り替えます。"
+  },
+  "keymap_editor::ToggleKeystrokeSearch": {
+    "name": "キー入力検索を切り替え",
+    "description": "キー入力検索を切り替えます。"
+  },
+  "keymap_editor::ToggleNoActionBindings": {
+    "name": "NoAction バインドを切り替え",
+    "description": "NoAction キーバインドの表示を切り替えます。"
+  }
+}

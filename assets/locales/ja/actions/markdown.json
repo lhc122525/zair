@@ -1,0 +1,62 @@
+{
+  "markdown::CloseAndReturnToEditor": {
+    "name": "閉じてエディターに戻る",
+    "description": "Markdown プレビューを閉じ、フォーカスをソースファイルのエディターに戻します。"
+  },
+  "markdown::Copy": {
+    "name": "コピー",
+    "description": "選択したテキストをクリップボードにコピーします。"
+  },
+  "markdown::CopyAsMarkdown": {
+    "name": "Markdown としてコピー",
+    "description": "選択したテキストを Markdown 形式でクリップボードにコピーします。"
+  },
+  "markdown::OpenFollowingPreview": {
+    "name": "フォロープレビューを開く",
+    "description": "エディターに同期するフォロー式の Markdown プレビューを開きます。"
+  },
+  "markdown::OpenPreview": {
+    "name": "プレビューを開く",
+    "description": "現在のファイルの Markdown プレビューを開きます。"
+  },
+  "markdown::OpenPreviewToTheSide": {
+    "name": "サイドにプレビューを開く",
+    "description": "分割ペインで Markdown プレビューを開きます。"
+  },
+  "markdown::ScrollDown": {
+    "name": "下へスクロール",
+    "description": "約 1 行分下へスクロールします。"
+  },
+  "markdown::ScrollDownByItem": {
+    "name": "要素単位で下へスクロール",
+    "description": "Markdown プレビューを 1 つの Markdown 要素分下へスクロールします。"
+  },
+  "markdown::ScrollPageDown": {
+    "name": "次のページへ",
+    "description": "Markdown プレビューを 1 ページ分下へスクロールします。"
+  },
+  "markdown::ScrollPageUp": {
+    "name": "前のページへ",
+    "description": "Markdown プレビューを 1 ページ分上へスクロールします。"
+  },
+  "markdown::ScrollToBottom": {
+    "name": "一番下へスクロール",
+    "description": "Markdown プレビューの一番下までスクロールします。"
+  },
+  "markdown::ScrollToTop": {
+    "name": "一番上へスクロール",
+    "description": "Markdown プレビューの一番上までスクロールします。"
+  },
+  "markdown::ScrollUp": {
+    "name": "上へスクロール",
+    "description": "約 1 行分上へスクロールします。"
+  },
+  "markdown::ScrollUpByItem": {
+    "name": "要素単位で上へスクロール",
+    "description": "Markdown プレビューを 1 つの Markdown 要素分上へスクロールします。"
+  },
+  "markdown::ToggleBlockQuote": {
+    "name": "引用ブロックを切り替え",
+    "description": "Markdown ファイルで、選択した行（または現在の行）に引用ブロックのプレフィックス（`> `）を追加または削除します。"
+  }
+}

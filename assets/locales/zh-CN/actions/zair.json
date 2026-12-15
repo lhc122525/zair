@@ -23,6 +23,10 @@
     "description": "打开元素检查器以调试界面。",
     "name": "调试元素"
   },
+  "zair::SetUiLanguage": {
+    "description": "设置界面的显示语言。",
+    "name": "设置界面语言"
+  },
   "zair::DecreaseBufferFontSize": {
     "description": "减小编辑器缓冲区的字号。",
     "name": "减小编辑器字号"

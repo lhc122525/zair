@@ -1,0 +1,11 @@
+{
+  "call_hierarchy::ShowIncomingCalls": {
+    "name": "呼び出し元を表示"
+  },
+  "call_hierarchy::ShowOutgoingCalls": {
+    "name": "呼び出し先を表示"
+  },
+  "call_hierarchy::ToggleDirection": {
+    "name": "方向を切り替え"
+  }
+}

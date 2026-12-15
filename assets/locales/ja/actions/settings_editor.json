@@ -1,0 +1,57 @@
+{
+  "settings_editor::CollapseNavEntry": {
+    "description": "ナビゲーション項目を折りたたみます。",
+    "name": "ナビゲーション項目を折りたたむ"
+  },
+  "settings_editor::ExpandNavEntry": {
+    "description": "ナビゲーション項目を展開します。",
+    "name": "ナビゲーション項目を展開"
+  },
+  "settings_editor::FocusFile": {
+    "name": "ファイルにフォーカス"
+  },
+  "settings_editor::FocusFirstNavEntry": {
+    "description": "最初のナビゲーション項目にフォーカスします。",
+    "name": "最初のナビゲーション項目にフォーカス"
+  },
+  "settings_editor::FocusLastNavEntry": {
+    "description": "最後のナビゲーション項目にフォーカスします。",
+    "name": "最後のナビゲーション項目にフォーカス"
+  },
+  "settings_editor::FocusNextFile": {
+    "description": "ファイル一覧の次のファイルにフォーカスします。",
+    "name": "次のファイルにフォーカス"
+  },
+  "settings_editor::FocusNextNavEntry": {
+    "description": "次のナビゲーション項目にフォーカスして開きます。フォーカスはコンテンツ領域には移動しません。",
+    "name": "次のナビゲーション項目にフォーカス"
+  },
+  "settings_editor::FocusNextRootNavEntry": {
+    "description": "次のトップレベルのナビゲーション項目にフォーカスします。",
+    "name": "次のトップレベル項目にフォーカス"
+  },
+  "settings_editor::FocusPreviousFile": {
+    "description": "ファイル一覧の前のファイルにフォーカスします。",
+    "name": "前のファイルにフォーカス"
+  },
+  "settings_editor::FocusPreviousNavEntry": {
+    "description": "前のナビゲーション項目にフォーカスして開きます。フォーカスはコンテンツ領域には移動しません。",
+    "name": "前のナビゲーション項目にフォーカス"
+  },
+  "settings_editor::FocusPreviousRootNavEntry": {
+    "description": "前のトップレベルのナビゲーション項目にフォーカスします。",
+    "name": "前のトップレベル項目にフォーカス"
+  },
+  "settings_editor::Minimize": {
+    "description": "設定ウィンドウを最小化します。",
+    "name": "最小化"
+  },
+  "settings_editor::OpenCurrentFile": {
+    "description": "現在のファイルをエディターで開きます。",
+    "name": "現在のファイルを開く"
+  },
+  "settings_editor::ToggleFocusNav": {
+    "description": "ナビゲーションバーとメインコンテンツの間でフォーカスを切り替えます。",
+    "name": "ナビゲーションのフォーカスを切り替え"
+  }
+}

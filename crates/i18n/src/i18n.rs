@@ -64,12 +64,16 @@ pub enum Language {
     SimplifiedChinese = 1,
     /// Wraps every translated string in brackets, to find text that isn't translated yet.
     Pseudo = 2,
+    Japanese = 3,
 }
 
 impl Language {
     pub fn from_locale(locale: &str) -> Self {
-        if locale.to_ascii_lowercase().starts_with("zh") {
+        let locale = locale.to_ascii_lowercase();
+        if locale.starts_with("zh") {
             Self::SimplifiedChinese
+        } else if locale.starts_with("ja") {
+            Self::Japanese
         } else {
             Self::English
         }
@@ -84,12 +88,14 @@ impl Language {
             Self::English => "en",
             Self::SimplifiedChinese => "zh-CN",
             Self::Pseudo => "pseudo",
+            Self::Japanese => "ja",
         }
     }
 
     fn catalog(self) -> Option<&'static Catalog> {
         match self {
             Self::SimplifiedChinese => Some(&SIMPLIFIED_CHINESE),
+            Self::Japanese => Some(&JAPANESE),
             Self::English | Self::Pseudo => None,
         }
     }
@@ -139,6 +145,7 @@ pub fn language() -> Language {
     match LANGUAGE.load(Ordering::Relaxed) {
         1 => Language::SimplifiedChinese,
         2 => Language::Pseudo,
+        3 => Language::Japanese,
         _ => Language::English,
     }
 }
@@ -200,7 +207,7 @@ impl CallSite {
         let Some(catalog) = language.catalog() else {
             return match language {
                 Language::Pseudo => pseudo(english),
-                Language::English | Language::SimplifiedChinese => {
+                Language::English | Language::SimplifiedChinese | Language::Japanese => {
                     SharedString::new_static(english)
                 }
             };
@@ -308,7 +315,7 @@ pub fn schema_description(english: &str) -> Option<SharedString> {
 /// Whether `text` is `english` or its translation in any language.
 pub fn is_any_translation_of(text: &str, english: &str) -> bool {
     text == english
-        || [&SIMPLIFIED_CHINESE].into_iter().any(|catalog| {
+        || [&SIMPLIFIED_CHINESE, &JAPANESE].into_iter().any(|catalog| {
             catalog
                 .find_string(english)
                 .is_some_and(|index| catalog.strings[index].1 == text)
@@ -481,6 +488,19 @@ mod tests {
     }
 
     #[test]
+    fn japanese_uses_the_generated_tables() {
+        with_language(Language::Japanese, || {
+            assert_eq!(t!("Rename").as_str(), "名前を変更");
+            assert_eq!(tc!("chat", "Pin").as_str(), "ピン留め");
+            assert_eq!(
+                action_name("editor::ToggleComments").as_deref(),
+                Some("コメントを切り替え")
+            );
+            assert_eq!(action_namespace("editor").as_deref(), Some("エディター"));
+        });
+    }
+
+    #[test]
     fn templates_match_filled_english_text() {
         assert_eq!(
             match_template("Forked from \"{title}\"", "Forked from \"My chat\""),
@@ -551,22 +571,23 @@ mod tests {
 
     #[test]
     fn generated_tables_are_sorted_and_unique() {
-        let catalog = &SIMPLIFIED_CHINESE;
-        assert!(!catalog.strings.is_empty());
-        assert!(catalog.strings.windows(2).all(|pair| pair[0].0 < pair[1].0));
-        assert!(catalog.actions.windows(2).all(|pair| pair[0].0 < pair[1].0));
-        assert!(
-            catalog
-                .action_namespaces
-                .windows(2)
-                .all(|pair| pair[0].0 < pair[1].0)
-        );
-        assert!(
-            catalog
-                .schema_descriptions
-                .windows(2)
-                .all(|pair| pair[0].0 < pair[1].0)
-        );
+        for catalog in [&SIMPLIFIED_CHINESE, &JAPANESE] {
+            assert!(!catalog.strings.is_empty());
+            assert!(catalog.strings.windows(2).all(|pair| pair[0].0 < pair[1].0));
+            assert!(catalog.actions.windows(2).all(|pair| pair[0].0 < pair[1].0));
+            assert!(
+                catalog
+                    .action_namespaces
+                    .windows(2)
+                    .all(|pair| pair[0].0 < pair[1].0)
+            );
+            assert!(
+                catalog
+                    .schema_descriptions
+                    .windows(2)
+                    .all(|pair| pair[0].0 < pair[1].0)
+            );
+        }
     }
 
     #[test]
@@ -615,7 +636,10 @@ mod tests {
                 "{locale}"
             );
         }
-        for locale in ["en", "en-US", "fr-FR", "ja-JP", ""] {
+        for locale in ["ja", "ja-JP", "ja_JP", "JA_jp"] {
+            assert_eq!(Language::from_locale(locale), Language::Japanese, "{locale}");
+        }
+        for locale in ["en", "en-US", "fr-FR", ""] {
             assert_eq!(Language::from_locale(locale), Language::English, "{locale}");
         }
     }
@@ -738,52 +762,62 @@ mod tests {
         key.split_once('|').map_or(key, |(_, english)| english)
     }
 
+    /// Every catalog whose translations must cover every `t!`/`tc!` call site.
+    fn translated_catalog_codes() -> &'static [&'static str] {
+        &["zh-CN", "ja"]
+    }
+
     #[test]
-    fn simplified_chinese_strings_are_complete_and_consistent() {
-        let directory = repository_root().join("assets/locales/zh-CN/strings");
-        let mut translations = BTreeMap::<String, (String, PathBuf)>::new();
+    fn translated_strings_are_complete_and_consistent() {
         let mut problems = Vec::new();
-
-        for (path, file) in read_json_files::<BTreeMap<String, String>>(&directory) {
-            for (key, chinese) in file {
-                if chinese.trim().is_empty() {
-                    problems.push(format!("{}: {key:?} is empty", path.display()));
-                }
-                if placeholders(english_text(&key)) != placeholders(&chinese) {
-                    problems.push(format!(
-                        "{}: {key:?} and {chinese:?} have different placeholders",
-                        path.display()
-                    ));
-                }
-                if let Some((existing, existing_path)) = translations.get(&key)
-                    && *existing != chinese
-                {
-                    problems.push(format!(
-                        "{key:?} is {existing:?} in {} but {chinese:?} in {}; use tc! to tell them apart",
-                        existing_path.display(),
-                        path.display()
-                    ));
-                }
-                translations.insert(key, (chinese, path.clone()));
-            }
-        }
-
         let used = source_keys();
-        for (key, files) in &used {
-            if !translations.contains_key(key) {
-                let files = files
-                    .iter()
-                    .map(|file| file.display().to_string())
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                problems.push(format!(
-                    "{key:?} has no Chinese translation (used in {files})"
-                ));
+        for code in translated_catalog_codes() {
+            let directory = repository_root()
+                .join("assets/locales")
+                .join(code)
+                .join("strings");
+            let mut translations = BTreeMap::<String, (String, PathBuf)>::new();
+
+            for (path, file) in read_json_files::<BTreeMap<String, String>>(&directory) {
+                for (key, translated) in file {
+                    if translated.trim().is_empty() {
+                        problems.push(format!("{}: {key:?} is empty", path.display()));
+                    }
+                    if placeholders(english_text(&key)) != placeholders(&translated) {
+                        problems.push(format!(
+                            "{}: {key:?} and {translated:?} have different placeholders",
+                            path.display()
+                        ));
+                    }
+                    if let Some((existing, existing_path)) = translations.get(&key)
+                        && *existing != translated
+                    {
+                        problems.push(format!(
+                            "{key:?} is {existing:?} in {} but {translated:?} in {}; use tc! to tell them apart",
+                            existing_path.display(),
+                            path.display()
+                        ));
+                    }
+                    translations.insert(key, (translated, path.clone()));
+                }
             }
-        }
-        for (key, (_, path)) in &translations {
-            if !used.contains_key(key) {
-                problems.push(format!("{}: {key:?} is not used anywhere", path.display()));
+
+            for (key, files) in &used {
+                if !translations.contains_key(key) {
+                    let files = files
+                        .iter()
+                        .map(|file| file.display().to_string())
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    problems.push(format!(
+                        "[{code}] {key:?} has no translation (used in {files})"
+                    ));
+                }
+            }
+            for (key, (_, path)) in &translations {
+                if !used.contains_key(key) {
+                    problems.push(format!("{}: {key:?} is not used anywhere", path.display()));
+                }
             }
         }
 
@@ -816,7 +850,7 @@ mod tests {
 
     /// Runs only with `ZAIR_ACTIONS_DUMP` set to the output of `zair --dump-all-actions`.
     #[test]
-    fn simplified_chinese_commands_are_complete() {
+    fn translated_commands_are_complete() {
         let Some(dump_path) = std::env::var_os("ZAIR_ACTIONS_DUMP") else {
             return;
         };
@@ -825,43 +859,47 @@ mod tests {
         let dump: DumpedActions = serde_json::from_str(&dump)
             .unwrap_or_else(|error| panic!("parsing {dump_path:?}: {error}"));
 
-        let locales = repository_root().join("assets/locales/zh-CN");
-        let mut translations = BTreeMap::new();
-        for (_, file) in read_json_files::<BTreeMap<String, ActionText>>(&locales.join("actions")) {
-            translations.extend(file);
-        }
-        let namespaces = read_json_files::<BTreeMap<String, String>>(&locales)
-            .into_iter()
-            .filter(|(path, _)| path.ends_with("action_namespaces.json"))
-            .flat_map(|(_, file)| file.into_keys())
-            .collect::<BTreeSet<_>>();
-
         let mut problems = Vec::new();
-        let mut registered = BTreeSet::new();
-        for action in &dump.actions {
-            registered.insert(action.name.as_str());
-            if let Some((namespace, _)) = action.name.split_once("::")
-                && !namespaces.contains(namespace)
+        for code in translated_catalog_codes() {
+            let locales = repository_root().join("assets/locales").join(code);
+            let mut translations = BTreeMap::new();
+            for (_, file) in
+                read_json_files::<BTreeMap<String, ActionText>>(&locales.join("actions"))
             {
-                problems.push(format!("namespace {namespace:?} has no Chinese name"));
+                translations.extend(file);
             }
-            match translations.get(&action.name) {
-                None => problems.push(format!("{} has no Chinese name", action.name)),
-                Some(translation) if translation.name.trim().is_empty() => {
-                    problems.push(format!("{} has an empty Chinese name", action.name))
+            let namespaces = read_json_files::<BTreeMap<String, String>>(&locales)
+                .into_iter()
+                .filter(|(path, _)| path.ends_with("action_namespaces.json"))
+                .flat_map(|(_, file)| file.into_keys())
+                .collect::<BTreeSet<_>>();
+
+            let mut registered = BTreeSet::new();
+            for action in &dump.actions {
+                registered.insert(action.name.as_str());
+                if let Some((namespace, _)) = action.name.split_once("::")
+                    && !namespaces.contains(namespace)
+                {
+                    problems.push(format!("[{code}] namespace {namespace:?} has no name"));
                 }
-                Some(translation) => {
-                    if action.documentation.is_some() && translation.description.is_none() {
-                        problems.push(format!("{} has no Chinese description", action.name));
+                match translations.get(&action.name) {
+                    None => problems.push(format!("[{code}] {} has no name", action.name)),
+                    Some(translation) if translation.name.trim().is_empty() => {
+                        problems.push(format!("[{code}] {} has an empty name", action.name))
+                    }
+                    Some(translation) => {
+                        if action.documentation.is_some() && translation.description.is_none() {
+                            problems.push(format!("[{code}] {} has no description", action.name));
+                        }
                     }
                 }
             }
-        }
-        for name in translations.keys() {
-            if !registered.contains(name.as_str())
-                && !ACTIONS_MISSING_ON_SOME_PLATFORMS.contains(&name.as_str())
-            {
-                problems.push(format!("{name} is not a registered command"));
+            for name in translations.keys() {
+                if !registered.contains(name.as_str())
+                    && !ACTIONS_MISSING_ON_SOME_PLATFORMS.contains(&name.as_str())
+                {
+                    problems.push(format!("[{code}] {name} is not a registered command"));
+                }
             }
         }
         problems.sort();

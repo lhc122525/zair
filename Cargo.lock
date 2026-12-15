@@ -16060,6 +16060,7 @@ dependencies = [
  "remote_server",
  "reqwest_client",
  "rope",
+ "schemars",
  "search",
  "semver",
  "serde",

@@ -1,0 +1,12 @@
+{
+  "Filter declarations…": "宣言を絞り込み…",
+  "Filter definitions…": "定義を絞り込み…",
+  "Filter implementations…": "実装を絞り込み…",
+  "Filter references…": "参照を絞り込み…",
+  "Filter type definitions…": "型定義を絞り込み…",
+  "No declarations found": "宣言が見つかりません",
+  "No definitions found": "定義が見つかりません",
+  "No implementations found": "実装が見つかりません",
+  "No references found": "参照が見つかりません",
+  "No type definitions found": "型定義が見つかりません"
+}

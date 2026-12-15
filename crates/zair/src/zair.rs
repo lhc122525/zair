@@ -67,8 +67,8 @@ use search::search_panel::SearchPanel;
 use settings::{
     BaseKeymap, DEFAULT_KEYMAP_PATH, DefaultOpenBehavior, InvalidSettingsError, KeybindSource,
     KeymapFile, KeymapFileLoadResult, SPECIFIC_OVERRIDES_KEYMAP_PATH, Settings, SettingsFile,
-    SettingsStore, initial_local_debug_tasks_content, initial_project_settings_content,
-    initial_tasks_content, update_settings_file,
+    SettingsStore, UiLanguage, initial_local_debug_tasks_content,
+    initial_project_settings_content, initial_tasks_content, update_settings_file,
 };
 #[cfg(debug_assertions)]
 use workspace::workspace_error::{ErrorAction, ErrorSeverity, WorkspaceError};
@@ -149,6 +149,14 @@ actions!(
         CopyAccessibilityTree,
     ]
 );
+
+/// Sets the language of Zair's interface.
+#[derive(Clone, PartialEq, serde::Deserialize, schemars::JsonSchema, Action)]
+#[action(namespace = zair)]
+#[serde(deny_unknown_fields)]
+pub struct SetUiLanguage {
+    pub language: UiLanguage,
+}
 
 /// Serializes the window's most recent accessibility tree to JSON for the
 /// `dev: dump/copy accessibility tree` actions, falling back to a friendly
@@ -286,6 +294,12 @@ pub fn init(cx: &mut App) {
     })
     .on_action(|_: &About, cx| {
         open_about_window(cx);
+    })
+    .on_action(|&SetUiLanguage { language }, cx| {
+        log::info!("SetUiLanguage action dispatched: {language:?}");
+        update_settings_file(<dyn Fs>::global(cx), cx, move |content, _| {
+            content.theme.ui_language = Some(language);
+        });
     });
 }
 
@@ -1987,6 +2001,10 @@ pub fn init_ui_language(cx: &mut App) {
             }
         }
         let language = ui_language(cx);
+        log::info!(
+            "UI language observer fired: settings say {language:?}, i18n is {:?}",
+            i18n::language()
+        );
         if language != i18n::language() {
             i18n::set_language(language);
             refresh_app_menus(cx);
@@ -2016,6 +2034,7 @@ fn set_macos_system_text_language(choice: Option<i18n::Language>) {
         None => None,
         Some(i18n::Language::English) => Some("en"),
         Some(i18n::Language::SimplifiedChinese) => Some("zh-Hans"),
+        Some(i18n::Language::Japanese) => Some("ja"),
         Some(i18n::Language::Pseudo) => return,
     };
     unsafe {

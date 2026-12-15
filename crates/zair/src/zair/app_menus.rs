@@ -1,7 +1,9 @@
 use gpui::{App, Menu, MenuItem, OsAction};
 use i18n::{t, tc};
 use release_channel::ReleaseChannel;
+use settings::{Settings as _, UiLanguage};
 use terminal_view::terminal_panel;
+use theme_settings::ThemeSettings;
 use zair_actions::{Quit, debug_panel, dev, git_panel, project_panel};
 
 pub fn app_menus(cx: &mut App) -> Vec<Menu> {
@@ -353,7 +355,47 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
                         url: "https://github.com/lhc122525/zair".into(),
                     },
                 ),
+                MenuItem::separator(),
+                MenuItem::submenu(Menu {
+                    name: t!("Language"),
+                    disabled: false,
+                    window_menu: false,
+                    items: language_menu_items(cx),
+                }),
             ],
         },
     ]
+}
+
+fn language_menu_items(cx: &App) -> Vec<MenuItem> {
+    let settings = ThemeSettings::get_global(cx);
+    let follows_system = settings.ui_language_follows_system;
+    let current = settings.ui_language;
+    let choices = [
+        (
+            "简体中文",
+            UiLanguage::SimplifiedChinese,
+            i18n::Language::SimplifiedChinese,
+        ),
+        ("English", UiLanguage::English, i18n::Language::English),
+        ("日本語", UiLanguage::Japanese, i18n::Language::Japanese),
+    ];
+    let mut items = choices
+        .into_iter()
+        .map(|(name, setting, language)| {
+            MenuItem::action(name, super::SetUiLanguage { language: setting })
+                .checked(!follows_system && current == language)
+        })
+        .collect::<Vec<_>>();
+    items.push(MenuItem::separator());
+    items.push(
+        MenuItem::action(
+            t!("Follow System"),
+            super::SetUiLanguage {
+                language: UiLanguage::System,
+            },
+        )
+        .checked(follows_system),
+    );
+    items
 }

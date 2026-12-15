@@ -1,0 +1,15 @@
+{
+  "Confirm Selections": "選択を確定",
+  "Create Dev Container": "開発コンテナーを作成",
+  "Error Creating Dev Container Definition": "開発コンテナー定義の作成エラー",
+  "Error Retrieving Templates": "テンプレートの取得エラー",
+  "Overwrite Existing Configuration?": "既存の設定を上書きしますか？",
+  "Querying features...": "フィーチャーを照会しています...",
+  "Querying template registry...": "テンプレートレジストリを照会しています...",
+  "Search for Dev Container Templates": "開発コンテナーテンプレートを検索",
+  "Select Feature": "フィーチャーを選択",
+  "Select a template": "テンプレートを選択",
+  "Select features to add": "追加するフィーチャーを選択",
+  "Template Option: ": "テンプレートオプション: ",
+  "the project folder was closed": "プロジェクトフォルダーが閉じられました"
+}

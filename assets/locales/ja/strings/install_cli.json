@@ -1,0 +1,10 @@
+{
+  "CLI should already be installed": "CLI はすでにインストールされているはずです",
+  "Cannot install the Zair CLI": "Zair CLI をインストールできません",
+  "Couldn't install the Zair CLI": "Zair CLI をインストールできませんでした",
+  "If you installed Zair from our official release add ~/.local/bin to your PATH.\n\nIf you installed Zair from a different source like your package manager, then you may need to create an alias/symlink manually.\n\nDepending on your package manager, the CLI might be named zeditor, zedit, zed-editor or something else.": "公式リリースから Zair をインストールした場合は、~/.local/bin を PATH に追加してください。\n\nパッケージマネージャーなど別のソースから Zair をインストールした場合は、エイリアスやシンボリックリンクを手動で作成する必要があるかもしれません。\n\nパッケージマネージャーによって、CLI の名前は zeditor、zedit、zed-editor など異なります。",
+  "Installed `zair` to {path}. You can launch {app} from your terminal.": "`zair` を {path} にインストールしました。ターミナルから {app} を起動できます。",
+  "OK": "OK",
+  "Show me how": "手順を表示",
+  "You can add `zair` to your PATH manually.": "`zair` は手動で PATH に追加できます。"
+}

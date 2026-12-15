@@ -1,0 +1,6 @@
+{
+  "project_symbols::Toggle": {
+    "name": "プロジェクトシンボルを切り替え",
+    "description": "プロジェクトシンボル検索の表示を切り替えます。"
+  }
+}

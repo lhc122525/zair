@@ -1,0 +1,26 @@
+{
+  "project_search::NextField": {
+    "name": "次の入力欄へ",
+    "description": "次の入力欄に移動します。"
+  },
+  "project_search::OpenTextFinder": {
+    "name": "テキストファインダーを開く",
+    "description": "テキストピッカーをポップアップで開き、現在の結果を表示します。"
+  },
+  "project_search::SearchInNew": {
+    "name": "新しいタブで検索",
+    "description": "新しいプロジェクト検索タブで検索します。"
+  },
+  "project_search::ToggleAllSearchResults": {
+    "name": "すべての結果の折りたたみを切り替え",
+    "description": "すべての検索結果抜粋の折りたたみ/展開状態を切り替えます。"
+  },
+  "project_search::ToggleFilters": {
+    "name": "フィルターを切り替え",
+    "description": "検索フィルターのパネルを切り替えます。"
+  },
+  "project_search::ToggleFocus": {
+    "name": "フォーカスを切り替え",
+    "description": "検索バーと検索結果の間でフォーカスを切り替えます。"
+  }
+}

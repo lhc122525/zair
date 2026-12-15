@@ -1,0 +1,6 @@
+{
+  "git_onboarding::OpenGitIntegrationOnboarding": {
+    "name": "Git 統合オンボーディングを開く",
+    "description": "Git 統合のオンボーディングダイアログを開きます。"
+  }
+}

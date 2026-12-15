@@ -1,0 +1,14 @@
+{
+  "app_menu::ActivateMenuLeft": {
+    "description": "アプリ内蔵メニューの左側のメニューをアクティブにします。\n\nシステムメニュー（macOS のメニューバーなど）には適用されません。",
+    "name": "左側のメニューをアクティブに"
+  },
+  "app_menu::ActivateMenuRight": {
+    "description": "アプリ内蔵メニューの右側のメニューをアクティブにします。\n\nシステムメニュー（macOS のメニューバーなど）には適用されません。",
+    "name": "右側のメニューをアクティブに"
+  },
+  "app_menu::OpenApplicationMenu": {
+    "description": "アプリ内蔵メニューの指定した名前のメニューを開きます。\n\nシステムメニュー（macOS のメニューバーなど）には適用されません。",
+    "name": "アプリメニューを開く"
+  }
+}

@@ -444,10 +444,12 @@ pub enum UiLanguage {
     English,
     #[serde(rename = "zh-CN")]
     SimplifiedChinese,
+    #[serde(rename = "ja")]
+    Japanese,
 }
 
 impl strum::VariantNames for UiLanguage {
-    const VARIANTS: &'static [&'static str] = &["System", "English", "简体中文"];
+    const VARIANTS: &'static [&'static str] = &["System", "English", "简体中文", "日本語"];
 }
 
 /// Specifies the density of the UI.

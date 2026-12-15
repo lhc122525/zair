@@ -1,0 +1,34 @@
+{
+  "variable_list::AddWatch": {
+    "name": "ウォッチを追加",
+    "description": "選択した変数をウォッチリストに追加します。"
+  },
+  "variable_list::CollapseSelectedEntry": {
+    "name": "選択した項目を折りたたむ",
+    "description": "選択した変数を折りたたみ、子項目を隠します。"
+  },
+  "variable_list::CopyVariableName": {
+    "name": "変数名をコピー",
+    "description": "変数名をクリップボードにコピーします。"
+  },
+  "variable_list::CopyVariableValue": {
+    "name": "変数値をコピー",
+    "description": "変数の値をクリップボードにコピーします。"
+  },
+  "variable_list::EditVariable": {
+    "name": "変数を編集",
+    "description": "選択した変数の値を編集します。"
+  },
+  "variable_list::ExpandSelectedEntry": {
+    "name": "選択した項目を展開",
+    "description": "選択した変数を展開し、子項目を表示します。"
+  },
+  "variable_list::GoToMemory": {
+    "name": "メモリーへ移動",
+    "description": "変数が格納されているメモリー位置へジャンプします。"
+  },
+  "variable_list::RemoveWatch": {
+    "name": "ウォッチを削除",
+    "description": "ウォッチリストから選択した変数を削除します。"
+  }
+}

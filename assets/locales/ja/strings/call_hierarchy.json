@@ -1,0 +1,16 @@
+{
+  "Back": "戻る",
+  "Fetching call hierarchy…": "呼び出し階層を取得しています…",
+  "No callable symbol under the cursor": "カーソル位置に呼び出し可能なシンボルがありません",
+  "No incoming calls found": "着信呼び出しが見つかりません",
+  "No matches": "一致する項目はありません",
+  "No outgoing calls found": "発信呼び出しが見つかりません",
+  "Search calls from `{name}`...": "`{name}` からの呼び出しを検索…",
+  "Search calls to `{name}`...": "`{name}` への呼び出しを検索…",
+  "Search incoming calls...": "着信呼び出しを検索…",
+  "Search outgoing calls...": "発信呼び出しを検索…",
+  "Show Callees": "呼び出し先を表示",
+  "Show Callers": "呼び出し元を表示",
+  "Switch Direction": "方向を切り替え",
+  "{path}:{line} ({count} calls)": "{path}:{line}（{count} 件の呼び出し）"
+}

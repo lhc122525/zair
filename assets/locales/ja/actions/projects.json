@@ -1,0 +1,30 @@
+{
+  "projects::AttachToRunningContainer": {
+    "description": "実行中のコンテナーの一覧を開き、そのうちの 1 つにアタッチします。",
+    "name": "実行中のコンテナーにアタッチ"
+  },
+  "projects::InitializeDevContainer": {
+    "description": "現在のプロジェクトの開発コンテナー設定を作成します。",
+    "name": "開発コンテナーを初期化"
+  },
+  "projects::OpenDevContainer": {
+    "description": "開発コンテナーの接続ウィンドウを開きます。",
+    "name": "開発コンテナーを開く"
+  },
+  "projects::OpenFolderInWsl": {
+    "description": "WSL 内でフォルダーを開きます。",
+    "name": "WSL でフォルダーを開く"
+  },
+  "projects::OpenRecent": {
+    "description": "最近使ったプロジェクトの一覧を開きます。",
+    "name": "最近使ったプロジェクトを開く"
+  },
+  "projects::OpenRemote": {
+    "description": "選択したテンプレートからプロジェクトを作成します。",
+    "name": "リモートプロジェクトを開く"
+  },
+  "projects::OpenWsl": {
+    "description": "WSL ディストリビューションを開きます。",
+    "name": "WSL を開く"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "menu::Cancel": {
+    "description": "現在のメニュー操作をキャンセルします。",
+    "name": "キャンセル"
+  },
+  "menu::Confirm": {
+    "description": "選択したメニュー項目を確定します。",
+    "name": "確定"
+  },
+  "menu::EndSlot": {
+    "name": "行末ボタンを実行"
+  },
+  "menu::Restart": {
+    "description": "メニューを最初からやり直します。",
+    "name": "最初に戻る"
+  },
+  "menu::SecondaryConfirm": {
+    "description": "副次的な確定操作を実行します。",
+    "name": "副次確定"
+  },
+  "menu::SelectChild": {
+    "description": "サブメニューに入ります。",
+    "name": "サブメニューへ"
+  },
+  "menu::SelectFirst": {
+    "description": "メニューの最初の項目を選択します。",
+    "name": "最初の項目を選択"
+  },
+  "menu::SelectLast": {
+    "description": "メニューの最後の項目を選択します。",
+    "name": "最後の項目を選択"
+  },
+  "menu::SelectNext": {
+    "description": "メニューの次の項目を選択します。",
+    "name": "次の項目を選択"
+  },
+  "menu::SelectParent": {
+    "description": "サブメニューを抜けて上位メニューに戻ります。",
+    "name": "上位メニューへ戻る"
+  },
+  "menu::SelectPrevious": {
+    "description": "メニューの前の項目を選択します。",
+    "name": "前の項目を選択"
+  }
+}

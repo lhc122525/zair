@@ -1,0 +1,6 @@
+{
+  "console::WatchExpression": {
+    "name": "ウォッチ式",
+    "description": "式をウォッチリストに追加します。"
+  }
+}

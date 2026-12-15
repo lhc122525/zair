@@ -1,0 +1,141 @@
+{
+  "debugger::ClearAllBreakpoints": {
+    "name": "すべてのブレークポイントを解除",
+    "description": "プロジェクト内のすべてのブレークポイントを解除します。"
+  },
+  "debugger::Continue": {
+    "name": "続行",
+    "description": "次のブレークポイントまで、すべてのスレッドの実行を続けます。"
+  },
+  "debugger::ContinueThread": {
+    "name": "スレッドを続行",
+    "description": "次のブレークポイントまで、選択したスレッドの実行を続けます。"
+  },
+  "debugger::Detach": {
+    "name": "デタッチ",
+    "description": "実行中のプロセスからデバッガーをデタッチします。"
+  },
+  "debugger::EvaluateSelectedText": {
+    "name": "選択テキストを評価",
+    "description": "デバッガーのコンテキストで選択したテキストを評価します。"
+  },
+  "debugger::FocusBreakpointList": {
+    "name": "ブレークポイント一覧にフォーカス",
+    "description": "ブレークポイント一覧のパネルにフォーカスを移動します。"
+  },
+  "debugger::FocusConsole": {
+    "name": "コンソールにフォーカス",
+    "description": "デバッグコンソールのパネルにフォーカスを移動します。"
+  },
+  "debugger::FocusFrames": {
+    "name": "コールスタックにフォーカス",
+    "description": "コールスタックフレームのパネルにフォーカスを移動します。"
+  },
+  "debugger::FocusLoadedSources": {
+    "name": "読み込まれたソースにフォーカス",
+    "description": "読み込まれたソースのパネルにフォーカスを移動します。"
+  },
+  "debugger::FocusModules": {
+    "name": "モジュールにフォーカス",
+    "description": "読み込まれたモジュールのパネルにフォーカスを移動します。"
+  },
+  "debugger::FocusTerminal": {
+    "name": "ターミナルにフォーカス",
+    "description": "ターミナルパネルにフォーカスを移動します。"
+  },
+  "debugger::FocusVariables": {
+    "name": "変数にフォーカス",
+    "description": "変数パネルにフォーカスを移動します。"
+  },
+  "debugger::GoToSelectedAddress": {
+    "name": "選択したアドレスへ移動"
+  },
+  "debugger::NextBreakpointProperty": {
+    "name": "次のブレークポイントプロパティ",
+    "description": "一覧内の次のブレークポイントプロパティへ移動します。"
+  },
+  "debugger::OpenProjectDebugTasks": {
+    "name": "プロジェクトのデバッグタスクを開く",
+    "description": "プロジェクトのデバッグタスク設定を開きます。"
+  },
+  "debugger::Pause": {
+    "name": "一時停止",
+    "description": "実行中のプログラムを一時停止します。"
+  },
+  "debugger::PreviousBreakpointProperty": {
+    "name": "前のブレークポイントプロパティ",
+    "description": "一覧内の前のブレークポイントプロパティへ移動します。"
+  },
+  "debugger::Rerun": {
+    "name": "再実行",
+    "description": "前回のデバッグセッションを再実行します。"
+  },
+  "debugger::RerunSession": {
+    "name": "セッションを再実行",
+    "description": "同じ設定で現在のデバッグセッションを再実行します。"
+  },
+  "debugger::Restart": {
+    "name": "再起動",
+    "description": "現在のデバッグセッションを再起動します。"
+  },
+  "debugger::RunToCursor": {
+    "name": "カーソルまで実行",
+    "description": "現在のカーソル位置までプログラムを実行します。"
+  },
+  "debugger::Start": {
+    "name": "デバッグを開始",
+    "description": "新しいデバッグセッションを開始します。"
+  },
+  "debugger::StepBack": {
+    "name": "ステップバック",
+    "description": "前のステートメントに戻ります。"
+  },
+  "debugger::StepInto": {
+    "name": "ステップイン",
+    "description": "次の関数呼び出しに入ります。"
+  },
+  "debugger::StepOut": {
+    "name": "ステップアウト",
+    "description": "現在の関数から抜けます。"
+  },
+  "debugger::StepOver": {
+    "name": "ステップオーバー",
+    "description": "現在の行を飛ばします。"
+  },
+  "debugger::Stop": {
+    "name": "停止",
+    "description": "デバッグセッションを停止します。"
+  },
+  "debugger::ToggleDataBreakpoint": {
+    "name": "データブレークポイントを切り替え",
+    "description": "選択した変数またはメモリー領域にデータブレークポイントを設定します。"
+  },
+  "debugger::ToggleEnableBreakpoint": {
+    "name": "ブレークポイントの有効状態を切り替え",
+    "description": "ブレークポイントを有効または無効にします。"
+  },
+  "debugger::ToggleExpandItem": {
+    "name": "展開を切り替え",
+    "description": "デバッガー UI で選択した項目の展開/折りたたみを切り替えます。"
+  },
+  "debugger::ToggleIgnoreBreakpoints": {
+    "name": "ブレークポイントの無視を切り替え",
+    "description": "すべてのブレークポイントを無視するかどうかを切り替えます。"
+  },
+  "debugger::ToggleSessionPicker": {
+    "name": "セッションピッカーを切り替え",
+    "description": "セッション選択のドロップダウンの表示を切り替えます。"
+  },
+  "debugger::ToggleThreadPicker": {
+    "name": "スレッドピッカーを切り替え",
+    "description": "スレッド選択のドロップダウンの表示を切り替えます。"
+  },
+  "debugger::ToggleUserFrames": {
+    "name": "ユーザーフレームを切り替え",
+    "description": "コールスタック一覧のユーザーフレーム絞り込みを切り替えます。オンにするとユーザーコードのフレームのみ表示し、オフにするとすべてのフレームを表示します。"
+  },
+  "debugger::UnsetBreakpoint": {
+    "name": "ブレークポイントを解除",
+    "description": "ブレークポイントを解除します。"
+  }
+}

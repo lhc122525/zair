@@ -1,0 +1,98 @@
+{
+  "git_panel::ActivateChangesTab": {
+    "name": "「変更」タブに切り替え",
+    "description": "「変更」タブに切り替えます。"
+  },
+  "git_panel::ActivateHistoryTab": {
+    "name": "「履歴」タブに切り替え",
+    "description": "「履歴」タブに切り替えます。"
+  },
+  "git_panel::Close": {
+    "name": "閉じる",
+    "description": "Gitパネルを閉じます。"
+  },
+  "git_panel::CollapseSelectedEntry": {
+    "name": "選択した項目を折りたたむ",
+    "description": "選択した項目を折りたたみ、子項目を隠します。"
+  },
+  "git_panel::ExpandSelectedEntry": {
+    "name": "選択した項目を展開",
+    "description": "選択した項目を展開し、子項目を表示します。"
+  },
+  "git_panel::FirstEntry": {
+    "name": "最初の項目",
+    "description": "Gitパネルの最初の項目を選択し、差分ビューに表示します。"
+  },
+  "git_panel::FocusChanges": {
+    "name": "変更一覧にフォーカス",
+    "description": "変更一覧にフォーカスを移動します。"
+  },
+  "git_panel::FocusEditor": {
+    "name": "コミットエディターにフォーカス",
+    "description": "コミットメッセージのエディターにフォーカスを移動します。"
+  },
+  "git_panel::LastEntry": {
+    "name": "最後の項目",
+    "description": "Gitパネルの最後の項目を選択し、差分ビューに表示します。"
+  },
+  "git_panel::NextEntry": {
+    "name": "次の項目",
+    "description": "Gitパネルの次の項目を選択し、差分ビューに表示します。"
+  },
+  "git_panel::OpenMenu": {
+    "name": "メニューを開く",
+    "description": "Gitパネルのメニューを開きます。"
+  },
+  "git_panel::PreviousEntry": {
+    "name": "前の項目",
+    "description": "Gitパネルの前の項目を選択し、差分ビューに表示します。"
+  },
+  "git_panel::SetGroupByNone": {
+    "name": "グループ化しない",
+    "description": "ステータスで項目をグループ化しません。"
+  },
+  "git_panel::SetGroupByStaging": {
+    "name": "ステージ状態でグループ化",
+    "description": "ステージ状態で項目をグループ化します。"
+  },
+  "git_panel::SetGroupByStatus": {
+    "name": "ステータスでグループ化",
+    "description": "ステータスで項目をグループ化します。"
+  },
+  "git_panel::SetSortByName": {
+    "name": "名前で並び替え",
+    "description": "名前で項目を並び替えます。"
+  },
+  "git_panel::SetSortByPath": {
+    "name": "パスで並び替え",
+    "description": "パスで項目を並び替えます。"
+  },
+  "git_panel::Toggle": {
+    "name": "Gitパネルを切り替え",
+    "description": "Gitパネルの表示を切り替えます。"
+  },
+  "git_panel::ToggleFillCoAuthors": {
+    "name": "共同作成者の自動入力を切り替え",
+    "description": "共同作成者の自動提案のオン/オフを切り替えます。"
+  },
+  "git_panel::ToggleFocus": {
+    "name": "フォーカスを切り替え",
+    "description": "Gitパネルへ、または Gitパネルからフォーカスを移動します。"
+  },
+  "git_panel::ToggleHistoryGraph": {
+    "name": "履歴グラフを切り替え",
+    "description": "「履歴」タブ内で詳細リストとブランチグラフを切り替えます。"
+  },
+  "git_panel::ToggleTreeView": {
+    "name": "ツリービューを切り替え",
+    "description": "項目の表示をツリービューとフラットビューの間で切り替えます。"
+  },
+  "git_panel::ViewStagedChanges": {
+    "name": "ステージ済みの変更を表示",
+    "description": "ステージ済みの変更を表示します。"
+  },
+  "git_panel::ViewUnstagedChanges": {
+    "name": "未ステージの変更を表示",
+    "description": "未ステージの変更を表示します。"
+  }
+}

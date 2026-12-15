@@ -1,0 +1,11 @@
+{
+  "Caution": "注意",
+  "Failed to Load: {label}": "読み込み失敗: {label}",
+  "Image failed to load. Open `zair: log` for more details.": "画像の読み込みに失敗しました。詳細は `zair: log` を開いて確認してください。",
+  "Important": "重要",
+  "Note": "備考",
+  "Tip": "ヒント",
+  "Unwrap Content": "折り返しを解除",
+  "Warning": "警告",
+  "Wrap Content": "折り返す"
+}

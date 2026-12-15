@@ -1,0 +1,10 @@
+{
+  "worktree_picker::DeleteWorktree": {
+    "name": "ワークツリーを削除",
+    "description": "選択した Git ワークツリーを削除します。"
+  },
+  "worktree_picker::ForceDeleteWorktree": {
+    "name": "ワークツリーを強制削除",
+    "description": "選択した Git ワークツリーを強制削除します。"
+  }
+}

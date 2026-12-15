@@ -1,0 +1,10 @@
+{
+  "toolchain::AddToolchain": {
+    "name": "ツールチェーンを追加",
+    "description": "現在のプロジェクトに新しいツールチェーンを追加します。"
+  },
+  "toolchain::Select": {
+    "name": "ツールチェーンを選択",
+    "description": "現在のプロジェクトのツールチェーンを選択します。"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "1 character": "1 文字",
+  "Current Line: {line} of {total} (column {column})": "現在の行: {line}/{total}（列 {column}）",
+  "Go to Line/Column": "行/列へ移動",
+  "Go to line {line}": "{line} 行へ移動",
+  "Go to line {line} ({offset} from current)": "{line} 行へ移動（現在の行から {offset}）",
+  "Go to line {line}, character {character}": "{line} 行の {character} 文字へ移動",
+  "Line {line}, column {column}": "{line} 行 {column} 列",
+  "{count} c": "{count} 文字",
+  "{count} characters": "{count} 文字",
+  "{count} l": "{count} 行",
+  "{count} lines": "{count} 行",
+  "{count} s": "{count} 選択範囲",
+  "{count} selections": "{count} 個の選択範囲"
+}

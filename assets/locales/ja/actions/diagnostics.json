@@ -1,0 +1,18 @@
+{
+  "diagnostics::Deploy": {
+    "name": "診断を開く",
+    "description": "プロジェクト診断ビューを開きます。"
+  },
+  "diagnostics::DeployCurrentFile": {
+    "name": "現在のファイルの診断を開く",
+    "description": "フォーカス中のファイルのプロジェクト診断ビューを開きます。"
+  },
+  "diagnostics::ToggleDiagnosticsRefresh": {
+    "name": "診断の自動更新を切り替え",
+    "description": "診断の自動更新を切り替えます。"
+  },
+  "diagnostics::ToggleWarnings": {
+    "name": "警告を切り替え",
+    "description": "警告レベルの診断の表示を切り替えます。"
+  }
+}

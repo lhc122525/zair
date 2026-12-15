@@ -1,0 +1,5 @@
+{
+  "Basedpyright is now the only default language server for Python": "Basedpyright が Python の唯一のデフォルト言語サーバーになりました",
+  "Learn More": "詳細を見る",
+  "We have disabled PyRight and pylsp by default. They can be re-enabled in your settings.": "PyRight と pylsp はデフォルトで無効にしました。設定で再度有効化できます。"
+}

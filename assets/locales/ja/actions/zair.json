@@ -1,0 +1,241 @@
+{
+  "zair::About": {
+    "description": "Zair の情報を表示します。",
+    "name": "Zair について"
+  },
+  "zair::AddEntryToAgentThread": {
+    "description": "プロジェクトパネルのエントリー（ファイルまたはフォルダー）をエージェントのスレッドに追加します。",
+    "name": "エージェントスレッドにエントリーを追加"
+  },
+  "zair::AddSelectionToAgentThread": {
+    "description": "現在エディターで選択中の内容（またはファイル全体）をエージェントチャットの入力欄に追加します。",
+    "name": "エージェントスレッドに追加"
+  },
+  "zair::CancelEtwTrace": {
+    "description": "進行中の ETW トレースをキャンセルし、データを保存しません。",
+    "name": "ETW トレースをキャンセル"
+  },
+  "zair::CopySystemSpecsIntoClipboard": {
+    "description": "バグ報告用にシステム情報をクリップボードにコピーします。",
+    "name": "システム情報をクリップボードにコピー"
+  },
+  "zair::DebugElements": {
+    "description": "UI をデバッグするための要素インスペクターを開きます。",
+    "name": "要素をデバッグ"
+  },
+  "zair::SetUiLanguage": {
+    "description": "UI の表示言語を設定します。",
+    "name": "UI の言語を設定"
+  },
+  "zair::DecreaseBufferFontSize": {
+    "description": "エディターバッファのフォントサイズを小さくします。",
+    "name": "エディターフォントサイズを縮小"
+  },
+  "zair::DecreaseUiFontSize": {
+    "description": "ユーザーインターフェースのフォントサイズを小さくします。",
+    "name": "UI フォントサイズを縮小"
+  },
+  "zair::Extensions": {
+    "description": "拡張機能の管理画面を開きます。",
+    "name": "拡張機能"
+  },
+  "zair::Hide": {
+    "description": "アプリのウィンドウを隠します。",
+    "name": "隠す"
+  },
+  "zair::HideOthers": {
+    "description": "他のすべてのアプリのウィンドウを隠します。",
+    "name": "ほかを隠す"
+  },
+  "zair::ImportCursorSettings": {
+    "description": "Cursor エディターから設定をインポートします。",
+    "name": "Cursor 設定をインポート"
+  },
+  "zair::ImportVsCodeSettings": {
+    "description": "Visual Studio Code から設定をインポートします。",
+    "name": "VS Code 設定をインポート"
+  },
+  "zair::IncreaseBufferFontSize": {
+    "description": "エディターバッファのフォントサイズを大きくします。",
+    "name": "エディターフォントサイズを拡大"
+  },
+  "zair::IncreaseUiFontSize": {
+    "description": "ユーザーインターフェースのフォントサイズを大きくします。",
+    "name": "UI フォントサイズを拡大"
+  },
+  "zair::InstallDevExtension": {
+    "description": "開発用にローカルフォルダーから拡張機能をインストールします。",
+    "name": "開発用拡張機能をインストール"
+  },
+  "zair::Minimize": {
+    "description": "現在のウィンドウを最小化します。",
+    "name": "最小化"
+  },
+  "zair::NoAction": {
+    "description": "特別な扱いを持つコマンドです。最も優先度の高いマッチになった場合、関連付けられたキーバインドを無効化します。",
+    "name": "操作なし"
+  },
+  "zair::OpenBrowser": {
+    "description": "システムの既定のウェブブラウザーで URL を開きます。",
+    "name": "ブラウザーで開く"
+  },
+  "zair::OpenDebugTasks": {
+    "description": "デバッグタスクの設定を開きます。",
+    "name": "デバッグタスクを開く"
+  },
+  "zair::OpenDefaultKeymap": {
+    "description": "デフォルトのキーマップファイルを開きます。",
+    "name": "デフォルトキーマップを開く"
+  },
+  "zair::OpenDefaultSettings": {
+    "description": "デフォルトの設定ファイルを開きます。",
+    "name": "デフォルト設定を開く"
+  },
+  "zair::OpenDocs": {
+    "description": "ドキュメントサイトを開きます。",
+    "name": "ドキュメントを開く"
+  },
+  "zair::OpenKeymap": {
+    "description": "キーマップエディターを開きます。",
+    "name": "キーマップを開く"
+  },
+  "zair::OpenKeymapFile": {
+    "description": "ユーザーのキーマップファイルを開きます。",
+    "name": "キーマップファイルを開く"
+  },
+  "zair::OpenLicenses": {
+    "description": "オープンソースライセンスを表示します。",
+    "name": "オープンソースライセンスを表示"
+  },
+  "zair::OpenLog": {
+    "description": "Zair のログファイルを開きます。",
+    "name": "ログを開く"
+  },
+  "zair::OpenOnboarding": {
+    "description": "オンボーディングページを開きます。",
+    "name": "オンボーディングを開く"
+  },
+  "zair::OpenPerformanceProfiler": {
+    "description": "パフォーマンスプロファイラーを開きます。",
+    "name": "パフォーマンスプロファイラーを開く"
+  },
+  "zair::OpenProjectSettings": {
+    "description": "プロジェクト固有の設定を開きます。",
+    "name": "プロジェクト設定を開く"
+  },
+  "zair::OpenProjectSettingsFile": {
+    "description": "プロジェクト固有の設定ファイルを開きます。",
+    "name": "プロジェクト設定ファイルを開く"
+  },
+  "zair::OpenProjectTasks": {
+    "description": "プロジェクトのタスク設定を開きます。",
+    "name": "プロジェクトタスクを開く"
+  },
+  "zair::OpenServerSettings": {
+    "description": "サーバー設定を開きます。",
+    "name": "サーバー設定を開く"
+  },
+  "zair::OpenSettings": {
+    "description": "設定エディターを開きます。",
+    "name": "設定を開く"
+  },
+  "zair::OpenSettingsAt": {
+    "description": "設定エディターを開き、指定したパスへ移動します。",
+    "name": "指定位置で設定を開く"
+  },
+  "zair::OpenSettingsFile": {
+    "description": "設定の JSON ファイルを開きます。",
+    "name": "設定ファイルを開く"
+  },
+  "zair::OpenSettingsPage": {
+    "name": "設定ページを開く"
+  },
+  "zair::OpenTasks": {
+    "description": "タスクパネルを開きます。",
+    "name": "タスクを開く"
+  },
+  "zair::OpenWorktreeSetupTasks": {
+    "description": "ワークツリー初期化の説明付きで、プロジェクトのタスク設定を開きます。",
+    "name": "ワークツリー初期化タスクを開く"
+  },
+  "zair::OpenZairUrl": {
+    "description": "zair:// リンクをアプリ内で開きます。",
+    "name": "Zair リンクを開く"
+  },
+  "zair::Quit": {
+    "description": "アプリを終了します。",
+    "name": "終了"
+  },
+  "zair::RebuildDevExtension": {
+    "description": "インストール済みの開発用拡張機能を再ビルドします。",
+    "name": "開発用拡張機能を再ビルド"
+  },
+  "zair::RecordEtwTrace": {
+    "description": "ETW（Windows イベントトレーシング）のトレース記録を開始します。",
+    "name": "ETW トレースを記録"
+  },
+  "zair::RecordEtwTraceWithHeapTracing": {
+    "description": "ヒープトレース付きの ETW（Windows イベントトレーシング）トレース記録を開始します。",
+    "name": "ETW トレースを記録（ヒープトレース付き）"
+  },
+  "zair::ReloadExtensions": {
+    "description": "インストール済みのすべての拡張機能を再読み込みします。",
+    "name": "拡張機能を再読み込み"
+  },
+  "zair::ResetAllZoom": {
+    "description": "すべてのズームレベル（UI とエディターのフォントサイズ、エージェントパネルを含む）をデフォルトに戻します。",
+    "name": "すべてのズームをリセット"
+  },
+  "zair::ResetBufferFontSize": {
+    "description": "エディターバッファのフォントサイズをデフォルトに戻します。",
+    "name": "エディターフォントサイズをリセット"
+  },
+  "zair::ResetDatabase": {
+    "description": "アプリのデータベースをリセットします。",
+    "name": "データベースをリセット"
+  },
+  "zair::ResetUiFontSize": {
+    "description": "UI のフォントサイズをデフォルトに戻します。",
+    "name": "UI フォントサイズをリセット"
+  },
+  "zair::RevealLogInFileManager": {
+    "description": "Zair のログファイルをシステムのファイルマネージャーで表示します。",
+    "name": "ファイルマネージャーでログを表示"
+  },
+  "zair::SaveEtwTrace": {
+    "description": "進行中の ETW トレースをディスクに保存します。",
+    "name": "ETW トレースを保存"
+  },
+  "zair::ShowAll": {
+    "description": "隠れているすべてのウィンドウを表示します。",
+    "name": "すべて表示"
+  },
+  "zair::ShowDefaultSemanticTokenRules": {
+    "description": "デフォルトのセマンティックトークンルール（読み取り専用）を表示します。",
+    "name": "デフォルトのセマンティックトークンルールを表示"
+  },
+  "zair::ShowUpdateNotification": {
+    "description": "テスト用に自動更新の通知を表示します。",
+    "name": "更新通知を表示"
+  },
+  "zair::ShowWelcome": {
+    "description": "Zair のウェルカムページを表示します。",
+    "name": "ウェルカムを表示"
+  },
+  "zair::ToggleBaseKeymapSelector": {
+    "description": "ベースキーマップ選択ダイアログの表示を切り替えます。",
+    "name": "ベースキーマップセレクターを切り替え"
+  },
+  "zair::ToggleFullScreen": {
+    "description": "全画面モードを切り替えます。",
+    "name": "全画面を切り替え"
+  },
+  "zair::Unbind": {
+    "description": "特別な扱いを持つコマンドです。同じキーに後からバインドされ、指定されたコマンドを実行しようとするキーバインドを、そのコマンドのコンテキストに関係なく解除します。\n\nキーマップ JSON での記述例：\n\n`[\"zair::Unbind\", \"editor::NewLine\"]`",
+    "name": "バインド解除"
+  },
+  "zair::Zoom": {
+    "description": "ウィンドウをズームします。",
+    "name": "ズーム"
+  }
+}

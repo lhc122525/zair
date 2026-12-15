@@ -1,0 +1,54 @@
+{
+  "dev::CopyAccessibilityTree": {
+    "description": "現在のアクセシビリティツリーを JSON としてクリップボードにコピーします。バッファは開きません。[`DumpAccessibilityTree`] を参照してください。",
+    "name": "アクセシビリティツリーをコピー"
+  },
+  "dev::CopyDebugAdapterArguments": {
+    "description": "デバッグアダプターの起動引数をクリップボードにコピーします。",
+    "name": "デバッグアダプターの引数をコピー"
+  },
+  "dev::DumpAccessibilityTree": {
+    "description": "現在のアクセシビリティツリー（最後にプラットフォームアダプターへ送信された内容）を JSON として新しいバッファに出力し、支援技術に何が見えているかをデバッグできるようにします。",
+    "name": "アクセシビリティツリーを出力"
+  },
+  "dev::OpenDebugAdapterLogs": {
+    "description": "デバッグアダプタープロトコルのログビューアーを開きます。",
+    "name": "デバッグアダプターのログを開く"
+  },
+  "dev::OpenHighlightsTreeView": {
+    "description": "現在のファイルのハイライトツリービューを開きます。",
+    "name": "ハイライトツリービューを開く"
+  },
+  "dev::OpenKeyContextView": {
+    "description": "キーコンテキストビューを開き、キーバインドをデバッグできるようにします。",
+    "name": "キーコンテキストビューを開く"
+  },
+  "dev::OpenLanguageServerLogs": {
+    "description": "言語サーバープロトコルのログビューアーを開きます。",
+    "name": "言語サーバーのログを開く"
+  },
+  "dev::OpenSyntaxTreeView": {
+    "description": "現在のファイルの構文ツリービューを開きます。",
+    "name": "構文ツリービューを開く"
+  },
+  "dev::OpenThemePreview": {
+    "description": "テーマプレビューウィンドウを開きます。",
+    "name": "テーマプレビューを開く"
+  },
+  "dev::OpenUrlPrompt": {
+    "description": "開きたい URL を入力するプロンプトを開きます。",
+    "name": "URL 入力を開く"
+  },
+  "dev::ShowGitJobQueue": {
+    "description": "現在のリポジトリの Git タスクキューのデバッグ状態を表示します。",
+    "name": "Git タスクキューを表示"
+  },
+  "dev::ShowWorkspaceError": {
+    "description": "ワークスペースレベルでエラーを表示します。",
+    "name": "ワークスペースエラーを表示"
+  },
+  "dev::ToggleInspector": {
+    "description": "UI 要素をデバッグするための開発者インスペクターの表示を切り替えます。",
+    "name": "インスペクターを切り替え"
+  }
+}

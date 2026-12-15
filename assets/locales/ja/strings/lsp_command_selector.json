@@ -1,0 +1,8 @@
+{
+  "Arguments": "引数",
+  "Executing command…": "コマンドを実行しています…",
+  "Failed to execute language server command {command}: {error}": "言語サーバーコマンド {command} の実行に失敗しました: {error}",
+  "JSON arguments (42, {\"key\": \"value\"}, …) or plain text for one string": "JSON 形式の引数（42、{\"key\": \"value\"} など）、または単一文字列のプレーンテキスト",
+  "Select a language server command…": "言語サーバーコマンドを選択…",
+  "to switch focus": "フォーカスを切り替える"
+}

@@ -1,0 +1,82 @@
+{
+  "terminal::Clear": {
+    "name": "画面をクリア",
+    "description": "ターミナルの画面を消去します。"
+  },
+  "terminal::Copy": {
+    "name": "コピー",
+    "description": "選択したテキストをクリップボードにコピーします。"
+  },
+  "terminal::Paste": {
+    "name": "貼り付け",
+    "description": "クリップボードから貼り付けます。"
+  },
+  "terminal::PasteText": {
+    "name": "テキストを貼り付け",
+    "description": "クリップボード内のテキストを貼り付けます。"
+  },
+  "terminal::RenameTerminal": {
+    "name": "ターミナルの名前を変更",
+    "description": "ターミナルタブの名前を変更します。"
+  },
+  "terminal::RerunTask": {
+    "name": "タスクを再実行",
+    "description": "前回実行したタスクをターミナルで再実行します。"
+  },
+  "terminal::ScrollHalfPageDown": {
+    "name": "半ページ下へスクロール",
+    "description": "半ページ下へスクロールします。"
+  },
+  "terminal::ScrollHalfPageUp": {
+    "name": "半ページ上へスクロール",
+    "description": "半ページ上へスクロールします。"
+  },
+  "terminal::ScrollLineDown": {
+    "name": "1 行下へスクロール",
+    "description": "1 行下へスクロールします。"
+  },
+  "terminal::ScrollLineUp": {
+    "name": "1 行上へスクロール",
+    "description": "1 行上へスクロールします。"
+  },
+  "terminal::ScrollPageDown": {
+    "name": "次のページへ",
+    "description": "1 ページ分下へスクロールします。"
+  },
+  "terminal::ScrollPageUp": {
+    "name": "前のページへ",
+    "description": "1 ページ分上へスクロールします。"
+  },
+  "terminal::ScrollToBottom": {
+    "name": "一番下へスクロール",
+    "description": "ターミナルバッファーの一番下までスクロールします。"
+  },
+  "terminal::ScrollToTop": {
+    "name": "一番上へスクロール",
+    "description": "ターミナルバッファーの一番上までスクロールします。"
+  },
+  "terminal::SearchTest": {
+    "name": "テキストを検索",
+    "description": "ターミナル内のテキストを検索します。"
+  },
+  "terminal::SelectAll": {
+    "name": "すべて選択",
+    "description": "ターミナル内のすべてのテキストを選択します。"
+  },
+  "terminal::SendKeystroke": {
+    "name": "キー入力を送信",
+    "description": "ターミナルにキー入力シーケンスを送信します。"
+  },
+  "terminal::SendText": {
+    "name": "テキストを送信",
+    "description": "指定したテキストをターミナルに直接送信します。"
+  },
+  "terminal::ShowCharacterPalette": {
+    "name": "文字パレットを表示",
+    "description": "特殊文字を入力するための文字パレットを表示します。"
+  },
+  "terminal::ToggleViMode": {
+    "name": "Vi モードを切り替え",
+    "description": "ターミナルの Vi モードを切り替えます。"
+  }
+}

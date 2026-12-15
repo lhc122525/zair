@@ -1,0 +1,8 @@
+{
+  "lsp_command_selector::Toggle": {
+    "name": "言語サーバーコマンドセレクターを切り替え"
+  },
+  "lsp_command_selector::ToggleArgumentsFocus": {
+    "name": "引数入力欄のフォーカスを切り替え"
+  }
+}

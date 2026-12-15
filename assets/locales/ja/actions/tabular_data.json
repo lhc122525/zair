@@ -1,0 +1,8 @@
+{
+  "tabular_data::OpenPreview": {
+    "name": "プレビューを開く"
+  },
+  "tabular_data::OpenPreviewToTheSide": {
+    "name": "サイドにプレビューを開く"
+  }
+}

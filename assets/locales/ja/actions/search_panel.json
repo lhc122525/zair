@@ -1,0 +1,34 @@
+{
+  "search_panel::ClearResults": {
+    "name": "結果をクリア",
+    "description": "検索語と結果を消去します。"
+  },
+  "search_panel::CollapseAllEntries": {
+    "name": "すべて折りたたむ",
+    "description": "結果内のすべてのファイルを折りたたみます。"
+  },
+  "search_panel::CollapseSelectedEntry": {
+    "name": "選択したエントリーを折りたたむ",
+    "description": "選択したファイルを折りたたみます。"
+  },
+  "search_panel::ExpandAllEntries": {
+    "name": "すべて展開",
+    "description": "結果内のすべてのファイルを展開します。"
+  },
+  "search_panel::ExpandSelectedEntry": {
+    "name": "選択したエントリーを展開",
+    "description": "選択したファイルを展開します。"
+  },
+  "search_panel::OpenInEditor": {
+    "name": "エディターで開く",
+    "description": "現在の検索結果をエディタータブで開きます。"
+  },
+  "search_panel::RefreshResults": {
+    "name": "結果を更新",
+    "description": "検索を再実行します。"
+  },
+  "search_panel::ToggleFocus": {
+    "name": "フォーカスを切り替え",
+    "description": "検索パネルのフォーカスを切り替えます。"
+  }
+}

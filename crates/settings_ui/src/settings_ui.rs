@@ -7024,6 +7024,7 @@ mod translation_tests {
         "VSCode",
         "Zair",
         "简体中文",
+        "日本語",
     ];
 
     static LANGUAGE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());

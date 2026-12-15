@@ -1,0 +1,14 @@
+{
+  "remote_debug::SimulateDisconnect": {
+    "name": "切断をシミュレート",
+    "description": "テスト用にリモートサーバーとの切断をシミュレートします。再接続ロジックがトリガーされます。"
+  },
+  "remote_debug::SimulateTimeout": {
+    "name": "タイムアウトをシミュレート",
+    "description": "テスト用にリモートサーバーとの接続タイムアウトや遅延をシミュレートします。ハートビートが失敗し、再接続がトリガーされます。"
+  },
+  "remote_debug::SimulateTimeoutExhausted": {
+    "name": "タイムアウトとリトライ耗尽をシミュレート",
+    "description": "テスト用にリモートサーバーとの接続タイムアウトや遅延をシミュレートします。ハートビートが失敗し、すべてのリトライを使い切った状態で再接続を試みます。"
+  }
+}

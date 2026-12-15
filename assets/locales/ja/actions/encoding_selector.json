@@ -1,0 +1,6 @@
+{
+  "encoding_selector::Toggle": {
+    "name": "エンコーディングセレクターを切り替え",
+    "description": "エンコーディングセレクターのポップアップを切り替えます。"
+  }
+}

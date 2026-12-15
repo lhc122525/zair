@@ -1,0 +1,22 @@
+{
+  "1 hour ago": "1 時間前",
+  "1 minute ago": "1 分前",
+  "1 month ago": "1 か月前",
+  "1 week ago": "1 週間前",
+  "1 year ago": "1 年前",
+  "1 year, 1 month ago": "1 年 1 か月前",
+  "1 year, {months} months ago": "1 年 {months} か月前",
+  "Just now": "たった今",
+  "Today": "今日",
+  "Today at {time}": "今日 {time}",
+  "Yesterday": "昨日",
+  "Yesterday at {time}": "昨日 {time}",
+  "{count} days ago": "{count} 日前",
+  "{count} hours ago": "{count} 時間前",
+  "{count} minutes ago": "{count} 分前",
+  "{count} months ago": "{count} か月前",
+  "{count} weeks ago": "{count} 週間前",
+  "{count} years ago": "{count} 年前",
+  "{years} years, 1 month ago": "{years} 年 1 か月前",
+  "{years} years, {months} months ago": "{years} 年 {months} か月前"
+}

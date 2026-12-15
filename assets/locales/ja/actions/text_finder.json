@@ -1,0 +1,18 @@
+{
+  "text_finder::Fold": {
+    "name": "折りたたむ"
+  },
+  "text_finder::ToProjectSearch": {
+    "name": "プロジェクト検索へ変換"
+  },
+  "text_finder::Toggle": {
+    "name": "テキストファインダーを切り替え",
+    "description": "プロジェクト検索ピッカーを開きます。"
+  },
+  "text_finder::ToggleFoldAll": {
+    "name": "すべて折りたたみを切り替え"
+  },
+  "text_finder::Unfold": {
+    "name": "展開"
+  }
+}

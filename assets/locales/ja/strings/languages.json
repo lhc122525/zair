@@ -1,0 +1,4 @@
+{
+  "Could not install the Go language server `gopls`, because `go` was not found.": "`go` が見つからないため、Go 言語サーバー `gopls` をインストールできませんでした。",
+  "Virtual Environment": "仮想環境"
+}

@@ -1,0 +1,6 @@
+{
+  "language_selector::Toggle": {
+    "name": "言語セレクターを切り替え",
+    "description": "言語セレクターのポップアップを切り替えます。"
+  }
+}

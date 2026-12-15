@@ -810,12 +810,20 @@ fn font_fallbacks_from_settings(
         .into_iter()
         .map(|font_family| font_family.0.to_string())
         .collect::<Vec<_>>();
-    if language == i18n::Language::SimplifiedChinese
-        && !fonts.iter().any(|font| font == SIMPLIFIED_CHINESE_FONT)
+    if let Some(language_font) = language_font(language)
+        && !fonts.iter().any(|font| font == language_font)
     {
-        fonts.push(SIMPLIFIED_CHINESE_FONT.to_string());
+        fonts.push(language_font.to_string());
     }
     (!fonts.is_empty()).then(|| FontFallbacks::from_fonts(fonts))
+}
+
+fn language_font(language: i18n::Language) -> Option<&'static str> {
+    match language {
+        i18n::Language::SimplifiedChinese => Some(SIMPLIFIED_CHINESE_FONT),
+        i18n::Language::Japanese => Some(JAPANESE_FONT),
+        i18n::Language::English | i18n::Language::Pseudo => None,
+    }
 }
 
 // Without an explicit fallback, macOS can draw Chinese text with a Japanese font.
@@ -826,11 +834,20 @@ const SIMPLIFIED_CHINESE_FONT: &str = "Microsoft YaHei UI";
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 const SIMPLIFIED_CHINESE_FONT: &str = "Noto Sans CJK SC";
 
+// A Japanese UI needs a Japanese font so kanji keep their Japanese glyph variants.
+#[cfg(target_os = "macos")]
+const JAPANESE_FONT: &str = "Hiragino Sans";
+#[cfg(target_os = "windows")]
+const JAPANESE_FONT: &str = "Yu Gothic UI";
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+const JAPANESE_FONT: &str = "Noto Sans CJK JP";
+
 fn ui_language_from_settings(language: Option<settings::UiLanguage>) -> i18n::Language {
     match language.unwrap_or_default() {
         settings::UiLanguage::System => i18n::Language::system(),
         settings::UiLanguage::English => i18n::Language::English,
         settings::UiLanguage::SimplifiedChinese => i18n::Language::SimplifiedChinese,
+        settings::UiLanguage::Japanese => i18n::Language::Japanese,
     }
 }
 

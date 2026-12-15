@@ -1,0 +1,6 @@
+{
+  "line_ending_selector::Toggle": {
+    "name": "改行コードセレクターを切り替え",
+    "description": "改行コードセレクターのポップアップを切り替えます。"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "auto_update::Check": {
+    "description": "利用可能な更新があるか確認します。",
+    "name": "更新を確認"
+  },
+  "auto_update::DismissMessage": {
+    "description": "更新エラーのメッセージを閉じます。",
+    "name": "メッセージを閉じる"
+  },
+  "auto_update::ViewReleaseNotes": {
+    "description": "現在のバージョンのリリースノートをブラウザーで開きます。",
+    "name": "リリースノートを表示"
+  },
+  "auto_update::ViewReleaseNotesLocally": {
+    "description": "現在のバージョンのリリースノートを新しいタブで開きます。",
+    "name": "リリースノートをアプリ内で表示"
+  }
+}

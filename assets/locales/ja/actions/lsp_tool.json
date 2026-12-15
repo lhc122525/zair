@@ -1,0 +1,6 @@
+{
+  "lsp_tool::ToggleMenu": {
+    "name": "メニューを切り替え",
+    "description": "言語サーバーツールのメニューを切り替えます。"
+  }
+}

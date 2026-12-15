@@ -1,0 +1,12 @@
+{
+  "Delete from Recent Tasks": "最近のタスクから削除",
+  "Find a task, or run a command": "タスクを検索するか、コマンドを実行",
+  "Find a task, or run a command in the central pane": "タスクを検索するか、中央ペインでコマンドを実行",
+  "Rerun": "再実行",
+  "Rerun Last Task": "最後のタスクを再実行",
+  "Rerun Without History": "履歴に記録せずに再実行",
+  "Spawn": "実行",
+  "Spawn Oneshot": "ワンショットタスクを実行",
+  "Spawn Oneshot Without History": "履歴に記録せずにワンショットタスクを実行",
+  "Spawn Without History": "履歴に記録せずに実行"
+}

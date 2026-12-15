@@ -1,0 +1,18 @@
+{
+  "Adding rustup target for cross-compilation": "クロスコンパイル用の rustup ターゲットを追加しています",
+  "Building remote binary from source for {triple} with Zig": "Zig を使って {triple} 用のリモートバイナリーをソースからビルドしています",
+  "Building remote server binary from source": "リモートサーバーのバイナリーをソースからビルドしています",
+  "Compressing binary": "バイナリーを圧縮しています",
+  "Connecting": "接続中",
+  "Connecting (reusing session)": "接続中（セッションを再利用）",
+  "Detecting WSL environment": "WSL 環境を検出しています",
+  "Downloading remote development server on host": "ホスト上でリモート開発サーバーをダウンロードしています",
+  "Extracting remote development server": "リモート開発サーバーを展開しています",
+  "Extracting remote server": "リモートサーバーを展開しています",
+  "Installing cargo-zigbuild for cross-compilation": "クロスコンパイル用の cargo-zigbuild をインストールしています",
+  "Starting proxy": "プロキシーを起動しています",
+  "Streaming remote server into WSL": "リモートサーバーを WSL へストリーミングしています",
+  "Uploading remote development server": "リモート開発サーバーをアップロードしています",
+  "Uploading remote server": "リモートサーバーをアップロードしています",
+  "Waiting for existing connection attempt": "既存の接続試行を待っています"
+}

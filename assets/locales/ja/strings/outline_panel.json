@@ -1,0 +1,23 @@
+{
+  "Clear Filter": "絞り込みを解除",
+  "Collapse": "折りたたむ",
+  "Copy Path": "パスをコピー",
+  "Copy Relative Path": "相対パスをコピー",
+  "Expand": "展開",
+  "Fold Directory": "ディレクトリーを折りたたむ",
+  "Hide Symbols": "シンボルを隠す",
+  "Lines {start}- {end}": "{start}〜{end} 行",
+  "No matches for query": "クエリに一致する結果はありません",
+  "No outlines available": "利用可能なアウトラインがありません",
+  "Open in Terminal": "ターミナルで開く",
+  "Outline Panel": "アウトラインパネル",
+  "Pin Active Outline": "現在のアウトラインをピン留め",
+  "Search buffer symbols…": "バッファのシンボルを検索…",
+  "Searching:": "検索中:",
+  "Show Symbols": "シンボルを表示",
+  "Toggle Panel With": "パネルの切り替え:",
+  "Unfold Directory": "ディレクトリーを展開",
+  "Unknown buffer": "不明なバッファ",
+  "Unpin Outline": "アウトラインのピン留めを解除",
+  "Untitled": "無題"
+}

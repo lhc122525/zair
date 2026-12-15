@@ -1,0 +1,19 @@
+{
+  "Add": "追加",
+  "Add Toolchain": "ツールチェーンを追加",
+  "Add {term}": "{term} を追加",
+  "Available in all locations in your current project.": "現在のプロジェクトのすべての場所で利用できます。",
+  "Available in all of your projects on this machine.": "このマシン上のすべてのプロジェクトで利用できます。",
+  "Available only in the subproject you're currently in.": "現在いるサブプロジェクトでのみ利用できます。",
+  "Global": "グローバル",
+  "Project": "プロジェクト",
+  "Scope": "スコープ",
+  "Select": "選択",
+  "Select Toolchain Path": "ツールチェーンのパスを選択",
+  "Select a toolchain…": "ツールチェーンを選択…",
+  "Select a {term} for worktree root…": "ワークツリールートの {term} を選択…",
+  "Select a {term} for {path}…": "{path} の {term} を選択…",
+  "Select {term}": "{term} を選択",
+  "Subproject": "サブプロジェクト",
+  "Toolchain": "ツールチェーン"
+}

@@ -1,0 +1,14 @@
+{
+  "window::MergeAllWindows": {
+    "name": "すべてのウィンドウを統合"
+  },
+  "window::MoveTabToNewWindow": {
+    "name": "タブを新しいウィンドウへ移動"
+  },
+  "window::ShowNextWindowTab": {
+    "name": "次のウィンドウタブを表示"
+  },
+  "window::ShowPreviousWindowTab": {
+    "name": "前のウィンドウタブを表示"
+  }
+}

@@ -54,8 +54,21 @@ impl ApplicationMenu {
     pub fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
         let menus = cx.get_menus().unwrap_or_default();
         // Re-render when settings change so toggling "accessible mode" expands or
-        // collapses the menu bar (see `all_menus_shown`).
-        let settings_subscription = cx.observe_global::<SettingsStore>(|_, cx| cx.notify());
+        // collapses the menu bar (see `all_menus_shown`), and so changes made through
+        // settings (like a different interface language) reach the menus without a
+        // restart.
+        let settings_subscription = cx.observe_global::<SettingsStore>(|this, cx| {
+            if let Some(menus) = cx.get_menus() {
+                this.entries = menus
+                    .into_iter()
+                    .map(|menu| MenuEntry {
+                        menu,
+                        handle: PopoverMenuHandle::default(),
+                    })
+                    .collect();
+            }
+            cx.notify();
+        });
         Self {
             entries: menus
                 .into_iter()
@@ -103,6 +116,38 @@ impl ApplicationMenu {
         cleaned
     }
 
+    fn clone_owned_menu(menu: &OwnedMenu) -> OwnedMenu {
+        OwnedMenu {
+            name: menu.name.clone(),
+            items: menu.items.iter().map(Self::clone_menu_item).collect(),
+            disabled: menu.disabled,
+            window_menu: menu.window_menu,
+        }
+    }
+
+    fn clone_menu_item(item: &OwnedMenuItem) -> OwnedMenuItem {
+        match item {
+            OwnedMenuItem::Separator => OwnedMenuItem::Separator,
+            OwnedMenuItem::Submenu(submenu) => {
+                OwnedMenuItem::Submenu(Self::clone_owned_menu(submenu))
+            }
+            OwnedMenuItem::Action {
+                name,
+                action,
+                os_action,
+                checked,
+                disabled,
+            } => OwnedMenuItem::Action {
+                name: name.clone(),
+                action: action.boxed_clone(),
+                os_action: *os_action,
+                checked: *checked,
+                disabled: *disabled,
+            },
+            OwnedMenuItem::SystemMenu(os_menu) => OwnedMenuItem::SystemMenu(os_menu.clone()),
+        }
+    }
+
     fn build_menu_from_items(
         entry: MenuEntry,
         window: &mut Window,
@@ -125,25 +170,29 @@ impl ApplicationMenu {
                         ..
                     } => menu.action_checked_with_disabled(name, action, checked, disabled),
                     OwnedMenuItem::Submenu(submenu) => {
-                        submenu
-                            .items
-                            .into_iter()
-                            .fold(menu, |menu, item| match item {
-                                OwnedMenuItem::Separator => menu.separator(),
-                                OwnedMenuItem::Action {
-                                    name,
-                                    action,
-                                    checked,
-                                    disabled,
-                                    ..
-                                } => menu
-                                    .action_checked_with_disabled(name, action, checked, disabled),
-                                OwnedMenuItem::Submenu(_) => menu,
-                                OwnedMenuItem::SystemMenu(_) => {
-                                    // A system menu doesn't make sense in this context, so ignore it
-                                    menu
+                        let submenu = std::rc::Rc::new(submenu);
+                        menu.submenu(submenu.name.clone(), move |menu, _window, _cx| {
+                            let submenu = Self::clone_owned_menu(&submenu);
+                            submenu.items.into_iter().fold(menu, |menu, item| {
+                                match item {
+                                    OwnedMenuItem::Separator => menu.separator(),
+                                    OwnedMenuItem::Action {
+                                        name,
+                                        action,
+                                        os_action: _,
+                                        checked,
+                                        disabled,
+                                    } => menu.action_checked_with_disabled(
+                                        name, action, checked, disabled,
+                                    ),
+                                    OwnedMenuItem::Submenu(_) => menu,
+                                    OwnedMenuItem::SystemMenu(_) => {
+                                        // A system menu doesn't make sense in this context, so ignore it
+                                        menu
+                                    }
                                 }
                             })
+                        })
                     }
                     OwnedMenuItem::SystemMenu(_) => {
                         // A system menu doesn't make sense in this context, so ignore it

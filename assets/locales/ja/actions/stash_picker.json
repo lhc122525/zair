@@ -1,0 +1,10 @@
+{
+  "stash_picker::DropStashItem": {
+    "name": "スタッシュ項目を削除",
+    "description": "選択したスタッシュ項目を削除します。"
+  },
+  "stash_picker::ShowStashItem": {
+    "name": "スタッシュ項目を表示",
+    "description": "選択したスタッシュ項目の差分ビューを表示します。"
+  }
+}

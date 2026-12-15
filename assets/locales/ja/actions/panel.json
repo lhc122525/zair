@@ -1,0 +1,10 @@
+{
+  "panel::NextPanelTab": {
+    "description": "パネル内の次のタブに切り替えます。",
+    "name": "次のパネルタブ"
+  },
+  "panel::PreviousPanelTab": {
+    "description": "パネル内の前のタブに切り替えます。",
+    "name": "前のパネルタブ"
+  }
+}

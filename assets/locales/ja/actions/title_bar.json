@@ -1,0 +1,14 @@
+{
+  "title_bar::SimulateUpdateAvailable": {
+    "description": "更新バナーの UI をテストするためのデバッグコマンドです。利用可能な更新がある状態をシミュレートします。",
+    "name": "利用可能な更新をシミュレート"
+  },
+  "title_bar::SwitchBranch": {
+    "description": "別の Git ブランチに切り替えます。",
+    "name": "ブランチを切り替え"
+  },
+  "title_bar::ToggleProjectMenu": {
+    "description": "プロジェクトのドロップダウンメニューの表示を切り替えます。",
+    "name": "プロジェクトメニューを切り替え"
+  }
+}

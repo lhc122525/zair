@@ -1,0 +1,7 @@
+{
+  "Cannot change encoding of remote server file": "リモートサーバーのファイルのエンコーディングは変更できません",
+  "Reopen with Encoding": "エンコーディングを指定して再び開く",
+  "Reopen with encoding...": "エンコーディングを指定して再び開く…",
+  "Save file to change encoding": "エンコーディングを変更するにはファイルを保存してください",
+  "{name} (current)": "{name}（現在）"
+}

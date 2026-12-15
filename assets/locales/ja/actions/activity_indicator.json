@@ -1,0 +1,6 @@
+{
+  "activity_indicator::ShowErrorMessage": {
+    "description": "ステータスバーに言語サーバーのエラーメッセージを表示します。",
+    "name": "エラーメッセージを表示"
+  }
+}

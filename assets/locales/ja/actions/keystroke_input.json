@@ -1,0 +1,14 @@
+{
+  "keystroke_input::ClearKeystrokes": {
+    "name": "キー入力をクリア",
+    "description": "記録済みのキー入力を消去します。"
+  },
+  "keystroke_input::StartRecording": {
+    "name": "記録を開始",
+    "description": "キー入力の記録を開始します。"
+  },
+  "keystroke_input::StopRecording": {
+    "name": "記録を停止",
+    "description": "キー入力の記録を停止します。"
+  }
+}

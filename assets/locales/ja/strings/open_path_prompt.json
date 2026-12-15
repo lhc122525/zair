@@ -1,0 +1,12 @@
+{
+  "A file or folder with the same name already exists. Replacing it will overwrite its current contents.": "同じ名前のファイルまたはフォルダーが既に存在します。置き換えると現在の内容が上書きされます。",
+  "Cancel": "キャンセル",
+  "No such file or directory": "そのようなファイルやディレクトリーはありません",
+  "Replace": "置換",
+  "Type a path…": "パスを入力…",
+  "[directory{separator}]filename.ext": "[ディレクトリー{separator}]ファイル名.ext",
+  "open this directory": "このディレクトリーを開く",
+  "{label} (create)": "{label}（作成）",
+  "{label} (replace)": "{label}（置き換え）",
+  "{path} already exists. Do you want to replace it?": "{path} は既に存在します。置き換えますか？"
+}

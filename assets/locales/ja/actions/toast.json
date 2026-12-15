@@ -1,0 +1,6 @@
+{
+  "toast::RunAction": {
+    "description": "トースト通知に関連付けられた操作を実行します。",
+    "name": "操作を実行"
+  }
+}

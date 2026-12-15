@@ -1,0 +1,146 @@
+{
+  "pane::ActivateItem": {
+    "description": "番号を指定してペイン内の項目をアクティブにします。",
+    "name": "項目をアクティブに"
+  },
+  "pane::ActivateLastItem": {
+    "description": "ペイン内の最後の項目をアクティブにします。",
+    "name": "最後の項目をアクティブに"
+  },
+  "pane::ActivateNextItem": {
+    "description": "ペイン内の次の項目をアクティブにします。",
+    "name": "次の項目をアクティブに"
+  },
+  "pane::ActivatePreviousItem": {
+    "description": "ペイン内の前の項目をアクティブにします。",
+    "name": "前の項目をアクティブに"
+  },
+  "pane::AlternateFile": {
+    "description": "前に開いていたファイルに切り替えます。",
+    "name": "前のファイルに切り替え"
+  },
+  "pane::CloseActiveItem": {
+    "description": "ペイン内の現在の項目を閉じます。",
+    "name": "現在の項目を閉じる"
+  },
+  "pane::CloseAllItems": {
+    "description": "ペイン内のすべての項目を閉じます。",
+    "name": "すべての項目を閉じる"
+  },
+  "pane::CloseCleanItems": {
+    "description": "未保存の変更がない項目をすべて閉じます。",
+    "name": "保存済みのタブを閉じる"
+  },
+  "pane::CloseItemsToTheLeft": {
+    "description": "現在の項目より左側の項目をすべて閉じます。",
+    "name": "左側の項目を閉じる"
+  },
+  "pane::CloseItemsToTheRight": {
+    "description": "現在の項目より右側の項目をすべて閉じます。",
+    "name": "右側の項目を閉じる"
+  },
+  "pane::CloseMultibufferItems": {
+    "description": "ペイン内のすべてのマルチバッファを閉じます。",
+    "name": "マルチバッファを閉じる"
+  },
+  "pane::CloseOtherItems": {
+    "description": "ペイン内の非アクティブな項目をすべて閉じます。",
+    "name": "他の項目を閉じる"
+  },
+  "pane::DeploySearch": {
+    "description": "指定した設定で検索 UI を開きます。",
+    "name": "検索を開く"
+  },
+  "pane::GoBack": {
+    "description": "履歴を戻ります。",
+    "name": "戻る"
+  },
+  "pane::GoForward": {
+    "description": "履歴を進みます。",
+    "name": "進む"
+  },
+  "pane::GoToNewerTag": {
+    "description": "タグスタックを進みます。",
+    "name": "新しいタグへ移動"
+  },
+  "pane::GoToOlderTag": {
+    "description": "タグスタックを戻ります。",
+    "name": "古いタグへ移動"
+  },
+  "pane::JoinAll": {
+    "description": "すべてのペインを 1 つに統合します。",
+    "name": "すべてのペインを統合"
+  },
+  "pane::JoinIntoNext": {
+    "description": "このペインを次のペインに統合します。",
+    "name": "次のペインに統合"
+  },
+  "pane::ReopenClosedItem": {
+    "description": "最後に閉じた項目を再び開きます。",
+    "name": "閉じた項目を再び開く"
+  },
+  "pane::RevealInProjectPanel": {
+    "description": "現在の項目をプロジェクトパネルで表示します。",
+    "name": "プロジェクトパネルで表示"
+  },
+  "pane::SplitAndMoveDown": {
+    "description": "ペインを下に分割し、現在の項目を移動します。",
+    "name": "下に分割して移動"
+  },
+  "pane::SplitAndMoveLeft": {
+    "description": "ペインを左に分割し、現在の項目を移動します。",
+    "name": "左に分割して移動"
+  },
+  "pane::SplitAndMoveRight": {
+    "description": "ペインを右に分割し、現在の項目を移動します。",
+    "name": "右に分割して移動"
+  },
+  "pane::SplitAndMoveUp": {
+    "description": "ペインを上に分割し、現在の項目を移動します。",
+    "name": "上に分割して移動"
+  },
+  "pane::SplitDown": {
+    "description": "ペインを下に分割します。",
+    "name": "下に分割"
+  },
+  "pane::SplitHorizontal": {
+    "description": "ペインを水平方向に分割します。",
+    "name": "水平に分割"
+  },
+  "pane::SplitLeft": {
+    "description": "ペインを左に分割します。",
+    "name": "左に分割"
+  },
+  "pane::SplitRight": {
+    "description": "ペインを右に分割します。",
+    "name": "右に分割"
+  },
+  "pane::SplitUp": {
+    "description": "ペインを上に分割します。",
+    "name": "上に分割"
+  },
+  "pane::SplitVertical": {
+    "description": "ペインを垂直方向に分割します。",
+    "name": "垂直に分割"
+  },
+  "pane::SwapItemLeft": {
+    "description": "現在の項目と左側の項目を入れ替えます。",
+    "name": "左側の項目と入れ替え"
+  },
+  "pane::SwapItemRight": {
+    "description": "現在の項目と右側の項目を入れ替えます。",
+    "name": "右側の項目と入れ替え"
+  },
+  "pane::TogglePinTab": {
+    "description": "現在のタブのピン留めを切り替えます。",
+    "name": "タブのピン留めを切り替え"
+  },
+  "pane::TogglePreviewTab": {
+    "description": "現在のタブのプレビューモードを切り替えます。",
+    "name": "プレビュータブを切り替え"
+  },
+  "pane::UnpinAllTabs": {
+    "description": "ペイン内のすべてのタブのピン留めを解除します。",
+    "name": "すべてのタブのピン留めを解除"
+  }
+}

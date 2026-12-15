@@ -1,0 +1,62 @@
+{
+  "search::CycleMode": {
+    "name": "検索モードを切り替え",
+    "description": "検索モードを順番に切り替えます。"
+  },
+  "search::FocusSearch": {
+    "name": "検索にフォーカス",
+    "description": "検索入力欄にフォーカスを移動します。"
+  },
+  "search::NextHistoryQuery": {
+    "name": "次の検索履歴",
+    "description": "検索履歴の次の検索語へ移動します。"
+  },
+  "search::PreviousHistoryQuery": {
+    "name": "前の検索履歴",
+    "description": "検索履歴の前の検索語へ移動します。"
+  },
+  "search::ReplaceAll": {
+    "name": "すべて置換",
+    "description": "すべての一致箇所を置換します。"
+  },
+  "search::ReplaceNext": {
+    "name": "次を置換",
+    "description": "次の一致箇所を置換します。"
+  },
+  "search::SelectAllMatches": {
+    "name": "すべての一致箇所を選択",
+    "description": "検索に一致したすべての箇所を選択します。"
+  },
+  "search::SelectNextMatch": {
+    "name": "次の一致箇所を選択",
+    "description": "次の検索一致箇所を選択します。"
+  },
+  "search::SelectPreviousMatch": {
+    "name": "前の一致箇所を選択",
+    "description": "前の検索一致箇所を選択します。"
+  },
+  "search::ToggleCaseSensitive": {
+    "name": "大文字小文字の区別を切り替え",
+    "description": "大文字小文字の区別の有無を切り替えます。"
+  },
+  "search::ToggleIncludeIgnored": {
+    "name": "無視されたファイルを含めるを切り替え",
+    "description": "無視されたファイル内の検索の有無を切り替えます。"
+  },
+  "search::ToggleRegex": {
+    "name": "正規表現を切り替え",
+    "description": "正規表現モードを切り替えます。"
+  },
+  "search::ToggleReplace": {
+    "name": "置換を切り替え",
+    "description": "置換 UI の表示を切り替えます。"
+  },
+  "search::ToggleSelection": {
+    "name": "選択範囲内検索を切り替え",
+    "description": "選択範囲内のみ検索するかどうかを切り替えます。"
+  },
+  "search::ToggleWholeWord": {
+    "name": "単語単位で検索を切り替え",
+    "description": "単語全体が一致する場合のみ検索するかどうかを切り替えます。"
+  }
+}

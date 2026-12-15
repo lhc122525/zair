@@ -1,0 +1,7 @@
+{
+  "Command: {command}": "コマンド: {command}",
+  "Task `{label}` finished": "タスク `{label}` が終了しました",
+  "Task `{label}` finished successfully": "タスク `{label}` が正常に完了しました",
+  "Task `{label}` finished with exit code: {code}": "タスク `{label}` が終了しました。終了コード: {code}",
+  "Task `{label}` terminated by signal: {signal}": "タスク `{label}` はシグナル {signal} で終了しました"
+}

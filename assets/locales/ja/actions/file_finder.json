@@ -1,0 +1,14 @@
+{
+  "file_finder::OpenWithoutDismiss": {
+    "name": "閉じずに開く",
+    "description": "選択したファイルをエディターで開きますが、ファイルファインダーは閉じないため、続けて他のファイルを開けます。"
+  },
+  "file_finder::SelectPrevious": {
+    "name": "前の項目を選択",
+    "description": "ファイルファインダー内の前の項目を選択します。"
+  },
+  "file_finder::Toggle": {
+    "name": "ファイルファインダーを切り替え",
+    "description": "ファイルファインダーの表示を切り替えます。"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "debug_panel::Toggle": {
+    "name": "デバッグパネルを切り替え",
+    "description": "デバッグパネルの表示を切り替えます。"
+  },
+  "debug_panel::ToggleFocus": {
+    "name": "フォーカスを切り替え",
+    "description": "デバッグパネルへ、またはデバッグパネルからフォーカスを移動します。"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "git_picker::ActivateBranchesTab": {
+    "name": "「ブランチ」タブに切り替え"
+  },
+  "git_picker::ActivateStashTab": {
+    "name": "「スタッシュ」タブに切り替え"
+  }
+}

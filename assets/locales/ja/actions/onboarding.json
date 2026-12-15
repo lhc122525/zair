@@ -1,0 +1,10 @@
+{
+  "onboarding::Finish": {
+    "description": "オンボーディングを完了します。",
+    "name": "完了"
+  },
+  "onboarding::ResetHints": {
+    "description": "ウェルカムページのヒントを初期状態に戻します。",
+    "name": "ヒントをリセット"
+  }
+}

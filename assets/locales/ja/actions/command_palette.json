@@ -1,0 +1,6 @@
+{
+  "command_palette::Toggle": {
+    "description": "コマンドパレットの表示を切り替えます。",
+    "name": "コマンドパレットを切り替え"
+  }
+}

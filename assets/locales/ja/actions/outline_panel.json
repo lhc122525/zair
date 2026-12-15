@@ -1,0 +1,74 @@
+{
+  "outline_panel::CollapseAllEntries": {
+    "name": "すべて折りたたむ",
+    "description": "アウトラインツリー内のすべてのエントリーを折りたたみます。"
+  },
+  "outline_panel::CollapseSelectedEntry": {
+    "name": "選択したエントリーを折りたたむ",
+    "description": "現在選択しているエントリーを折りたたみます。"
+  },
+  "outline_panel::ExpandAllEntries": {
+    "name": "すべて展開",
+    "description": "アウトラインツリー内のすべてのエントリーを展開します。"
+  },
+  "outline_panel::ExpandSelectedEntry": {
+    "name": "選択したエントリーを展開",
+    "description": "現在選択しているエントリーを展開します。"
+  },
+  "outline_panel::FoldDirectory": {
+    "name": "ディレクトリーをまとめる",
+    "description": "選択したフォルダーと、子フォルダーを 1 つだけ持つ下位フォルダーを 1 行にまとめて表示します。"
+  },
+  "outline_panel::OpenSelectedEntry": {
+    "name": "選択したエントリーを開く",
+    "description": "選択したエントリーをエディターで開きます。"
+  },
+  "outline_panel::RevealInFileManager": {
+    "name": "ファイルマネージャーで表示",
+    "description": "選択した項目をシステムのファイルマネージャーで表示します。"
+  },
+  "outline_panel::ScrollCursorBottom": {
+    "name": "カーソルが下に来るようスクロール",
+    "description": "カーソルが下に表示されるようビューをスクロールします。"
+  },
+  "outline_panel::ScrollCursorCenter": {
+    "name": "カーソルが中央に来るようスクロール",
+    "description": "カーソルが中央に表示されるようビューをスクロールします。"
+  },
+  "outline_panel::ScrollCursorTop": {
+    "name": "カーソルが上に来るようスクロール",
+    "description": "カーソルが上に表示されるようビューをスクロールします。"
+  },
+  "outline_panel::ScrollDown": {
+    "name": "下へスクロール",
+    "description": "半ページ下へスクロールします。"
+  },
+  "outline_panel::ScrollUp": {
+    "name": "上へスクロール",
+    "description": "半ページ上へスクロールします。"
+  },
+  "outline_panel::SelectParent": {
+    "name": "親を選択",
+    "description": "現在のエントリーの親を選択します。"
+  },
+  "outline_panel::Toggle": {
+    "name": "アウトラインパネルを切り替え",
+    "description": "アウトラインパネルの表示を切り替えます。"
+  },
+  "outline_panel::ToggleActiveEditorPin": {
+    "name": "アクティブエディターのピン留めを切り替え",
+    "description": "アクティブエディターのピン留め状態を切り替えます。"
+  },
+  "outline_panel::ToggleFocus": {
+    "name": "フォーカスを切り替え",
+    "description": "アウトラインパネルのフォーカスを切り替えます。"
+  },
+  "outline_panel::ToggleSymbols": {
+    "name": "シンボルを切り替え",
+    "description": "マルチバッファビューでのシンボル・抜粋・検索一致箇所の表示を切り替えます。"
+  },
+  "outline_panel::UnfoldDirectory": {
+    "name": "ディレクトリーのまとめを解除",
+    "description": "選択したフォルダーのまとめを解除し、子フォルダーを階層ごとに表示します。"
+  }
+}

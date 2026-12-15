@@ -1,0 +1,335 @@
+{
+  "workspace::ActivateLastPane": {
+    "description": "ワークスペース内の最後のペインをアクティブにします。",
+    "name": "最後のペインをアクティブに"
+  },
+  "workspace::ActivateNextPane": {
+    "description": "ワークスペース内の次のペインをアクティブにします。",
+    "name": "次のペインをアクティブに"
+  },
+  "workspace::ActivateNextWindow": {
+    "description": "次のウィンドウに切り替えます。",
+    "name": "次のウィンドウへ"
+  },
+  "workspace::ActivatePane": {
+    "description": "番号を指定してペインをアクティブにします。",
+    "name": "ペインをアクティブに"
+  },
+  "workspace::ActivatePaneDown": {
+    "description": "下側のペインをアクティブにします。",
+    "name": "下のペインをアクティブに"
+  },
+  "workspace::ActivatePaneLeft": {
+    "description": "左側のペインをアクティブにします。",
+    "name": "左のペインをアクティブに"
+  },
+  "workspace::ActivatePaneRight": {
+    "description": "右側のペインをアクティブにします。",
+    "name": "右のペインをアクティブに"
+  },
+  "workspace::ActivatePaneUp": {
+    "description": "上側のペインをアクティブにします。",
+    "name": "上のペインをアクティブに"
+  },
+  "workspace::ActivatePreviousPane": {
+    "description": "ワークスペース内の前のペインをアクティブにします。",
+    "name": "前のペインをアクティブに"
+  },
+  "workspace::ActivatePreviousWindow": {
+    "description": "前のウィンドウに切り替えます。",
+    "name": "前のウィンドウへ"
+  },
+  "workspace::AddFolderToProject": {
+    "description": "フォルダーを現在のプロジェクトに追加します。",
+    "name": "フォルダーをプロジェクトに追加"
+  },
+  "workspace::ClearAllNotifications": {
+    "description": "すべての通知を消去します。",
+    "name": "すべての通知を消去"
+  },
+  "workspace::ClearBookmarks": {
+    "description": "プロジェクト内のすべてのブックマークを消去します。",
+    "name": "ブックマークを消去"
+  },
+  "workspace::ClearNavigationHistory": {
+    "description": "進む/戻るナビゲーション、最近開いたファイル、最近閉じたタブを含む、すべてのナビゲーション履歴を消去します。**この操作は元に戻せません**。",
+    "name": "ナビゲーション履歴を消去"
+  },
+  "workspace::ClearTrustedWorktrees": {
+    "description": "信頼済みのすべてのワークツリーを消去します。次回開いたときは制限モードになります。\n開いているプロジェクトは再起動後に反映されます。",
+    "name": "信頼済みワークツリーを消去"
+  },
+  "workspace::CloseActiveDock": {
+    "description": "現在のドックを閉じます。",
+    "name": "現在のドックを閉じる"
+  },
+  "workspace::CloseAllDocks": {
+    "description": "すべてのドックを閉じます。",
+    "name": "すべてのドックを閉じる"
+  },
+  "workspace::CloseAllItemsAndPanes": {
+    "description": "ワークスペース内のすべての項目とペインを閉じます。",
+    "name": "すべての項目とペインを閉じる"
+  },
+  "workspace::CloseInactiveTabsAndPanes": {
+    "description": "ワークスペース内の非アクティブなタブとペインをすべて閉じます。",
+    "name": "非アクティブなタブとペインを閉じる"
+  },
+  "workspace::CloseItemInAllPanes": {
+    "description": "すべてのペインで現在の項目を閉じます。",
+    "name": "すべてのペインでこの項目を閉じる"
+  },
+  "workspace::CloseProject": {
+    "description": "現在のプロジェクトを閉じます。",
+    "name": "プロジェクトを閉じる"
+  },
+  "workspace::CloseWindow": {
+    "description": "現在のウィンドウを閉じます。",
+    "name": "ウィンドウを閉じる"
+  },
+  "workspace::CopyPath": {
+    "name": "パスをコピー"
+  },
+  "workspace::CopyRelativePath": {
+    "name": "相対パスをコピー"
+  },
+  "workspace::DecreaseActiveDockSize": {
+    "description": "フォーカス中のドックを指定したピクセル数だけ縮小します。",
+    "name": "現在のドックを縮小"
+  },
+  "workspace::DecreaseOpenDocksSize": {
+    "description": "表示中のすべてのドックを指定したピクセル数だけ一括縮小します。",
+    "name": "開いているすべてのドックを縮小"
+  },
+  "workspace::FocusCenterPane": {
+    "description": "ワークスペース中央のペインにフォーカスを移動します。",
+    "name": "中央ペインにフォーカス"
+  },
+  "workspace::FocusNextPart": {
+    "description": "ウィンドウの次の主要領域（エディター、開いているパネル、ステータスバー）にフォーカスを移動します。末尾に達したら先頭に戻ります。画面リーダーにも優しい、発見しやすいウィンドウナビゲーション方式です。",
+    "name": "次の領域にフォーカス"
+  },
+  "workspace::FocusPreviousPart": {
+    "description": "ウィンドウの前の主要領域にフォーカスを移動します。[`FocusNextPart`] を参照してください。",
+    "name": "前の領域にフォーカス"
+  },
+  "workspace::FormatAndSave": {
+    "description": "format_on_save 設定に関係なく、現在のファイルをフォーマットして保存します。",
+    "name": "フォーマットして保存"
+  },
+  "workspace::IncreaseActiveDockSize": {
+    "description": "フォーカス中のドックを指定したピクセル数だけ拡大します。",
+    "name": "現在のドックを拡大"
+  },
+  "workspace::IncreaseOpenDocksSize": {
+    "description": "表示中のすべてのドックを指定したピクセル数だけ一括拡大します。",
+    "name": "開いているすべてのドックを拡大"
+  },
+  "workspace::MoveFocusedPanelToNextPosition": {
+    "description": "フォーカス中のパネルを次の位置へ移動します。",
+    "name": "フォーカス中のパネルを次の位置へ移動"
+  },
+  "workspace::MoveItemToPane": {
+    "description": "番号を指定して項目をペインへ移動します。",
+    "name": "項目をペインへ移動"
+  },
+  "workspace::MoveItemToPaneInDirection": {
+    "description": "指定した方向のペインへ項目を移動します。",
+    "name": "指定した方向のペインへ項目を移動"
+  },
+  "workspace::MovePaneDown": {
+    "description": "現在のペインを最下部へ移動します。",
+    "name": "ペインを最下部へ移動"
+  },
+  "workspace::MovePaneLeft": {
+    "description": "現在のペインを最左部へ移動します。",
+    "name": "ペインを最左部へ移動"
+  },
+  "workspace::MovePaneRight": {
+    "description": "現在のペインを最右部へ移動します。",
+    "name": "ペインを最右部へ移動"
+  },
+  "workspace::MovePaneUp": {
+    "description": "現在のペインを最上部へ移動します。",
+    "name": "ペインを最上部へ移動"
+  },
+  "workspace::NewCenterTerminal": {
+    "description": "エディター領域に新しいターミナルを開きます。",
+    "name": "エディター領域に新規ターミナル"
+  },
+  "workspace::NewFile": {
+    "description": "新しいファイルを作成します。",
+    "name": "新規ファイル"
+  },
+  "workspace::NewFileSplit": {
+    "description": "指定した方向の分割ペインで新しいファイルを作成します。",
+    "name": "分割ペインで新規ファイル"
+  },
+  "workspace::NewFileSplitHorizontal": {
+    "description": "水平方向に分割したペインで新しいファイルを作成します。",
+    "name": "水平分割で新規ファイル"
+  },
+  "workspace::NewFileSplitVertical": {
+    "description": "垂直方向に分割したペインで新しいファイルを作成します。",
+    "name": "垂直分割で新規ファイル"
+  },
+  "workspace::NewSearch": {
+    "description": "新しい検索を開きます。",
+    "name": "新規検索"
+  },
+  "workspace::NewTerminal": {
+    "description": "新しいターミナルを開きます。",
+    "name": "新規ターミナル"
+  },
+  "workspace::NewWindow": {
+    "description": "新しいウィンドウを開きます。",
+    "name": "新規ウィンドウ"
+  },
+  "workspace::Open": {
+    "description": "ファイルまたはフォルダーを開きます。",
+    "name": "開く"
+  },
+  "workspace::OpenComponentPreview": {
+    "description": "コンポーネントプレビューを開きます。",
+    "name": "コンポーネントプレビューを開く"
+  },
+  "workspace::OpenFiles": {
+    "description": "複数のファイルを一度に開きます。",
+    "name": "複数のファイルを開く"
+  },
+  "workspace::OpenInTerminal": {
+    "description": "現在の場所をターミナルで開きます。",
+    "name": "ターミナルで開く"
+  },
+  "workspace::OpenTerminal": {
+    "description": "指定した作業ディレクトリーで新しいターミナルを開きます。",
+    "name": "ターミナルを開く"
+  },
+  "workspace::OpenWithSystem": {
+    "description": "選択したファイルをシステムの既定のアプリで開きます。",
+    "name": "システムの既定のアプリで開く"
+  },
+  "workspace::Reload": {
+    "description": "アプリを再読み込みします。",
+    "name": "再読み込み"
+  },
+  "workspace::ReloadActiveItem": {
+    "description": "現在の項目を再読み込みします。",
+    "name": "現在の項目を再読み込み"
+  },
+  "workspace::ReopenLastPicker": {
+    "description": "現在のウィンドウで最後に閉じたピッカーを再び開きます。",
+    "name": "前のピッカーを再び開く"
+  },
+  "workspace::ResetActiveDockSize": {
+    "description": "現在のドックをデフォルトサイズに戻します。",
+    "name": "現在のドックのサイズをリセット"
+  },
+  "workspace::ResetOpenDocksSize": {
+    "description": "開いているすべてのドックをデフォルトサイズに戻します。",
+    "name": "開いているすべてのドックのサイズをリセット"
+  },
+  "workspace::ResetPaneSizes": {
+    "description": "中央領域のすべてのペインを同じサイズに戻します。分割レイアウトは維持されます。",
+    "name": "ペインサイズをリセット"
+  },
+  "workspace::RestoreBanner": {
+    "description": "バナーを復元します。",
+    "name": "バナーを復元"
+  },
+  "workspace::Save": {
+    "description": "指定したオプションで現在のファイルを保存します。",
+    "name": "保存"
+  },
+  "workspace::SaveAll": {
+    "description": "ワークスペース内で開いているすべてのファイルを保存します。",
+    "name": "すべて保存"
+  },
+  "workspace::SaveAs": {
+    "description": "現在のファイルに新しい名前を付けて保存します。",
+    "name": "名前を付けて保存"
+  },
+  "workspace::SaveWithoutFormat": {
+    "description": "フォーマットせずにファイルを保存します。",
+    "name": "フォーマットせずに保存"
+  },
+  "workspace::SendKeystrokes": {
+    "description": "現在の要素にキー入力シーケンスを送信します。",
+    "name": "キー入力を送信"
+  },
+  "workspace::ShutdownDebugAdapters": {
+    "description": "すべてのデバッグアダプターをシャットダウンします。",
+    "name": "デバッグアダプターをシャットダウン"
+  },
+  "workspace::SuppressNotification": {
+    "description": "この通知を今後表示しません。",
+    "name": "この通知を今後表示しない"
+  },
+  "workspace::SwapPaneAdjacent": {
+    "name": "隣のペインと入れ替え"
+  },
+  "workspace::SwapPaneDown": {
+    "description": "現在のペインと下側のペインを入れ替えます。",
+    "name": "下のペインと入れ替え"
+  },
+  "workspace::SwapPaneLeft": {
+    "description": "現在のペインと左側のペインを入れ替えます。",
+    "name": "左のペインと入れ替え"
+  },
+  "workspace::SwapPaneRight": {
+    "description": "現在のペインと右側のペインを入れ替えます。",
+    "name": "右のペインと入れ替え"
+  },
+  "workspace::SwapPaneUp": {
+    "description": "現在のペインと上側のペインを入れ替えます。",
+    "name": "上のペインと入れ替え"
+  },
+  "workspace::ToggleAllDocks": {
+    "description": "すべてのドックの表示を切り替えます。",
+    "name": "すべてのドックを切り替え"
+  },
+  "workspace::ToggleBottomDock": {
+    "description": "下側のドックの表示を切り替えます。",
+    "name": "下側ドックを切り替え"
+  },
+  "workspace::ToggleCenteredLayout": {
+    "description": "中央レイアウトモードのオン/オフを切り替えます。",
+    "name": "中央レイアウトを切り替え"
+  },
+  "workspace::ToggleEditorZoom": {
+    "description": "中央領域内で現在のエディターペインを最大化または元に戻します。最大化中は他の分割ペインが隠れますが、ドックとパネルには影響しません。",
+    "name": "エディターの最大化を切り替え"
+  },
+  "workspace::ToggleExpandItem": {
+    "description": "選択した項目の展開/折りたたみを切り替えます。",
+    "name": "項目の展開を切り替え"
+  },
+  "workspace::ToggleLeftDock": {
+    "description": "左側のドックの表示を切り替えます。",
+    "name": "左側ドックを切り替え"
+  },
+  "workspace::ToggleReadOnlyFile": {
+    "description": "現在の項目が対応している場合、読み取り専用モードを切り替えます。",
+    "name": "読み取り専用を切り替え"
+  },
+  "workspace::ToggleRightDock": {
+    "description": "右側のドックの表示を切り替えます。",
+    "name": "右側ドックを切り替え"
+  },
+  "workspace::ToggleWorktreeSecurity": {
+    "description": "制限モードのワークツリーがある場合、利用可能な操作を一覧表示するダイアログを表示します。\nダイアログが既に表示されている場合は閉じ、どのワークツリーも信頼しません。",
+    "name": "ワークツリーセキュリティを切り替え"
+  },
+  "workspace::ToggleZoom": {
+    "description": "現在のペインを最大化または元に戻します。",
+    "name": "ペインの最大化を切り替え"
+  },
+  "workspace::ZoomIn": {
+    "description": "現在のペインを最大化します。",
+    "name": "ペインを最大化"
+  },
+  "workspace::ZoomOut": {
+    "description": "最大化中の現在のペインを元に戻します。",
+    "name": "ペインを元に戻す"
+  }
+}

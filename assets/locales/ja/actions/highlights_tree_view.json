@@ -1,0 +1,14 @@
+{
+  "highlights_tree_view::ToggleSemanticTokens": {
+    "name": "セマンティックトークンを切り替え",
+    "description": "セマンティックトークンのハイライト表示を切り替えます。"
+  },
+  "highlights_tree_view::ToggleSyntaxTokens": {
+    "name": "構文トークンを切り替え",
+    "description": "構文トークンのハイライト表示を切り替えます。"
+  },
+  "highlights_tree_view::ToggleTextHighlights": {
+    "name": "テキストハイライトを切り替え",
+    "description": "テキストハイライトの表示を切り替えます。"
+  }
+}

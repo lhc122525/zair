@@ -1,0 +1,17 @@
+{
+  "({server_name}) Error: {message}": "（{server_name}）エラー: {message}",
+  "({server_name}) Warning: {message}": "（{server_name}）警告: {message}",
+  "Cancel {title}": "{title} をキャンセル",
+  "Checking for updates to {servers}...": "{servers} の更新を確認しています…",
+  "Debug: {adapter}": "デバッグ: {adapter}",
+  "Directories outside of git repositories and deeper than the `file_scan_depth` setting will be indexed on demand.": "Git リポジトリの外にあるディレクトリーや、`file_scan_depth` 設定より深い階層は、必要に応じてインデックス化されます。",
+  "Downloading {servers}...": "{servers} をダウンロードしています…",
+  "Failed to run {servers}. Click to show error.": "{servers} を実行できませんでした。クリックしてエラーを表示します。",
+  "Formatting failed: {failure}. Click to see logs.": "フォーマットに失敗しました: {failure}。クリックしてログを表示します。",
+  "Installing {extension_id} extension…": "{extension_id} 拡張機能をインストールしています…",
+  "Language server {server_name}:\n\n{status}": "言語サーバー {server_name}:\n\n{status}",
+  "Partial file index": "ファイルインデックスは不完全です",
+  "Removing {extension_id} extension…": "{extension_id} 拡張機能をアンインストールしています…",
+  "Updating {extension_id} extension…": "{extension_id} 拡張機能を更新しています…",
+  "{message} + {count} more": "{message}、ほかに {count} 件"
+}

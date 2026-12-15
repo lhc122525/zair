@@ -1,0 +1,18 @@
+{
+  "tab_switcher::CloseSelectedItem": {
+    "name": "選択した項目を閉じる",
+    "description": "タブ切り替えで選択中の項目を閉じます。"
+  },
+  "tab_switcher::OpenInActivePane": {
+    "name": "アクティブペインで開く",
+    "description": "すべてのペインの全タブを表示するタブ切り替えに切り替えます。同じパスは 1 回だけ表示されます。選択した項目をアクティブペインで開きます。"
+  },
+  "tab_switcher::Toggle": {
+    "name": "タブ切り替えを切り替え",
+    "description": "タブ切り替えの表示を切り替えます。"
+  },
+  "tab_switcher::ToggleAll": {
+    "name": "すべてのタブを切り替え",
+    "description": "すべてのタブを表示するか、現在のペインのタブのみ表示するかを切り替えます。"
+  }
+}

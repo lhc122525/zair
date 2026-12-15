@@ -1,0 +1,194 @@
+{
+  "project_panel::CollapseAllEntries": {
+    "name": "すべて折りたたむ",
+    "description": "プロジェクトツリー内のすべてのエントリーを折りたたみます。"
+  },
+  "project_panel::CollapseSelectedEntry": {
+    "name": "選択したエントリーを折りたたむ",
+    "description": "プロジェクトツリー内の選択したエントリーを折りたたみます。"
+  },
+  "project_panel::CollapseSelectedEntryAndChildren": {
+    "name": "選択したエントリーと子項目を折りたたむ",
+    "description": "プロジェクトツリー内の選択したエントリーとその子項目を折りたたみます。"
+  },
+  "project_panel::CompareMarkedFiles": {
+    "name": "選択したファイルを比較",
+    "description": "差分ビューを開いて、選択した 2 つのファイルを比較します。"
+  },
+  "project_panel::Copy": {
+    "name": "コピー",
+    "description": "選択したファイルまたはフォルダーをコピーします。"
+  },
+  "project_panel::Cut": {
+    "name": "切り取り",
+    "description": "選択したファイルまたはフォルダーを切り取ります。"
+  },
+  "project_panel::Delete": {
+    "name": "削除",
+    "description": "選択したファイルまたはフォルダーを完全に削除します。"
+  },
+  "project_panel::DownloadFromRemote": {
+    "name": "リモートからダウンロード",
+    "description": "選択したリモートファイルをダウンロードします。"
+  },
+  "project_panel::Duplicate": {
+    "name": "複製を作成",
+    "description": "選択したファイルまたはフォルダーの複製を作成します。"
+  },
+  "project_panel::ExpandAllEntries": {
+    "name": "すべて展開",
+    "description": "プロジェクトツリー内のすべてのエントリーを展開します。"
+  },
+  "project_panel::ExpandSelectedEntry": {
+    "name": "選択したエントリーを展開",
+    "description": "プロジェクトツリー内の選択したエントリーを展開します。"
+  },
+  "project_panel::ExpandSelectedEntryAndChildren": {
+    "name": "選択したエントリーと子項目を展開",
+    "description": "プロジェクトツリー内の選択したエントリーとその子項目を展開します。"
+  },
+  "project_panel::FoldDirectory": {
+    "name": "ディレクトリーをまとめる",
+    "description": "選択したフォルダーと、子フォルダーを 1 つだけ持つ下位フォルダーを 1 行にまとめて表示します。"
+  },
+  "project_panel::GetInfo": {
+    "name": "情報を見る",
+    "description": "選択した項目のサイズ、日付などの詳細情報を表示します。"
+  },
+  "project_panel::NewDirectory": {
+    "name": "新規フォルダー",
+    "description": "新しいフォルダーを作成します。"
+  },
+  "project_panel::NewFile": {
+    "name": "新規ファイル",
+    "description": "新しいファイルを作成します。"
+  },
+  "project_panel::NewSearchInDirectory": {
+    "name": "フォルダー内を検索",
+    "description": "選択したフォルダー内で新しい検索を開始します。"
+  },
+  "project_panel::Open": {
+    "name": "開く",
+    "description": "選択したファイルをエディターで開きます。"
+  },
+  "project_panel::OpenContextMenu": {
+    "name": "コンテキストメニューを開く",
+    "description": "選択したエントリーのコンテキストメニューを開きます。"
+  },
+  "project_panel::OpenMarkdownPreview": {
+    "name": "Markdown プレビューを開く",
+    "description": "選択したファイルの Markdown プレビューを開きます。"
+  },
+  "project_panel::OpenPermanent": {
+    "name": "常駐タブで開く",
+    "description": "選択したファイルを常駐タブ（プレビュータブではない）で開きます。"
+  },
+  "project_panel::OpenSplitHorizontal": {
+    "name": "水平分割で開く",
+    "description": "水平方向に分割したペインで選択したファイルを開きます。"
+  },
+  "project_panel::OpenSplitVertical": {
+    "name": "垂直分割で開く",
+    "description": "垂直方向に分割したペインで選択したファイルを開きます。"
+  },
+  "project_panel::OpenSvgPreview": {
+    "name": "SVG プレビューを開く",
+    "description": "選択したファイルの SVG プレビューを開きます。"
+  },
+  "project_panel::Paste": {
+    "name": "貼り付け",
+    "description": "以前に切り取ったまたはコピーした項目を貼り付けます。"
+  },
+  "project_panel::Redo": {
+    "name": "やり直し",
+    "description": "直前に取り消したファイル操作をやり直します。"
+  },
+  "project_panel::RemoveFromProject": {
+    "name": "プロジェクトから削除",
+    "description": "選択したフォルダーをプロジェクトから削除します。"
+  },
+  "project_panel::Rename": {
+    "name": "名前を変更",
+    "description": "選択したファイルまたはフォルダーの名前を変更します。"
+  },
+  "project_panel::RevealInFileManager": {
+    "name": "ファイルマネージャーで表示",
+    "description": "選択した項目をシステムのファイルマネージャーで表示します。"
+  },
+  "project_panel::ScrollCursorBottom": {
+    "name": "カーソルが下に来るようスクロール",
+    "description": "カーソルが下に表示されるようビューをスクロールします。"
+  },
+  "project_panel::ScrollCursorCenter": {
+    "name": "カーソルが中央に来るようスクロール",
+    "description": "カーソルが中央に表示されるようビューをスクロールします。"
+  },
+  "project_panel::ScrollCursorTop": {
+    "name": "カーソルが上に来るようスクロール",
+    "description": "カーソルが上に表示されるようビューをスクロールします。"
+  },
+  "project_panel::ScrollDown": {
+    "name": "下へスクロール",
+    "description": "半ページ下へスクロールします。"
+  },
+  "project_panel::ScrollUp": {
+    "name": "上へスクロール",
+    "description": "半ページ上へスクロールします。"
+  },
+  "project_panel::SelectNextDiagnostic": {
+    "name": "次の診断を選択",
+    "description": "診断のある次のエントリーを選択します。"
+  },
+  "project_panel::SelectNextDirectory": {
+    "name": "次のフォルダーを選択",
+    "description": "次のフォルダーを選択します。"
+  },
+  "project_panel::SelectNextGitEntry": {
+    "name": "次の Git 変更を選択",
+    "description": "Git 変更のある次のエントリーを選択します。"
+  },
+  "project_panel::SelectParent": {
+    "name": "親フォルダーを選択",
+    "description": "親フォルダーを選択します。"
+  },
+  "project_panel::SelectPrevDiagnostic": {
+    "name": "前の診断を選択",
+    "description": "診断のある前のエントリーを選択します。"
+  },
+  "project_panel::SelectPrevDirectory": {
+    "name": "前のフォルダーを選択",
+    "description": "前のフォルダーを選択します。"
+  },
+  "project_panel::SelectPrevGitEntry": {
+    "name": "前の Git 変更を選択",
+    "description": "Git 変更のある前のエントリーを選択します。"
+  },
+  "project_panel::Toggle": {
+    "name": "プロジェクトパネルを切り替え",
+    "description": "プロジェクトパネルの表示を切り替えます。"
+  },
+  "project_panel::ToggleFocus": {
+    "name": "フォーカスを切り替え",
+    "description": "プロジェクトパネルのフォーカスを切り替えます。"
+  },
+  "project_panel::ToggleHideGitIgnore": {
+    "name": "Git に無視されるファイルの表示を切り替え",
+    "description": "Git に無視されるファイルの表示を切り替えます。"
+  },
+  "project_panel::ToggleHideHidden": {
+    "name": "隠しファイルの表示を切り替え",
+    "description": "隠しファイルの表示を切り替えます。"
+  },
+  "project_panel::Trash": {
+    "name": "ゴミ箱へ移動",
+    "description": "選択したファイルまたはフォルダーをシステムのゴミ箱へ移動します。"
+  },
+  "project_panel::Undo": {
+    "name": "元に戻す",
+    "description": "直前のファイル操作を元に戻します。"
+  },
+  "project_panel::UnfoldDirectory": {
+    "name": "ディレクトリーのまとめを解除",
+    "description": "選択したフォルダーのまとめを解除し、子フォルダーを階層ごとに表示します。"
+  }
+}

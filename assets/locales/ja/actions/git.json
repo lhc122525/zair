@@ -1,0 +1,316 @@
+{
+  "git::AbortMerge": {
+    "name": "マージを中止",
+    "description": "コンフリクトで停止しているマージまたはチェリーピックを中止します。"
+  },
+  "git::Add": {
+    "name": "追加",
+    "description": "ファイルを Git のステージに追加します。"
+  },
+  "git::AddToGitInfoExclude": {
+    "name": ".git/info/exclude に追加",
+    "description": "ファイルをリポジトリの .git/info/exclude に追加します。"
+  },
+  "git::AddToGitignore": {
+    "name": ".gitignore に追加",
+    "description": "ファイルを .gitignore に追加します。"
+  },
+  "git::Amend": {
+    "name": "コミットを修正",
+    "description": "ステージ済みの変更で直前のコミットを修正します。"
+  },
+  "git::ApplyCurrentStash": {
+    "name": "現在のスタッシュを適用"
+  },
+  "git::Blame": {
+    "name": "Blame を表示",
+    "description": "現在のファイルの Git Blame 情報を表示します。"
+  },
+  "git::Branch": {
+    "name": "ブランチピッカーを開く",
+    "description": "Git ブランチピッカーを開きます。"
+  },
+  "git::Cancel": {
+    "name": "キャンセル",
+    "description": "現在の Git 操作をキャンセルします。"
+  },
+  "git::CheckoutBranch": {
+    "name": "ブランチをチェックアウト",
+    "description": "別の Git ブランチをチェックアウトします。"
+  },
+  "git::Clone": {
+    "name": "クローン",
+    "description": "リポジトリをクローンします。"
+  },
+  "git::Commit": {
+    "name": "コミット",
+    "description": "ステージ済みの変更で新しいコミットを作成します。"
+  },
+  "git::CompareWithBranch": {
+    "name": "ブランチと比較",
+    "description": "指定したブランチと比較します。"
+  },
+  "git::CopyBranchName": {
+    "name": "ブランチ名をコピー",
+    "description": "現在のブランチ名をクリップボードにコピーします。"
+  },
+  "git::CopyFilePermalink": {
+    "name": "ファイルのパーマリンクをコピー",
+    "description": "選択したファイルの Git ホスティングプラットフォーム上のパーマリンクをコピーします。"
+  },
+  "git::CreatePullRequest": {
+    "name": "プルリクエストを作成",
+    "description": "現在のブランチのプルリクエストを作成します。"
+  },
+  "git::CreateRemote": {
+    "name": "リモートを作成",
+    "description": "Git リモートを作成します。"
+  },
+  "git::CreateTagAtHead": {
+    "name": "HEAD にタグを作成",
+    "description": "HEAD にタグを作成します。"
+  },
+  "git::CreateWorktree": {
+    "name": "ワークツリーを作成",
+    "description": "新しい Git ワークツリーを作成し、ワークスペースをそのワークツリーに切り替えます。統合ワークツリーピッカーで「新規ワークツリーを作成」を選んだときに実行されます。"
+  },
+  "git::Diff": {
+    "name": "差分を表示",
+    "description": "`git.diff_base` 設定に従って差分の基準との差分を表示します。HEAD に対するワークスペースの変更、またはデフォルトブランチに対するすべてのブランチの変更です。"
+  },
+  "git::DiffBranch": {
+    "name": "デフォルトブランチとの差分",
+    "description": "作業ディレクトリーとデフォルトブランチ（通常は main または master）の差分を表示します。"
+  },
+  "git::DiffHead": {
+    "name": "HEAD との差分",
+    "description": "HEAD に対するワークスペースの変更を表示します。"
+  },
+  "git::DropCurrentStash": {
+    "name": "現在のスタッシュを削除"
+  },
+  "git::ExpandCommitEditor": {
+    "name": "コミットエディターを展開",
+    "description": "コミットメッセージのエディターを展開します。"
+  },
+  "git::Fetch": {
+    "name": "フェッチ",
+    "description": "リモートから変更をフェッチします。"
+  },
+  "git::FetchFrom": {
+    "name": "指定したリモートからフェッチ",
+    "description": "指定したリモートから変更をフェッチします。"
+  },
+  "git::FileHistory": {
+    "name": "ファイル履歴",
+    "description": "選択したファイル、フォルダー、またはプロジェクトの Git 履歴を表示します。"
+  },
+  "git::FilterRemotes": {
+    "name": "リモートを絞り込み",
+    "description": "リモートを絞り込みます。"
+  },
+  "git::ForcePush": {
+    "name": "強制プッシュ",
+    "description": "コミットをリモートへ強制プッシュします。"
+  },
+  "git::GenerateCommitMessage": {
+    "name": "コミットメッセージを生成",
+    "description": "エージェントに変更のコミットメッセージを生成させます。"
+  },
+  "git::Init": {
+    "name": "リポジトリを初期化",
+    "description": "新しい Git リポジトリを初期化します。"
+  },
+  "git::LeaderAndFollower": {
+    "name": "リーダーとフォロワー"
+  },
+  "git::OpenFileAtHead": {
+    "name": "プロジェクトでファイルを開く"
+  },
+  "git::OpenFileDiff": {
+    "name": "ファイル差分を開く",
+    "description": "現在のファイルを独立した差分ビューで開きます。"
+  },
+  "git::OpenFilePermalink": {
+    "name": "ファイルのパーマリンクを開く",
+    "description": "選択したファイルのパーマリンクを Git ホスティングプラットフォームで開きます。"
+  },
+  "git::OpenModifiedFiles": {
+    "name": "変更されたファイルを開く",
+    "description": "変更されたすべてのファイルをエディターで開きます。"
+  },
+  "git::OpenWorktreeInNewWindow": {
+    "name": "ワークツリーを新しいウィンドウで開く",
+    "description": "既存のワークツリーを新しいウィンドウで開きます。ワークツリーピッカーの「新しいウィンドウで開く」ボタンから実行されます。"
+  },
+  "git::PopCurrentStash": {
+    "name": "現在のスタッシュをポップ"
+  },
+  "git::Pull": {
+    "name": "プル",
+    "description": "リモートから変更をプルします。"
+  },
+  "git::PullFrom": {
+    "name": "指定したリモートからプル",
+    "description": "指定したリモートから変更をプルします。"
+  },
+  "git::PullRebase": {
+    "name": "プル（リベース）",
+    "description": "リベース方式でリモートから変更をプルします。"
+  },
+  "git::Push": {
+    "name": "プッシュ",
+    "description": "コミットをリモートへプッシュします。"
+  },
+  "git::PushTo": {
+    "name": "指定したリモートへプッシュ",
+    "description": "コミットを指定したリモートへプッシュします。"
+  },
+  "git::Refresh": {
+    "name": "更新",
+    "description": "プロジェクト内のすべてのリポジトリの Git ステータスを再読み込みします。"
+  },
+  "git::RenameBranch": {
+    "name": "ブランチの名前を変更",
+    "description": "Git ブランチの名前を変更します。"
+  },
+  "git::Restore": {
+    "name": "復元",
+    "description": "選択したハンクを元の状態に戻します。"
+  },
+  "git::RestoreAndNext": {
+    "name": "復元して次へ",
+    "description": "選択したハンクを元の状態に戻し、次のハンクへ移動します。"
+  },
+  "git::RestoreFile": {
+    "name": "ファイルを復元",
+    "description": "ファイルを最後のコミット時の状態に戻し、ローカルの変更を破棄します。"
+  },
+  "git::RestoreTrackedFiles": {
+    "name": "追跡中のファイルを復元",
+    "description": "追跡中のすべてのファイルを最後のコミット時の状態に戻します。"
+  },
+  "git::SelectRepo": {
+    "name": "リポジトリを選択",
+    "description": "別のリポジトリを選択します。"
+  },
+  "git::Signoff": {
+    "name": "サインオフ",
+    "description": "--signoff オプションを有効にします。"
+  },
+  "git::SkipHooks": {
+    "name": "フックをスキップ",
+    "description": "次のコミットを `git commit --no-verify` で実行します。"
+  },
+  "git::StageAll": {
+    "name": "すべてステージ",
+    "description": "リポジトリ内のすべての変更をステージします。"
+  },
+  "git::StageAndNext": {
+    "name": "ステージして次へ",
+    "description": "現在のハンクをステージし、次のハンクへ移動します。"
+  },
+  "git::StageFile": {
+    "name": "ファイルをステージ",
+    "description": "現在のファイルをステージします。"
+  },
+  "git::StageRange": {
+    "name": "範囲をステージ",
+    "description": "アンカー項目からカーソル位置までの状態項目をステージします。"
+  },
+  "git::StageSection": {
+    "name": "グループをステージ",
+    "description": "選択した項目が属するグループ内のすべての項目をステージします。"
+  },
+  "git::StashAll": {
+    "name": "すべてスタッシュ",
+    "description": "未追跡ファイルを含むリポジトリ内のすべての変更をスタッシュします。"
+  },
+  "git::StashApply": {
+    "name": "スタッシュを適用",
+    "description": "最新のスタッシュを適用します。"
+  },
+  "git::StashPop": {
+    "name": "スタッシュをポップ",
+    "description": "最新のスタッシュをポップします。"
+  },
+  "git::StashStaged": {
+    "name": "ステージ済みの変更をスタッシュ",
+    "description": "リポジトリ内のステージ済みの変更をスタッシュします。未ステージの変更はそのまま維持されます。"
+  },
+  "git::StashTracked": {
+    "name": "追跡中の変更をスタッシュ",
+    "description": "リポジトリ内の追跡中の変更をスタッシュします。未追跡のファイルはそのまま維持されます。"
+  },
+  "git::Switch": {
+    "name": "ブランチを切り替え",
+    "description": "別の Git ブランチに切り替えます。"
+  },
+  "git::SwitchWorktree": {
+    "name": "ワークツリーを切り替え",
+    "description": "ワークスペースを既存の関連ワークツリーに切り替えます。統合ワークツリーピッカーで既存のワークツリーを選んだときに実行されます。"
+  },
+  "git::ToggleDiffBase": {
+    "name": "差分の基準を切り替え",
+    "description": "Git 差分の基準を HEAD とデフォルトブランチの間で切り替えます。"
+  },
+  "git::ToggleFillCommitEditor": {
+    "name": "コミットエディターの高さを切り替え",
+    "description": "コミットメッセージのエディターが Gitパネルの縦方向のすべての空き領域を埋めるかどうかを切り替えます。"
+  },
+  "git::ToggleStaged": {
+    "name": "ステージ状態を切り替え",
+    "description": "カーソル位置のハンクまたは状態項目のステージ状態を切り替えます。"
+  },
+  "git::TrashUntrackedFiles": {
+    "name": "未追跡ファイルをゴミ箱へ",
+    "description": "未追跡のすべてのファイルをゴミ箱へ移動します。"
+  },
+  "git::Uncommit": {
+    "name": "コミットを取り消し",
+    "description": "直前のコミットを取り消します。変更は作業ディレクトリーに残ります。"
+  },
+  "git::UnstageAll": {
+    "name": "すべてステージ解除",
+    "description": "リポジトリ内のすべての変更のステージを解除します。"
+  },
+  "git::UnstageAndNext": {
+    "name": "ステージ解除して次へ",
+    "description": "現在のハンクのステージを解除し、次のハンクへ移動します。"
+  },
+  "git::UnstageFile": {
+    "name": "ファイルのステージを解除",
+    "description": "現在のファイルのステージを解除します。"
+  },
+  "git::UnstageSection": {
+    "name": "グループのステージを解除",
+    "description": "選択した項目が属するグループ内のすべての項目のステージを解除します。"
+  },
+  "git::ViewCommit": {
+    "name": "コミットを表示"
+  },
+  "git::ViewFile": {
+    "name": "ファイルを表示",
+    "description": "選択したファイルを差分ビューなしでエディターで開きます。"
+  },
+  "git::ViewStagedChanges": {
+    "name": "ステージ済みの変更を表示",
+    "description": "プロジェクト全体のステージ済みの変更を表示します。"
+  },
+  "git::ViewStash": {
+    "name": "スタッシュを表示",
+    "description": "Git スタッシュピッカーを開きます。"
+  },
+  "git::ViewUncommittedChanges": {
+    "name": "未コミットの変更を表示",
+    "description": "プロジェクト全体の未コミットの変更を表示します。"
+  },
+  "git::ViewUnstagedChanges": {
+    "name": "未ステージの変更を表示",
+    "description": "プロジェクト全体の未ステージの変更を表示します。"
+  },
+  "git::Worktree": {
+    "name": "ワークツリーピッカーを開く",
+    "description": "Git ワークツリーピッカーを開きます。"
+  }
+}

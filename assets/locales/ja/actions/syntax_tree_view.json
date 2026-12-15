@@ -1,0 +1,6 @@
+{
+  "syntax_tree_view::UseActiveEditor": {
+    "name": "アクティブエディターを使用",
+    "description": "構文ツリービューを更新し、最後にフォーカスしたファイルを表示します。"
+  }
+}

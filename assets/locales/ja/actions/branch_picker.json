@@ -1,0 +1,30 @@
+{
+  "branch_picker::CycleBranchFilter": {
+    "name": "ブランチの絞り込みを切り替え",
+    "description": "ブランチの絞り込み条件を順番に切り替えます。"
+  },
+  "branch_picker::DeleteBranch": {
+    "name": "ブランチを削除",
+    "description": "選択した Git ブランチを削除します。リモート追跡ブランチの場合、ローカルの追跡参照のみ削除します。"
+  },
+  "branch_picker::ForceDeleteBranch": {
+    "name": "ブランチを強制削除",
+    "description": "選択した Git ブランチを強制削除します。リモート追跡ブランチの場合、ローカルの追跡参照のみ削除します。"
+  },
+  "branch_picker::ShowAllBranches": {
+    "name": "すべてのブランチを表示",
+    "description": "すべてのブランチを表示します。"
+  },
+  "branch_picker::ShowLocalBranches": {
+    "name": "ローカルブランチを表示",
+    "description": "ローカルブランチのみ表示します。"
+  },
+  "branch_picker::ShowRemoteBranches": {
+    "name": "リモートブランチを表示",
+    "description": "リモートブランチのみ表示します。"
+  },
+  "branch_picker::ToggleFilterMenu": {
+    "name": "絞り込みメニューを切り替え",
+    "description": "ブランチの絞り込みメニューの表示を切り替えます。"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "git_graph::CopyCommitSha": {
+    "name": "コミット SHA をコピー",
+    "description": "選択したコミットの SHA をクリップボードにコピーします。"
+  },
+  "git_graph::CopyCommitTag": {
+    "name": "コミットタグをコピー",
+    "description": "選択したコミットのタグを 1 つクリップボードにコピーします。"
+  },
+  "git_graph::FocusNextTabStop": {
+    "name": "次のフォーカス位置へ",
+    "description": "Git グラフ内の次の Tab フォーカス位置へフォーカスを移動します。"
+  },
+  "git_graph::FocusPreviousTabStop": {
+    "name": "前のフォーカス位置へ",
+    "description": "Git グラフ内の前の Tab フォーカス位置へフォーカスを移動します。"
+  },
+  "git_graph::FocusSearch": {
+    "name": "検索欄にフォーカス",
+    "description": "検索欄にフォーカスを移動します。"
+  },
+  "git_graph::Open": {
+    "name": "開く",
+    "description": "Git グラフのタブを開きます。"
+  },
+  "git_graph::OpenAtCommit": {
+    "name": "指定したコミットで開く",
+    "description": "Git グラフのタブを開き、指定したコミットへ移動します。"
+  },
+  "git_graph::OpenCommitView": {
+    "name": "コミットビューを開く",
+    "description": "選択したコミットのコミットビューを開きます。"
+  },
+  "git_graph::ScrollDown": {
+    "name": "下へスクロール",
+    "description": "現在の選択位置から半ページ下のコミットを選択します。"
+  },
+  "git_graph::ScrollUp": {
+    "name": "上へスクロール",
+    "description": "現在の選択位置から半ページ上のコミットを選択します。"
+  },
+  "git_graph::ToggleChangedFilesView": {
+    "name": "変更ファイルビューを切り替え",
+    "description": "選択したコミットの変更ファイルの表示をフラットビューとツリービューの間で切り替えます。"
+  }
+}
