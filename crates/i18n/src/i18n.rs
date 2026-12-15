@@ -797,6 +797,10 @@ mod tests {
         "dev::ShowWorkspaceError",
         "projects::OpenFolderInWsl",
         "projects::OpenWsl",
+        "zair::CancelEtwTrace",
+        "zair::RecordEtwTrace",
+        "zair::RecordEtwTraceWithHeapTracing",
+        "zair::SaveEtwTrace",
     ];
 
     #[derive(Deserialize)]
