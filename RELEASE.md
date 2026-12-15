@@ -23,7 +23,8 @@ CHANGELOG 的 `## Unreleased` 下有条目）→ 把 Unreleased 条目落成
 
 ```bash
 export PATH="/c/Users/69464/.cargo/bin:$PATH"
-script/get-crate-version zair   # 应输出当前版本号，证明 workspace 继承生效
+cargo metadata --no-deps --format-version 1 | grep -oE '"name":"zair","version":"[^"]*"'
+# 应输出 "name":"zair","version":"当前版本号"，证明 workspace 继承生效
 ```
 
 ## 版本号只有一处源头
