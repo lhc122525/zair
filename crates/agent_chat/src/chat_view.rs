@@ -41,7 +41,8 @@ use gpui::{
     Context, Entity, EventEmitter, FillOptions, FillRule, FocusHandle, Focusable, FontWeight,
     Hsla, IntoElement, ParentElement, KeyContext, PathBuilder, PathStyle, Pixels, Point,
     PromptButton, PromptLevel, Render, ScrollHandle, SharedString, StyleRefinement, Styled,
-    ObjectFit, Subscription, Svg, ease_out_quint, Task, TextAlign, TextRun, TextStyleRefinement,
+    ObjectFit, Subscription, Svg, ease_out_quint, Task, TaskExt as _, TextAlign, TextRun,
+    TextStyleRefinement,
     Transformation, UnderlineStyle, WeakEntity, Window, canvas, div, img, percentage, point, px,
     radians, size, svg,
 };
@@ -71,6 +72,10 @@ use gpui::ExternalPaths;
 use workspace::{
     DraggedSelection, Workspace,
     item::{Item, ItemEvent, TabContentParams},
+};
+use terminal_view::{default_working_directory, terminal_panel::TerminalPanel};
+use task::{
+    HideStrategy, RevealStrategy, RevealTarget, SaveStrategy, Shell, SpawnInTerminal, TaskId,
 };
 
 const CONTENT_WIDTH: f32 = 736.;
@@ -133,6 +138,7 @@ const SUBAGENT_SPINNER_CELL: f32 = 2.;
 const SUBAGENT_SPINNER_DIM: f32 = 0.1;
 const SUBAGENT_SPINNER_PERIOD: Duration = Duration::from_millis(750);
 const COPIED_FEEDBACK: Duration = Duration::from_millis(1200);
+const RAN_FEEDBACK: Duration = Duration::from_millis(1200);
 const DOWNLOADED_FEEDBACK: Duration = Duration::from_secs(3);
 const REVEALED_HIGHLIGHT: Duration = Duration::from_secs(2);
 const AUTO_ADVANCE: Duration = Duration::from_millis(220);
@@ -241,9 +247,11 @@ pub struct ChatView {
     command_scroll: ScrollHandle,
     model_picker: PopoverMenuHandle<ModelPicker>,
     copied: Option<SharedString>,
+    ran: Option<SharedString>,
     revealed_turn: Option<usize>,
     flavour_seed: u64,
     _copied_reset: Task<()>,
+    _ran_reset: Task<()>,
     _revealed_reset: Task<()>,
     _auto_advance: Task<()>,
     _poll_usage: Task<()>,
@@ -440,9 +448,11 @@ impl ChatView {
             command_scroll: ScrollHandle::new(),
             model_picker: PopoverMenuHandle::default(),
             copied: None,
+            ran: None,
             revealed_turn: None,
             flavour_seed: flavour,
             _copied_reset: Task::ready(()),
+            _ran_reset: Task::ready(()),
             _revealed_reset: Task::ready(()),
             _auto_advance: Task::ready(()),
             _poll_usage: Task::ready(()),
@@ -1205,6 +1215,21 @@ impl ChatView {
         cx.notify();
     }
 
+    fn show_ran(&mut self, key: SharedString, cx: &mut Context<Self>) {
+        self.ran = Some(key.clone());
+        self._ran_reset = cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(RAN_FEEDBACK).await;
+            this.update(cx, |this, cx| {
+                if this.ran.as_ref() == Some(&key) {
+                    this.ran = None;
+                    cx.notify();
+                }
+            })
+            .ok();
+        });
+        cx.notify();
+    }
+
     fn message_style(window: &Window, cx: &App) -> MarkdownStyle {
         let colors = cx.theme().colors();
         let accent = accent(cx);
@@ -1387,6 +1412,9 @@ impl ChatView {
         let view: WeakEntity<Self> = cx.entity().downgrade();
         let view_for_hide = view.clone();
         let copied = self.copied.clone();
+        let ran = self.ran.clone();
+        let run_view = view.clone();
+        let run_workspace = self.workspace.clone();
         CodeBlockRenderer::Custom {
             render: Arc::new(move |kind, parsed, range, metadata, window, cx| {
                 let colors = cx.theme().colors();
@@ -1407,6 +1435,9 @@ impl ChatView {
                     .to_string();
                 let key: SharedString = format!("code-{message_key}-{}", range.start).into();
                 let is_copied = copied.as_ref() == Some(&key);
+                let runnable = matches!(kind, CodeBlockKind::FencedLang(_))
+                    && Self::is_shell_language(&language)
+                    && run_workspace.upgrade().is_some();
                 let view = view.clone();
                 let is_mermaid = language.eq_ignore_ascii_case("mermaid");
                 let diagram = if is_mermaid {
@@ -1428,6 +1459,8 @@ impl ChatView {
                 };
                 let toggle_key = key.clone();
                 let toggle_code = code.trim_end().to_string();
+                let run_key_base = key.clone();
+                let run_code = code.trim_end().to_string();
                 let diagram_view = view.clone();
                 let muted = colors.text_muted;
                 let ready_diagram = diagram.as_ref().and_then(|(shown_source, diagram)| {
@@ -1564,7 +1597,50 @@ impl ChatView {
                                                 view.update(cx, |this, cx| this.copy(key, code, cx))
                                                     .ok();
                                             }),
-                                    ),
+                                    )
+                                    .when(runnable, |this| {
+                                        let view = run_view.clone();
+                                        let workspace = run_workspace.clone();
+                                        let run_key: SharedString =
+                                            format!("{run_key_base}-run").into();
+                                        let is_ran = ran.as_ref() == Some(&run_key);
+                                        this.child(
+                                            h_flex()
+                                                .id(ElementId::Name(run_key.clone()))
+                                                .h(px(CODE_ACTION_SIZE))
+                                                .px(px(6.))
+                                                .rounded(px(5.))
+                                                .cursor_pointer()
+                                                .text_size(px(10.5))
+                                                .text_color(muted)
+                                                .hover(|style| style.bg(ink(0.08, cx)))
+                                                .tooltip(Tooltip::text(t!("Run in terminal")))
+                                                .child(
+                                                    icon(
+                                                        if is_ran {
+                                                            IconName::AgentCheck
+                                                        } else {
+                                                            IconName::PlayFilled
+                                                        },
+                                                        12.,
+                                                    )
+                                                    .text_color(muted),
+                                                )
+                                                .on_click(move |_, window, cx| {
+                                                    cx.stop_propagation();
+                                                    Self::run_code_block(
+                                                        workspace.clone(),
+                                                        run_code.clone(),
+                                                        window,
+                                                        cx,
+                                                    );
+                                                    view.update(cx, |this, cx| {
+                                                        this.show_ran(run_key.clone(), cx)
+                                                    })
+                                                    .ok();
+                                                }),
+                                        )
+                                    }),
                             ),
                     )
                     .when_some(
@@ -1589,6 +1665,69 @@ impl ChatView {
                 }
             })),
         }
+    }
+
+    fn is_shell_language(language: &str) -> bool {
+        matches!(
+            language.trim().to_ascii_lowercase().as_str(),
+            "bash" | "sh" | "shell" | "shellscript" | "zsh" | "fish" | "powershell" | "pwsh"
+                | "ps" | "ps1" | "cmd" | "bat" | "batch" | "dosbatch"
+        )
+    }
+
+    /// Spawns the snippet in a fresh terminal tab via the task pathway, which
+    /// wraps the whole snippet for the system shell, so multi-line scripts and
+    /// comments run verbatim.
+    fn run_code_block(
+        workspace: WeakEntity<Workspace>,
+        code: String,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let Some(workspace) = workspace.upgrade() else {
+            return;
+        };
+        let label = Self::run_label(&code);
+        let spawn_task = SpawnInTerminal {
+            id: TaskId(format!("agent-chat-run:{label}")),
+            full_label: label.clone(),
+            label,
+            command: Some(code),
+            args: Vec::new(),
+            // `spawn_task` recomputes the label from the command and shell.
+            command_label: String::new(),
+            cwd: default_working_directory(workspace.read(cx), cx),
+            env: Default::default(),
+            use_new_terminal: true,
+            allow_concurrent_runs: true,
+            reveal: RevealStrategy::Always,
+            reveal_target: RevealTarget::Dock,
+            hide: HideStrategy::Never,
+            shell: Shell::System,
+            show_summary: false,
+            show_command: false,
+            show_rerun: false,
+            save: SaveStrategy::None,
+        };
+        let Some(panel) = workspace.panel::<TerminalPanel>(cx) else {
+            return;
+        };
+        panel
+            .update(cx, |panel, cx| panel.spawn_task(&spawn_task, window, cx))
+            .detach_and_log_err(cx);
+    }
+
+    fn run_label(code: &str) -> String {
+        let first = code
+            .lines()
+            .map(str::trim)
+            .find(|line| !line.is_empty())
+            .unwrap_or_default();
+        let mut label: String = first.chars().take(48).collect();
+        if first.chars().count() > 48 {
+            label.push('…');
+        }
+        label
     }
 
     fn row_flags(&self, cx: &App) -> RowFlags {
