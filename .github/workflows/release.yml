@@ -206,7 +206,7 @@ jobs:
             echo "## What's new"
             echo
             script/changelog-section "${GITHUB_REF_NAME#v}"
-            previous=$(git tag --sort=-v:refname | grep -A1 -x "${GITHUB_REF_NAME}" | tail -n +2)
+            previous=$(awk -v cur="${GITHUB_REF_NAME#v}" '$1 == "##" && $2 == cur { found = 1; next } found && $1 == "##" && $2 ~ /^[0-9]/ { print $2; exit }' .github/release/CHANGELOG.md)
             if [ -n "$previous" ]; then
               echo
               echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${previous}...${GITHUB_REF_NAME}"

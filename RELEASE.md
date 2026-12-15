@@ -37,6 +37,13 @@ cargo metadata --no-deps --format-version 1 | grep -oE '"name":"zair","version":
 其余脚本（bundle-linux/freebsd、`script/get-crate-version`）走
 `cargo metadata` / `cargo bundle`，自动跟随继承，改源头即可。
 
+### 版本号与上游 tag 空间
+
+上游 Zed 的历史 tag 在 origin 上占用了 v1.8.0-pre ~ v1.33.0-pre 的版本空间，
+所以本 fork 的版本号**从 2.0.0 起步**（2026-12-15 决定）：下次发布用
+`script/release 2.0.0` 显式指定，之后无参数 auto-bump 在 2.x 空间正常进位。
+不要发布 1.8 以上的 1.x 版本号（会撞 origin 上已存在的上游 tag）。
+
 ## 发布前
 
 - `.github/release/CHANGELOG.md` 的 `## Unreleased` 下写好用户可见条目（空则脚本拒绝发布）
