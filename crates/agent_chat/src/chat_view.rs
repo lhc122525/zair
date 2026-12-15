@@ -1978,54 +1978,61 @@ impl ChatView {
                             )
                         })
                         .child(
-                            div()
-                                .id(("fork-message", node.user_index))
-                                .size(px(SPACE_MD * 2.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .rounded(px(6.))
-                                .cursor_pointer()
-                                .hover(|style| style.bg(ink(0.08, cx)))
-                                .tooltip(Tooltip::text(t!("Fork chat from this message")))
-                                .child(if self.forking_turn == Some(node.user_index) {
-                                    gradient_spinner(
-                                        SharedString::from(format!("agent-fork-{}", node.user_index)),
-                                        14.,
-                                    )
-                                    .into_any_element()
-                                } else {
-                                    icon(IconName::AgentGitBranch, 14.)
-                                        .text_color(muted)
+                            PopoverMenu::new(SharedString::from(format!(
+                                "agent-fork-menu-{}",
+                                node.user_index
+                            )))
+                            .trigger(
+                                ButtonLike::new(("fork-message", node.user_index))
+                                    .style(ButtonStyle::Subtle)
+                                    .size(ButtonSize::None)
+                                    .width(px(SPACE_MD * 2.))
+                                    .height(px(SPACE_MD * 2.).into())
+                                    .tooltip(Tooltip::text(t!("Fork chat from this message")))
+                                    .child(if self.forking_turn == Some(node.user_index) {
+                                        gradient_spinner(
+                                            SharedString::from(format!(
+                                                "agent-fork-{}",
+                                                node.user_index
+                                            )),
+                                            14.,
+                                        )
                                         .into_any_element()
-                                })
-                                .on_click(cx.listener(move |this, _, window, cx| {
-                                    cx.stop_propagation();
-                                    this.fork_from_turn(node, true, window, cx)
-                                })),
-                        )
-                        .child(
-                            div()
-                                .id(("fork-message-instant", node.user_index))
-                                .size(px(SPACE_MD * 2.))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .rounded(px(6.))
-                                .cursor_pointer()
-                                .hover(|style| style.bg(ink(0.08, cx)))
-                                .tooltip(Tooltip::text(t!(
-                                    "Fork chat from this message with full context"
-                                )))
-                                .child(
-                                    icon(IconName::GitBranchPlus, 14.)
-                                        .text_color(muted)
-                                        .into_any_element(),
-                                )
-                                .on_click(cx.listener(move |this, _, window, cx| {
-                                    cx.stop_propagation();
-                                    this.fork_from_turn(node, false, window, cx)
-                                })),
+                                    } else {
+                                        icon(IconName::AgentGitBranch, 14.)
+                                            .text_color(muted)
+                                            .into_any_element()
+                                    }),
+                            )
+                            .menu({
+                                let chat_view = cx.entity();
+                                move |window, cx| {
+                                    let chat_view = chat_view.clone();
+                                    Some(ContextMenu::build(window, cx, move |menu, _, _| {
+                                        menu.entry(t!("Fork with summarized context"), None, {
+                                            let chat_view = chat_view.clone();
+                                            move |window, cx| {
+                                                chat_view.update(cx, |chat_view, cx| {
+                                                    chat_view.fork_from_turn(
+                                                        node, true, window, cx,
+                                                    )
+                                                });
+                                            }
+                                        })
+                                        .entry(t!("Fork with full context"), None, {
+                                            move |window, cx| {
+                                                chat_view.update(cx, |chat_view, cx| {
+                                                    chat_view.fork_from_turn(
+                                                        node, false, window, cx,
+                                                    )
+                                                });
+                                            }
+                                        })
+                                    }))
+                                }
+                            })
+                            .anchor(Anchor::TopRight)
+                            .attach(Anchor::BottomRight),
                         )
                     }),
             )
