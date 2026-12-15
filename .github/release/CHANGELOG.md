@@ -4,6 +4,12 @@ All notable user-facing changes to Zair are listed here, newest first.
 
 ## Unreleased
 
+- Add an agent registry: add Gemini CLI, Kimi Code, Qwen Code, GitHub Copilot CLI, and GLM Agent with one click, and manage custom ACP agents.
+- Add custom model agents that speak OpenAI-compatible APIs, with an option for the Anthropic Messages protocol.
+- Add API format, context window, temperature, and max output tokens fields to custom model configuration.
+- Show permission modes in a popup menu with descriptions instead of cycling on click.
+- Fall back to whitespace-insensitive replacement in edit_file when exact matching fails.
+
 ## 1.7.0 - 2026-12-11
 
 - Change the default theme accent to amber gold.

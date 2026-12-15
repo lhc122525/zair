@@ -66,6 +66,12 @@ if [[ "$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -1)" != "$vers
   fail "version $version is not newer than the current version $current"
 fi
 
+# Upstream Zed's historical tags occupy v1.8.0-pre..v1.33.0-pre on origin; our
+# versions start at 2.0.0 (see RELEASE.md).
+if [[ "$version" =~ ^1\.([89]|[1-9][0-9]+)\. ]]; then
+  fail "$version falls inside the upstream tag namespace; release 2.0.0 or higher instead"
+fi
+
 tag="v$version"
 
 if [[ "$(git branch --show-current)" != "main" ]]; then
