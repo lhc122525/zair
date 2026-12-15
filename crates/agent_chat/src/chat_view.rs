@@ -2776,19 +2776,26 @@ impl ChatView {
         if !summarize {
             let session = self.session.clone();
             let store = self.store.clone();
+            let workspace = self.workspace.clone();
             let docked = self.docked;
             let forked = store.update(cx, |store, cx| {
                 store.fork_session_at_node(&session, node.items_end, None, cx)
             });
-            self.workspace
-                .update(cx, |workspace, cx| {
-                    if docked {
-                        open_embedded(workspace, forked, window, cx);
-                    } else {
-                        open_chat_in(workspace, forked, false, window, cx);
-                    }
-                })
-                .log_err();
+            // Opening the forked chat scans panes for the docked instance, which
+            // reads this view; that would double-lease the entity still being
+            // updated here, so the open must wait until this call has returned.
+            cx.spawn_in(window, async move |_, cx| {
+                workspace
+                    .update_in(cx, |workspace, window, cx| {
+                        if docked {
+                            open_embedded(workspace, forked, window, cx);
+                        } else {
+                            open_chat_in(workspace, forked, false, window, cx);
+                        }
+                    })
+                    .log_err();
+            })
+            .detach();
             cx.notify();
             return;
         }
