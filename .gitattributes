@@ -6,3 +6,6 @@ crates/zair/resources/windows/zed.sh text eol=lf
 
 # Bash scripts break with '\r' errors under Git Bash; keep the whole directory LF
 script/** text eol=lf
+
+# Batch files need CRLF for reliable label/block parsing on Windows
+*.cmd text eol=crlf

@@ -18,8 +18,12 @@ CHANGELOG 的 `## Unreleased` 下有条目）→ 把 Unreleased 条目落成
 
 ## Windows 上怎么跑
 
-`script/release` 是 bash 脚本，**必须在 Git Bash 里跑**，PowerShell/cmd 里敲没有任何效果。
-这台机器 cargo 不在 Git Bash 默认 PATH，先导出再验证：
+最省事：**双击仓库根目录的 `release.cmd`**。它自动找 Git Bash、配好 cargo PATH
+并执行 `script/release`。双击 = 直接发布（带推送）；要传参就在任意终端里
+`.\release.cmd 2.0.0 --no-push`。
+
+也可以手动在 Git Bash 里跑（`script/release` 是 bash 脚本，PowerShell/cmd
+里直接敲没有任何效果）。这台机器 cargo 不在 Git Bash 默认 PATH，先导出再验证：
 
 ```bash
 export PATH="/c/Users/69464/.cargo/bin:$PATH"
