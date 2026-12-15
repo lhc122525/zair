@@ -4,6 +4,10 @@ All notable user-facing changes to Zair are listed here, newest first.
 
 ## Unreleased
 
+- Add a language switcher in the Help menu: choose 简体中文, English, 日本語, or follow the system language. Switching applies instantly and persists across restarts.
+- Add a complete Japanese translation covering the interface, command names, and settings documentation.
+- Fix the Windows application menu not picking up changes (such as a different interface language) until restart, and show secondary menus as real submenus instead of flattening them into the parent menu.
+
 ## 2.0.0 - 2026-12-15
 
 - Add an agent registry: add Gemini CLI, Kimi Code, Qwen Code, GitHub Copilot CLI, and GLM Agent with one click, and manage custom ACP agents.
