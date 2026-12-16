@@ -266,5 +266,18 @@
   "Install it with `npm install -g @github/copilot`": "`npm install -g @github/copilot` でインストールしてください",
   "GitHub Copilot in the terminal": "ターミナルで使う GitHub Copilot",
   "Install it with `npm install -g glm-acp-agent`": "`npm install -g glm-acp-agent` でインストールしてください",
-  "ACP agent for Zhipu AI's GLM coding models": "智譜 AI の GLM コーディングモデル向け ACP エージェント"
+  "ACP agent for Zhipu AI's GLM coding models": "智譜 AI の GLM コーディングモデル向け ACP エージェント",
+  "Couldn't reach the agent registry: {error}": "エージェントレジストリに接続できません：{error}",
+  "the agent registry returned {status}": "エージェントレジストリが {status} を返しました",
+  "the agent registry response was cut short: {error}": "エージェントレジストリの応答が途切れました：{error}",
+  "the agent registry response couldn't be parsed: {error}": "エージェントレジストリの応答を解析できません：{error}",
+  "the icon returned {status}": "アイコンのリクエストが {status} を返しました",
+  "the icon is too large": "アイコンが大きすぎます",
+  "the download failed: {error}": "ダウンロードに失敗しました：{error}",
+  "the download returned {status}": "ダウンロードのリクエストが {status} を返しました",
+  "the download is too large": "ダウンロードが大きすぎます",
+  "the download's checksum didn't match": "ダウンロードのチェックサムが一致しません",
+  "the agent id can't be used as an install folder": "このエージェント ID はインストールフォルダーとして使えません",
+  "the agent's command escapes its install folder": "エージェントのコマンドがインストールフォルダーの外を指しています",
+  "{path} wasn't in the archive": "アーカイブに {path} が含まれていません"
 }

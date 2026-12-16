@@ -211,6 +211,7 @@ mod model_context;
 pub mod opencode;
 pub mod process;
 mod proto;
+pub mod registry;
 pub mod update;
 pub mod usage;
 pub mod view;
@@ -404,6 +405,12 @@ pub use claude::ClaudeHarness;
 pub use codex::CodexHarness;
 pub use custom::{CustomHarness, CustomModelConfig, CustomModelsConfig};
 pub use opencode::OpencodeHarness;
+pub use registry::{
+    RegistryBinaryTarget, RegistryDistribution, RegistryEntry, RegistryIndex, RegistryLaunch,
+    RegistryPackage, ensure_icon, fetch_registry, from_registry_launch, install_registry_agent,
+    launch_on_current_platform, launch_runner_installed, load_cached_registry,
+    registry_cache_fresh, registry_dir, remove_installed_binary,
+};
 
 #[cfg_attr(not(unix), allow(unused_variables))]
 pub(crate) async fn shutdown_child(child: &mut process::Child, kill_grace: std::time::Duration) {

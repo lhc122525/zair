@@ -4,6 +4,8 @@ All notable user-facing changes to Zair are listed here, newest first.
 
 ## Unreleased
 
+- Rebuild the agent registry on the official ACP registry: search all published agents, filter by installed state, and install or remove them in place, with one-click downloads for agents distributed as platform binaries.
+
 ## 2.1.0 - 2026-12-16
 
 - Add a language switcher in the Help menu: choose 简体中文, English, 日本語, or follow the system language. Switching applies instantly and persists across restarts.

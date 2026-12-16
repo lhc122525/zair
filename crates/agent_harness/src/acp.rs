@@ -168,6 +168,12 @@ pub struct CustomAcpAgent {
     pub name: String,
     pub command: String,
     pub args: Vec<String>,
+    /// Environment variables set on the spawned process, from a registry install.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub env: Vec<(String, String)>,
+    /// The official registry entry this agent was installed from, if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub registry_id: Option<String>,
 }
 
 impl Default for CustomAcpAgent {
@@ -177,6 +183,8 @@ impl Default for CustomAcpAgent {
             name: String::new(),
             command: String::new(),
             args: Vec::new(),
+            env: Vec::new(),
+            registry_id: None,
         }
     }
 }
@@ -214,6 +222,8 @@ impl CustomAcpAgent {
             name: preset.name.to_owned(),
             command: preset.program.to_owned(),
             args: preset.args.iter().map(|arg| (*arg).to_owned()).collect(),
+            env: Vec::new(),
+            registry_id: None,
         }
     }
 
@@ -244,7 +254,7 @@ impl CustomAcpAgent {
             },
             program: command.to_owned(),
             args: self.args.clone(),
-            env: Vec::new(),
+            env: self.env.clone(),
             executable_env: None,
             install_paths: Vec::new(),
             searched,
@@ -1861,6 +1871,7 @@ mod tests {
             name: "My Gateway".into(),
             command: " C:\\tools\\agent-cli.exe ".into(),
             args: vec!["--acp".into()],
+            ..Default::default()
         };
         let spec = config.spec();
         assert_eq!(spec.id, HarnessId::CustomAcp);
@@ -1879,6 +1890,7 @@ mod tests {
                 name: "Gemini".into(),
                 command: "gemini".into(),
                 args: vec!["--experimental-acp".into()],
+                ..Default::default()
             }],
         };
         let bytes = serde_json::to_vec(&config).unwrap();
@@ -1886,5 +1898,29 @@ mod tests {
         assert_eq!(parsed, config);
         let empty: AcpAgentsConfig = serde_json::from_slice(b"{}").unwrap();
         assert!(empty.agents.is_empty());
+    }
+
+    #[test]
+    fn old_agent_configs_without_registry_fields_still_load() {
+        let config: AcpAgentsConfig = serde_json::from_slice(
+            br#"{"agents": [{"id": "one", "name": "Gemini", "command": "gemini", "args": ["--acp"]}]}"#,
+        )
+        .unwrap();
+        let agent = &config.agents[0];
+        assert!(agent.env.is_empty());
+        assert_eq!(agent.registry_id, None);
+    }
+
+    #[test]
+    fn registry_fields_round_trip_and_skip_when_empty() {
+        let mut agent = CustomAcpAgent::default();
+        agent.env = vec![("KEY".to_owned(), "value".to_owned())];
+        agent.registry_id = Some("gemini".to_owned());
+        let bytes = serde_json::to_vec(&agent).unwrap();
+        assert!(String::from_utf8(bytes.clone()).unwrap().contains("registryId"));
+        let parsed: CustomAcpAgent = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(parsed, agent);
+        let bare = serde_json::to_vec(&CustomAcpAgent::default()).unwrap();
+        assert!(!String::from_utf8(bare).unwrap().contains("registryId"));
     }
 }

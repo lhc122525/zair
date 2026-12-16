@@ -422,6 +422,7 @@ block = "0.1"
 block2 = "0.6"
 brush-parser = "0.3"
 bytes = "1.0"
+bzip2-rs = "0.1"
 cargo_metadata = "0.19"
 cargo_toml = "0.21"
 cbindgen = { version = "0.28.0", default-features = false }
@@ -472,6 +473,7 @@ env_logger = "0.11"
 etagere = "0.2"
 exec = "0.3.1"
 fancy-regex = "0.19"
+flate2 = "1.0"
 flume = "0.12"
 foreign-types = "0.5"
 fork = "0.4.0"
@@ -690,6 +692,7 @@ syn = { version = "2.0.101", features = ["full", "extra-traits", "visit-mut"] }
 sys-locale = "0.3.1"
 sysinfo = "0.37.0"
 take-until = "0.2.0"
+tar = "0.4"
 tempfile = "3.20.0"
 thiserror = "2.0.12"
 time = { version = "0.3", features = [
@@ -773,6 +776,7 @@ windows-core = "0.61"
 windows-registry = "0.6.0"
 yaml-rust2 = "0.8"
 zeroize = "1.8"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
 zstd = "0.11"
 
 [workspace.dependencies.windows]

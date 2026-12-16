@@ -266,5 +266,18 @@
   "Install it with `npm install -g @github/copilot`": "请先用 `npm install -g @github/copilot` 安装",
   "GitHub Copilot in the terminal": "终端里的 GitHub Copilot",
   "Install it with `npm install -g glm-acp-agent`": "请先用 `npm install -g glm-acp-agent` 安装",
-  "ACP agent for Zhipu AI's GLM coding models": "对接智谱 GLM 编程模型的 ACP agent"
+  "ACP agent for Zhipu AI's GLM coding models": "对接智谱 GLM 编程模型的 ACP agent",
+  "Couldn't reach the agent registry: {error}": "无法连接 agent 注册表：{error}",
+  "the agent registry returned {status}": "agent 注册表返回了 {status}",
+  "the agent registry response was cut short: {error}": "agent 注册表的响应被截断：{error}",
+  "the agent registry response couldn't be parsed: {error}": "agent 注册表的响应无法解析：{error}",
+  "the icon returned {status}": "图标请求返回了 {status}",
+  "the icon is too large": "图标太大",
+  "the download failed: {error}": "下载失败：{error}",
+  "the download returned {status}": "下载请求返回了 {status}",
+  "the download is too large": "下载内容过大",
+  "the download's checksum didn't match": "下载内容的校验和不匹配",
+  "the agent id can't be used as an install folder": "此 agent id 不能用作安装文件夹",
+  "the agent's command escapes its install folder": "agent 的命令路径越出了安装文件夹",
+  "{path} wasn't in the archive": "压缩包里没有 {path}"
 }
