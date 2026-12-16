@@ -14,11 +14,14 @@ Zair is a fast, native code editor and agent workspace written in Rust, with a c
 
 ## Features
 
-- ⚡ **Native and fast.** No Electron or webviews. Renders on the GPU.
+- ⚡ **The performance of Rust, the comfort of VS Code.** No Electron or webviews. Renders on the GPU.
 - 🍃 **Lightweight.** Lower memory footprint than VS Code and Zed. See [benchmarks](https://github.com/lhc122525/zair/blob/main/docs/memory-benchmark.md).
 - 🤖 **Agents, not terminals.** Drive Claude Code, Codex, OpenCode, and Antigravity from a built-in chat panel — no window switching, no juggling CLIs.
+- 🧩 **Bring your own agent.** Add any ACP-compatible agent with a single command — presets for Gemini CLI, Kimi Code, Qwen Code, GitHub Copilot CLI, and GLM Agent are ready to go.
 - 💬 **A real agent workspace.** Embedded session list, slash commands, skills, MCP tools, usage tracking, and per-turn **rollback & fork** — rewind or branch any conversation.
+- 📎 **Files, one keystroke away.** Type `@` in the composer to fuzzy-search your project and drop any file or folder straight into the conversation.
 - 🔄 **Synced with Zed, regularly.** Core updates from upstream Zed are ported in on a regular basis, so Zair keeps tracking the fast-moving editor core it's built on.
+- 🌍 **In your language.** English, 简体中文, and 日本語 out of the box — switch any time from the Help menu.
 - ✨ **Beautiful by default.** Clean, modern look with a delightful UX.
 - 🤫 **Completely private.** No account or telemetry. Zair never sends your usage data anywhere.
 
