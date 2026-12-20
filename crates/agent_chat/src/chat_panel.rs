@@ -17,6 +17,10 @@ use gpui::{
 };
 use i18n::{n, t};
 use project::Project;
+use task::{
+    HideStrategy, RevealStrategy, RevealTarget, SaveStrategy, Shell, SpawnInTerminal, TaskId,
+};
+use terminal_view::{default_working_directory, terminal_panel::TerminalPanel};
 use serde::{Deserialize, Serialize};
 use settings::{DockSide, Settings as _};
 use std::path::PathBuf;
@@ -458,6 +462,47 @@ pub(crate) fn new_chat_in_panel_for(
     move_chat_to_panel(workspace, view, window, cx);
 }
 
+/// Runs `command` in a fresh terminal tab via the task pathway, which wraps the
+/// whole snippet for the system shell, so install scripts run verbatim.
+pub(crate) fn run_in_terminal(
+    workspace: &WeakEntity<Workspace>,
+    label: String,
+    command: String,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let Some(workspace) = workspace.upgrade() else {
+        return;
+    };
+    let spawn_task = SpawnInTerminal {
+        id: TaskId(format!("agent-chat-command:{label}")),
+        full_label: label.clone(),
+        label,
+        command: Some(command),
+        args: Vec::new(),
+        // `spawn_task` recomputes the label from the command and shell.
+        command_label: String::new(),
+        cwd: default_working_directory(workspace.read(cx), cx),
+        env: Default::default(),
+        use_new_terminal: true,
+        allow_concurrent_runs: true,
+        reveal: RevealStrategy::Always,
+        reveal_target: RevealTarget::Dock,
+        hide: HideStrategy::Never,
+        shell: Shell::System,
+        show_summary: false,
+        show_command: false,
+        show_rerun: false,
+        save: SaveStrategy::None,
+    };
+    let Some(panel) = workspace.read(cx).panel::<TerminalPanel>(cx) else {
+        return;
+    };
+    panel
+        .update(cx, |panel, cx| panel.spawn_task(&spawn_task, window, cx))
+        .detach_and_log_err(cx);
+}
+
 fn saved_chats_key(workspace_id: WorkspaceId) -> String {
     format!("agent_chat_panel_{}", i64::from(workspace_id))
 }
@@ -492,7 +537,16 @@ fn new_chat_menu(workspace: WeakEntity<Workspace>) -> impl IntoElement {
             Some(ContextMenu::build(window, cx, move |menu, _, _| {
                 let menu = agents.into_iter().fold(menu, |menu, kind| {
                     let workspace = workspace.clone();
-                    menu.entry(kind.label(), None, move |window, cx| {
+                    let label = if crate::session::agent_installed(kind, None) {
+                        SharedString::from(kind.label())
+                    } else {
+                        SharedString::from(format!(
+                            "{} · {}",
+                            kind.label(),
+                            t!("Not Installed")
+                        ))
+                    };
+                    menu.entry(label, None, move |window, cx| {
                         workspace
                             .update(cx, |workspace, cx| {
                                 new_chat_in_panel(workspace, kind, window, cx)
@@ -503,8 +557,18 @@ fn new_chat_menu(workspace: WeakEntity<Workspace>) -> impl IntoElement {
                 let menu = custom_agents.into_iter().fold(menu, |menu, agent| {
                     let workspace = workspace.clone();
                     let id = agent.id.clone();
+                    let label =
+                        if crate::session::agent_installed(AgentKind::CustomAcp, Some(&agent.id)) {
+                            SharedString::from(crate::agent_registry_modal::entry_label(&agent))
+                        } else {
+                            SharedString::from(format!(
+                                "{} · {}",
+                                crate::agent_registry_modal::entry_label(&agent),
+                                t!("Not Installed")
+                            ))
+                        };
                     menu.entry(
-                        SharedString::from(crate::agent_registry_modal::entry_label(&agent)),
+                        label,
                         None,
                         move |window, cx| {
                             let id = id.clone();

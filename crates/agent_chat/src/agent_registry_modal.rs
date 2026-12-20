@@ -151,8 +151,7 @@ impl AgentRegistryModal {
                         Ok(entries) => {
                             this.fetch_failed = false;
                             this.entries = entries;
-                            this.entries
-                                .sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+                            this.entries.sort_by_key(|entry| entry.name.to_lowercase());
                             this.start_icon_load(cx);
                         }
                         Err(error) => {

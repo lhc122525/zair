@@ -4,6 +4,7 @@ All notable user-facing changes to Zair are listed here, newest first.
 
 ## Unreleased
 
+- Guide users past a missing agent CLI: an actionable banner above the composer and a failure card after a bounced message, with one-click actions to install in a terminal, configure a custom model, or open the agent registry, plus not-installed marks in the new chat menu and a getting-started guide in the empty agent panel.
 - Rebuild the agent registry on the official ACP registry: search all published agents, filter by installed state, and install or remove them in place, with one-click downloads for agents distributed as platform binaries.
 
 ## 2.1.0 - 2026-12-16

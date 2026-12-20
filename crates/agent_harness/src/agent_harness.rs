@@ -49,6 +49,36 @@ impl HarnessError {
     }
 }
 
+/// The official installer command for the current platform, if one is known to
+/// work unattended. Antigravity has no scripted installer, so it gets none.
+pub fn install_command(agent: HarnessId) -> Option<&'static str> {
+    match agent {
+        HarnessId::ClaudeCode => Some(if cfg!(windows) {
+            "irm https://claude.ai/install.ps1 | iex"
+        } else {
+            "curl -fsSL https://claude.ai/install.sh | bash"
+        }),
+        HarnessId::Codex => Some("npm install -g @openai/codex"),
+        HarnessId::Opencode => Some(if cfg!(windows) {
+            "npm install -g opencode-ai"
+        } else {
+            "curl -fsSL https://opencode.ai/install | bash"
+        }),
+        HarnessId::Antigravity | HarnessId::Custom | HarnessId::CustomAcp => None,
+    }
+}
+
+/// Where the agent's own installation instructions live.
+pub fn install_docs(agent: HarnessId) -> Option<&'static str> {
+    match agent {
+        HarnessId::ClaudeCode => Some("https://code.claude.com/docs/en/setup"),
+        HarnessId::Codex => Some("https://developers.openai.com/codex/cli/"),
+        HarnessId::Opencode => Some("https://opencode.ai/docs/installation"),
+        HarnessId::Antigravity => Some("https://antigravity.google"),
+        HarnessId::Custom | HarnessId::CustomAcp => None,
+    }
+}
+
 fn translated_detail(detail: &str) -> i18n::SharedString {
     i18n::lookup(detail).unwrap_or_else(|| detail.to_owned().into())
 }

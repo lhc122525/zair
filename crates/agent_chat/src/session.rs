@@ -236,6 +236,12 @@ impl AgentKind {
     }
 }
 
+/// Whether the CLI backing `kind` (`custom_agent_id` picks a registry agent)
+/// can currently be found. This scans PATH synchronously, so call it sparingly.
+pub(crate) fn agent_installed(kind: AgentKind, custom_agent_id: Option<&str>) -> bool {
+    kind.new_harness(custom_agent_id).installed()
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct RunSettings {
     #[serde(default)]
@@ -438,6 +444,9 @@ pub enum Entry {
         attachments: Vec<PathBuf>,
         skills: Vec<SkillRef>,
         undelivered: bool,
+        /// Set when the send failed because the agent CLI itself is missing, so
+        /// the retry row can offer install and fallback actions.
+        missing: Option<HarnessId>,
     },
     Assistant { markdown: Entity<Markdown>, at: i64 },
     Thinking(Entity<Markdown>),
@@ -459,6 +468,8 @@ enum SerializedEntry {
         skills: Vec<SkillRef>,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         undelivered: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        missing: Option<HarnessId>,
     },
     Assistant {
         text: String,
@@ -550,6 +561,7 @@ enum EntryFingerprint {
         attachments: usize,
         skills: usize,
         undelivered: bool,
+        missing: Option<HarnessId>,
     },
     Assistant {
         markdown: EntityId,
@@ -583,12 +595,14 @@ impl EntryFingerprint {
                 attachments,
                 skills,
                 undelivered,
+                missing,
             } => Self::User {
                 text: text_identity(text),
                 at: *at,
                 attachments: attachments.len(),
                 skills: skills.len(),
                 undelivered: *undelivered,
+                missing: *missing,
             },
             Entry::Assistant { markdown, at } => Self::Assistant {
                 markdown: markdown.entity_id(),
@@ -708,10 +722,17 @@ impl Transcript {
         self.entries.drain(range);
     }
 
-    fn mark_last_message_undelivered(&mut self) {
-        if let Some(Entry::User { undelivered, .. }) = self.entries.last_mut() {
+    fn mark_last_message_undelivered(&mut self, missing: Option<HarnessId>) {
+        let index = self.entries.len().saturating_sub(1);
+        if let Some(Entry::User {
+            undelivered,
+            missing: entry_missing,
+            ..
+        }) = self.entries.last_mut()
+        {
             *undelivered = true;
-            self.changed(self.entries.len().saturating_sub(1));
+            *entry_missing = missing;
+            self.changed(index);
         }
     }
 
@@ -791,6 +812,7 @@ impl Transcript {
             attachments,
             skills,
             undelivered: false,
+            missing: None,
         });
     }
 
@@ -891,12 +913,14 @@ fn serialized_entry(entry: &Entry, cx: &App) -> SerializedEntry {
             attachments,
             skills,
             undelivered,
+            missing,
         } => SerializedEntry::User {
             text: text.to_string(),
             at: *at,
             attachments: attachments.clone(),
             skills: skills.clone(),
             undelivered: *undelivered,
+            missing: *missing,
         },
         Entry::Assistant { markdown, at } => SerializedEntry::Assistant {
             text: markdown.read(cx).source().to_string(),
@@ -962,12 +986,14 @@ fn deserialize_entry(
             attachments,
             skills,
             undelivered,
+            missing,
         } => Entry::User {
             text: text.into(),
             at,
             attachments,
             skills,
             undelivered,
+            missing,
         },
         SerializedEntry::Assistant { text, at } => Entry::Assistant {
             markdown: saved_markdown(text, languages, cx),
@@ -1166,6 +1192,9 @@ pub struct AgentSession {
     working_since: Option<Instant>,
     run_failed: bool,
     harness: Arc<dyn Harness>,
+    /// Cached `harness.installed()`, refreshed at run boundaries, so the view
+    /// can warn about a missing CLI without a PATH scan on every frame.
+    installed: bool,
     restart_on_next_send: bool,
     unsent_settings: bool,
     runs_started: u64,
@@ -1225,6 +1254,7 @@ impl AgentSession {
             SavedTranscript::EntriesOnly(entries) => (entries, Vec::new(), Vec::new()),
         };
         let transcript = Transcript::load(entries, &languages, cx);
+        let installed = harness.installed();
         let subagents = saved_subagents
             .into_iter()
             .map(|saved| {
@@ -1241,6 +1271,7 @@ impl AgentSession {
             working_since: None,
             run_failed: false,
             harness,
+            installed,
             restart_on_next_send: false,
             unsent_settings: false,
             runs_started: 0,
@@ -1290,6 +1321,12 @@ impl AgentSession {
 
     pub fn kind(&self) -> AgentKind {
         self.metadata.kind
+    }
+
+    /// Cached `harness.installed()`; a false value means sending will fail with
+    /// a missing-executable error until the CLI is set up.
+    pub fn harness_installed(&self) -> bool {
+        self.installed
     }
 
     /// Attaches the workspace project so git checkpoints are captured before each
@@ -2153,13 +2190,18 @@ impl AgentSession {
             let stream = match run.await {
                 Ok(Ok(stream)) => stream,
                 Ok(Err(error)) => {
-                    this.update(cx, |this, cx| this.fail_run(error.to_string(), cx))
+                    this.update(cx, |this, cx| this.fail_run(&error, cx))
                         .log_err();
                     return;
                 }
                 Err(error) => {
-                    this.update(cx, |this, cx| this.fail_run(error.to_string(), cx))
-                        .log_err();
+                    this.update(cx, |this, cx| {
+                        this.fail_run(
+                            &agent_harness::HarnessError::Protocol(error.to_string()),
+                            cx,
+                        )
+                    })
+                    .log_err();
                     return;
                 }
             };
@@ -2230,7 +2272,8 @@ impl AgentSession {
         ControlFlow::Continue(())
     }
 
-    fn fail_run(&mut self, message: String, cx: &mut Context<Self>) {
+    fn fail_run(&mut self, error: &agent_harness::HarnessError, cx: &mut Context<Self>) {
+        let message = error.to_string();
         if self.native_fork_pending() {
             log::warn!(
                 "native fork failed, sending the conversation as context instead: {message}"
@@ -2240,7 +2283,12 @@ impl AgentSession {
             return;
         }
         self.run_failed = true;
-        self.transcript.mark_last_message_undelivered();
+        let missing = match error {
+            agent_harness::HarnessError::AgentMissing(agent) => Some(*agent),
+            _ => None,
+        };
+        self.installed = missing.is_none() && self.harness.installed();
+        self.transcript.mark_last_message_undelivered(missing);
         self.push_notice(message, true, cx);
         self.run_ended(cx);
     }
@@ -2250,6 +2298,9 @@ impl AgentSession {
     }
 
     fn run_ended(&mut self, cx: &mut Context<Self>) {
+        if !self.run_failed {
+            self.installed = self.harness.installed();
+        }
         // Snapshot the state the agent left behind. Diffing it against the
         // turn's start snapshot limits rollback to files the agent changed
         // during its run, keeping the user's own edits out of it.
@@ -6704,7 +6755,7 @@ done
             session
                 .transcript
                 .push_user("failed".into(), Vec::new(), Vec::new());
-            session.fail_run("could not start".into(), cx);
+            session.fail_run(&agent_harness::HarnessError::Protocol("could not start".into()), cx);
         });
         let index = session.read_with(cx, |session, _| {
             session
@@ -7414,6 +7465,7 @@ done
             attachments: Vec::new(),
             skills: Vec::new(),
             undelivered: false,
+            missing: None,
         };
         session.update(cx, |session, cx| {
             let languages = session.languages.clone();
@@ -7620,7 +7672,9 @@ done
         assert_saves_in_full(&session, cx);
 
         feed_user(&session, "second", cx);
-        session.update(cx, |session, cx| session.fail_run("no agent".into(), cx));
+        session.update(cx, |session, cx| {
+            session.fail_run(&agent_harness::HarnessError::Protocol("no agent".into()), cx)
+        });
         assert_saves_in_full(&session, cx);
 
         session.update(cx, |session, _| {

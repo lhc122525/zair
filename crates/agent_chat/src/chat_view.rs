@@ -28,7 +28,7 @@ use crate::{
     slash_commands::{CommandToken, app_command_for_text},
     usage_rings::{ContextCard, UsageCard, context_chip, usage_chip},
 };
-use agent_harness::{PermissionMode, ToolCall, UserInputAnswer, UserInputQuestion, view};
+use agent_harness::{HarnessId, PermissionMode, ToolCall, UserInputAnswer, UserInputQuestion, view};
 use i18n::{t, tc};
 use settings::{AgentChatSendKey, Settings as _};
 use gpui::Font;
@@ -242,6 +242,7 @@ pub struct ChatView {
     editing_queued: Option<queue_panel::QueuedEdit>,
     lightbox_focus: FocusHandle,
     attachment_error: Option<SharedString>,
+    install_banner_dismissed: bool,
     staging_count: usize,
     dismissed_command: Option<CommandToken>,
     command_scroll: ScrollHandle,
@@ -443,6 +444,7 @@ impl ChatView {
             editing_queued: None,
             lightbox_focus: cx.focus_handle(),
             attachment_error: None,
+            install_banner_dismissed: false,
             staging_count: 0,
             dismissed_command: None,
             command_scroll: ScrollHandle::new(),
@@ -2475,6 +2477,16 @@ impl ChatView {
     }
 
     fn render_retry(&self, index: usize, cx: &Context<Self>) -> AnyElement {
+        let missing = match self.entries(cx).get(index) {
+            Some(Entry::User {
+                missing: Some(agent),
+                ..
+            }) => Some(*agent),
+            _ => None,
+        };
+        if let Some(agent) = missing {
+            return self.render_missing_agent(agent, index, cx);
+        }
         h_flex()
             .id(("agent-retry", index))
             .gap(px(SPACE_SM))
@@ -2488,6 +2500,215 @@ impl ChatView {
                     .update(cx, |session, cx| session.retry_undelivered(index, cx))
             }))
             .into_any_element()
+    }
+
+    /// A dead-end failure card: the send bounced because the agent CLI itself
+    /// is missing, so offer the install and fallback paths inline.
+    fn render_missing_agent(
+        &self,
+        agent: HarnessId,
+        index: usize,
+        cx: &Context<Self>,
+    ) -> AnyElement {
+        let colors = cx.theme().colors();
+        let error = cx.theme().status().error;
+        let title = match agent {
+            HarnessId::Custom => t!("No custom model is configured yet").to_string(),
+            _ => t!("{agent} isn't installed", agent = harness_label(agent)).to_string(),
+        };
+        v_flex()
+            .pt(px(SPACE_LG))
+            .gap(px(SPACE_SM))
+            .child(
+                h_flex()
+                    .gap(px(6.))
+                    .text_size(ui(12.))
+                    .text_color(error)
+                    .child(icon(IconName::AgentDangerTriangle, 13.))
+                    .child(title),
+            )
+            .child(
+                h_flex()
+                    .flex_wrap()
+                    .gap(px(SPACE_SM))
+                    .children(self.agent_fix_actions(agent, cx)),
+            )
+            .child(
+                h_flex()
+                    .id(("agent-retry", index))
+                    .gap(px(SPACE_SM))
+                    .pt(px(2.))
+                    .text_size(ui(12.))
+                    .text_color(colors.text_muted)
+                    .cursor_pointer()
+                    .hover(move |style| style.text_color(colors.text))
+                    .child(t!("Not delivered. Click to retry."))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.session
+                            .update(cx, |session, cx| session.retry_undelivered(index, cx))
+                    })),
+            )
+            .into_any_element()
+    }
+
+    /// The actions that unblock a missing agent: an in-terminal install when a
+    /// scripted installer exists, plus the no-CLI fallbacks (custom models,
+    /// the agent registry) that work with nothing installed.
+    fn agent_fix_actions(&self, agent: HarnessId, cx: &Context<Self>) -> Vec<AnyElement> {
+        let mut actions = Vec::new();
+        if let Some(command) = agent_harness::install_command(agent) {
+            let command = command.to_string();
+            actions.push(self.fix_action(
+                "agent-fix-terminal",
+                t!("Install in Terminal"),
+                true,
+                cx,
+                move |this, _, window, cx| {
+                    Self::run_code_block(this.workspace.clone(), command.clone(), window, cx);
+                },
+            ));
+        }
+        if let Some(docs) = agent_harness::install_docs(agent) {
+            actions.push(self.fix_action(
+                "agent-fix-docs",
+                t!("Installation Guide"),
+                false,
+                cx,
+                move |_, _, _, cx| cx.open_url(docs),
+            ));
+        }
+        match agent {
+            HarnessId::Custom => actions.push(self.fix_action(
+                "agent-fix-custom",
+                t!("Configure Custom Models…"),
+                true,
+                cx,
+                |_, _, window, cx| {
+                    window.dispatch_action(Box::new(crate::ConfigureCustomModels), cx)
+                },
+            )),
+            HarnessId::CustomAcp => actions.push(self.fix_action(
+                "agent-fix-registry",
+                t!("Open Agent Registry…"),
+                true,
+                cx,
+                |_, _, window, cx| {
+                    window.dispatch_action(Box::new(crate::OpenAgentRegistry), cx)
+                },
+            )),
+            _ => {
+                actions.push(self.fix_action(
+                    "agent-fix-custom",
+                    t!("Configure Custom Models…"),
+                    false,
+                    cx,
+                    |_, _, window, cx| {
+                        window.dispatch_action(Box::new(crate::ConfigureCustomModels), cx)
+                    },
+                ));
+                actions.push(self.fix_action(
+                    "agent-fix-registry",
+                    t!("Add More Agents…"),
+                    false,
+                    cx,
+                    |_, _, window, cx| {
+                        window.dispatch_action(Box::new(crate::OpenAgentRegistry), cx)
+                    },
+                ));
+            }
+        }
+        actions
+    }
+
+    fn fix_action(
+        &self,
+        id: &'static str,
+        label: SharedString,
+        highlight: bool,
+        cx: &Context<Self>,
+        on_click: impl Fn(&mut ChatView, &gpui::ClickEvent, &mut Window, &mut Context<ChatView>)
+        + 'static,
+    ) -> AnyElement {
+        let colors = cx.theme().colors();
+        let accent = accent(cx);
+        let hover_background = ink(0.06, cx);
+        h_flex()
+            .id(id)
+            .py(px(3.))
+            .px(px(8.))
+            .rounded(px(7.))
+            .border_1()
+            .border_color(colors.border)
+            .cursor_pointer()
+            .text_size(ui(12.))
+            .text_color(if highlight { accent } else { colors.text })
+            .hover(move |style| style.bg(hover_background).border_color(accent))
+            .child(label)
+            .on_click(cx.listener(on_click))
+            .into_any_element()
+    }
+
+    /// Warns above the composer while this chat's agent can't run, so the
+    /// failure is explained before the user types instead of after.
+    fn render_install_banner(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if self.install_banner_dismissed {
+            return None;
+        }
+        let session = self.session.read(cx);
+        if session.harness_installed() || session.is_working() {
+            return None;
+        }
+        let kind = session.kind();
+        let agent = kind.harness_id();
+        let colors = cx.theme().colors();
+        let error = cx.theme().status().error;
+        let hover_background = ink(0.06, cx);
+        let title = match agent {
+            HarnessId::Custom => t!("No custom model is configured yet").to_string(),
+            _ => t!("{agent} isn't installed", agent = kind.label()).to_string(),
+        };
+        Some(
+            v_flex()
+                .mb(px(SPACE_SM))
+                .gap(px(SPACE_SM))
+                .px(px(12.))
+                .py(px(9.))
+                .rounded(px(10.))
+                .border_1()
+                .border_color(error.opacity(0.4))
+                .bg(error.opacity(0.05))
+                .child(
+                    h_flex()
+                        .gap(px(6.))
+                        .text_size(ui(12.))
+                        .text_color(colors.text)
+                        .child(icon(IconName::AgentDangerTriangle, 13.).text_color(error))
+                        .child(title)
+                        .child(
+                            h_flex()
+                                .id("agent-install-banner-dismiss")
+                                .ml_auto()
+                                .p(px(2.))
+                                .rounded(px(5.))
+                                .cursor_pointer()
+                                .text_color(colors.text_muted)
+                                .hover(move |style| style.bg(hover_background))
+                                .tooltip(Tooltip::text(t!("Dismiss")))
+                                .child(icon(IconName::Close, 12.))
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.install_banner_dismissed = true;
+                                    cx.notify();
+                                })),
+                        ),
+                )
+                .child(
+                    h_flex()
+                        .flex_wrap()
+                        .gap(px(SPACE_SM))
+                        .children(self.agent_fix_actions(agent, cx)),
+                )
+                .into_any_element(),
+        )
     }
 
     fn group_header(
@@ -3774,6 +3995,7 @@ impl ChatView {
                         ),
                     )
                     .child(self.render_pill(COMPOSER_RADIUS, window, cx))
+                    .children(self.render_install_banner(cx))
                     .child(
                         h_flex()
                             .h(px(24.))
@@ -3901,6 +4123,17 @@ fn subagent_title(call: &ToolCall) -> SharedString {
 
 fn icon(name: IconName, size: f32) -> Svg {
     svg().path(name.path()).size(px(size)).flex_none()
+}
+
+fn harness_label(agent: HarnessId) -> &'static str {
+    match agent {
+        HarnessId::ClaudeCode => "Claude Code",
+        HarnessId::Codex => "Codex",
+        HarnessId::Opencode => "OpenCode",
+        HarnessId::Antigravity => "Antigravity",
+        HarnessId::Custom => "Custom Model",
+        HarnessId::CustomAcp => "Custom Agent",
+    }
 }
 
 enum CopySource {
@@ -4954,6 +5187,7 @@ impl Render for ChatView {
                         .max_w(px(COMPOSER_WIDTH))
                         .px(px(16.))
                         .pb(px(8.))
+                        .children(self.render_install_banner(cx))
                         .child(self.render_status_strip(cx))
                         .children(self.render_todo_panel(cx))
                         .children(self.render_queue_panel(cx))

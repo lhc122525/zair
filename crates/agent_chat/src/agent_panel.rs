@@ -847,6 +847,14 @@ impl AgentPanel {
         let agents = AgentChatSettings::get_global(cx).agents();
         let custom_agents = agent_harness::load_acp_agents().agents;
         let only_one = agents.len() == 1 && custom_agents.is_empty();
+        let has_installed_agent = agents
+            .iter()
+            .any(|kind| crate::session::agent_installed(*kind, None))
+            || custom_agents
+                .iter()
+                .any(|agent| crate::session::agent_installed(AgentKind::CustomAcp, Some(&agent.id)));
+        let install_claude = agent_harness::install_command(agent_harness::HarnessId::ClaudeCode)
+            .map(str::to_owned);
         let embedded = self.embedded;
         let new_chat_button = move |kind: AgentKind, label: SharedString, id: Option<String>| {
             let workspace = self.workspace.clone();
@@ -934,6 +942,75 @@ impl AgentPanel {
                         )
                     })),
             )
+            .when(!has_installed_agent, |this| {
+                this.child(
+                    v_flex()
+                        .w_full()
+                        .max_w(px(220.))
+                        .pt(px(20.))
+                        .gap(px(6.))
+                        .child(
+                            div()
+                                .text_size(ui(12.))
+                                .text_color(text_faint(cx))
+                                .child(t!(
+                                    "No agents are installed yet. Pick a way to get started:"
+                                )),
+                        )
+                        .children(install_claude.map(|command| {
+                            let workspace = self.workspace.clone();
+                            let row_hover = ink(0.08, cx);
+                            h_flex()
+                                .id("agent-panel-empty-install-claude")
+                                .w_full()
+                                .h(px(32.))
+                                .gap(px(SPACE_SM))
+                                .px(px(10.))
+                                .rounded(px(7.))
+                                .border_1()
+                                .border_color(ink(0.06, cx))
+                                .bg(ink(0.04, cx))
+                                .text_size(ui(13.))
+                                .text_color(text)
+                                .cursor_pointer()
+                                .hover(move |style| style.bg(row_hover))
+                                .on_click(move |_, window, cx| {
+                                    let label = t!("Install Claude Code in Terminal").to_string();
+                                    crate::chat_panel::run_in_terminal(
+                                        &workspace,
+                                        label,
+                                        command.clone(),
+                                        window,
+                                        cx,
+                                    );
+                                })
+                                .child(glyph(IconName::Terminal, 16., text))
+                                .child(t!("Install Claude Code in Terminal"))
+                        }))
+                        .child(empty_state_action(
+                            "agent-panel-empty-custom-models",
+                            IconName::Settings,
+                            t!("Configure Custom Models…"),
+                            move |window, cx| {
+                                window.dispatch_action(Box::new(ConfigureCustomModels), cx)
+                            },
+                            text,
+                            hover,
+                            cx,
+                        ))
+                        .child(empty_state_action(
+                            "agent-panel-empty-registry",
+                            IconName::Plus,
+                            t!("Add More Agents…"),
+                            move |window, cx| {
+                                window.dispatch_action(Box::new(OpenAgentRegistry), cx)
+                            },
+                            text,
+                            hover,
+                            cx,
+                        )),
+                )
+            })
     }
 
     fn active_chat_id(&self, cx: &App) -> Option<String> {
@@ -2059,6 +2136,37 @@ fn project_name(path: &Path) -> String {
     path.file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_else(|| path.to_string_lossy().into_owned())
+}
+
+/// One action row of the empty-state getting-started guide, styled like the
+/// agent rows above it.
+fn empty_state_action(
+    id: &'static str,
+    icon_name: IconName,
+    label: SharedString,
+    on_click: impl Fn(&mut Window, &mut App) + 'static,
+    color: Hsla,
+    hover: Hsla,
+    cx: &Context<AgentPanel>,
+) -> AnyElement {
+    h_flex()
+        .id(id)
+        .w_full()
+        .h(px(32.))
+        .gap(px(SPACE_SM))
+        .px(px(10.))
+        .rounded(px(7.))
+        .border_1()
+        .border_color(ink(0.06, cx))
+        .bg(ink(0.04, cx))
+        .text_size(ui(13.))
+        .text_color(color)
+        .cursor_pointer()
+        .hover(move |style| style.bg(hover))
+        .on_click(move |_, window, cx| on_click(window, cx))
+        .child(glyph(icon_name, 16., color))
+        .child(label)
+        .into_any_element()
 }
 
 pub(crate) fn new_chat_action(kind: AgentKind) -> Box<dyn Action> {
