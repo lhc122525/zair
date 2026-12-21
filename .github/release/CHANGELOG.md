@@ -4,6 +4,8 @@ All notable user-facing changes to Zair are listed here, newest first.
 
 ## Unreleased
 
+- Add "Add to Agent Thread" to the terminal's right-click menu: the selection is staged as a collapsed excerpt card in the composer and expands into a code block when the message is sent, matching how editor selections are shared with the agent.
+
 ## 2.2.0 - 2026-12-20
 
 - Guide users past a missing agent CLI: an actionable banner above the composer and a failure card after a bounced message, with one-click actions to install in a terminal, configure a custom model, or open the agent registry, plus not-installed marks in the new chat menu and a getting-started guide in the empty agent panel.
