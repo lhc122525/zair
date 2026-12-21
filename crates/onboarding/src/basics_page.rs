@@ -17,9 +17,20 @@ use crate::{
     theme_preview::{ThemePreviewStyle, ThemePreviewTile},
 };
 
-const LIGHT_THEMES: [&str; 3] = ["Zair Light", "Catppuccin Latte", "One Light"];
-const DARK_THEMES: [&str; 3] = ["Zair Dark", "Catppuccin Mocha", "One Dark"];
-const FAMILY_NAMES: [SharedString; 3] = [
+const LIGHT_THEMES: [&str; 4] = [
+    "Zedokai Light (Filter Sun)",
+    "Zair Light",
+    "Catppuccin Latte",
+    "One Light",
+];
+const DARK_THEMES: [&str; 4] = [
+    "Zedokai (Filter Machine)",
+    "Zair Dark",
+    "Catppuccin Mocha",
+    "One Dark",
+];
+const FAMILY_NAMES: [SharedString; 4] = [
+    SharedString::new_static("Zedokai"),
     SharedString::new_static("Zair"),
     SharedString::new_static("Catppuccin"),
     SharedString::new_static("One"),
@@ -88,7 +99,7 @@ fn render_theme_section(tab_index: &mut isize, cx: &mut App) -> impl IntoElement
         tab_index: &mut isize,
         theme_selection: &ThemeSelection,
         cx: &mut App,
-    ) -> [impl IntoElement; 3] {
+    ) -> [impl IntoElement; 4] {
         let system_appearance = SystemAppearance::global(cx);
         let theme_registry = ThemeRegistry::global(cx);
 
@@ -111,9 +122,13 @@ fn render_theme_section(tab_index: &mut isize, cx: &mut App) -> impl IntoElement
             Appearance::Dark => DARK_THEMES,
         };
 
-        let themes = theme_names.map(|theme| theme_registry.get(theme).unwrap());
+        let themes = theme_names.map(|theme| {
+            theme_registry
+                .get(theme)
+                .unwrap_or_else(|_| theme_registry.fallback_theme())
+        });
 
-        [0, 1, 2].map(|index| {
+        [0, 1, 2, 3].map(|index| {
             let theme = &themes[index];
             let is_selected = theme.name == current_theme_name;
             let name = theme.name.clone();
@@ -156,8 +171,12 @@ fn render_theme_section(tab_index: &mut isize, cx: &mut App) -> impl IntoElement
                         .map(|this| {
                             if theme_mode == ThemeAppearanceMode::System {
                                 let (light, dark) = (
-                                    theme_registry.get(LIGHT_THEMES[index]).unwrap(),
-                                    theme_registry.get(DARK_THEMES[index]).unwrap(),
+                                    theme_registry
+                                        .get(LIGHT_THEMES[index])
+                                        .unwrap_or_else(|_| theme_registry.fallback_theme()),
+                                    theme_registry
+                                        .get(DARK_THEMES[index])
+                                        .unwrap_or_else(|_| theme_registry.fallback_theme()),
                                 );
                                 this.child(
                                     ThemePreviewTile::new(light, theme_seed)

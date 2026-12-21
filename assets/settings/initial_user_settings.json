@@ -11,7 +11,7 @@
   "buffer_font_size": 15,
   "theme": {
     "mode": "system",
-    "light": "Zair Light",
-    "dark": "Zair Dark",
+    "light": "Zedokai Light (Filter Sun)",
+    "dark": "Zedokai (Filter Machine)",
   },
 }

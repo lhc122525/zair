@@ -79,6 +79,84 @@ pub fn install_docs(agent: HarnessId) -> Option<&'static str> {
     }
 }
 
+/// Proxy variables for install downloads, for the "install via proxy" action.
+/// Terminal sessions on Windows don't inherit the system proxy, so the
+/// installers fail to reach the download servers on networks that need one;
+/// other platforms rely on the shell session's own proxy environment.
+pub fn install_proxy_env() -> Vec<(String, String)> {
+    #[cfg(windows)]
+    {
+        windows_proxy_env()
+    }
+    #[cfg(not(windows))]
+    {
+        Vec::new()
+    }
+}
+
+#[cfg(windows)]
+fn windows_proxy_env() -> Vec<(String, String)> {
+    use std::net::{TcpStream, ToSocketAddrs};
+    use std::time::Duration;
+
+    // The registry's system proxy first — its address survives even after the
+    // toggle is turned off. Then the default mixed ports of the popular proxy
+    // tools, for setups that never enabled the system proxy. A TCP connect
+    // picks whichever is actually alive, so stale addresses and machines
+    // without a proxy stay untouched.
+    let mut candidates = Vec::new();
+    if let Ok(settings) = windows_registry::CURRENT_USER
+        .open("Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings")
+        && let Ok(server) = settings.get_string("ProxyServer")
+    {
+        candidates.push(proxy_server_address(&server));
+    }
+    candidates.extend(
+        ["127.0.0.1:7897", "127.0.0.1:7890", "127.0.0.1:10809"]
+            .into_iter()
+            .map(str::to_owned),
+    );
+    let Some(proxy) = candidates.iter().find_map(|address| {
+        let socket = address.to_socket_addrs().ok()?.next()?;
+        TcpStream::connect_timeout(&socket, Duration::from_millis(200)).ok()?;
+        Some(format!("http://{address}"))
+    }) else {
+        return Vec::new();
+    };
+    // Chinese registry mirrors are reachable directly, and the proxy's routing
+    // rules often kill those CONNECT handshakes, so exclude them (npm's
+    // npmmirror is the common case).
+    const NO_PROXY_HOSTS: &str = "npmmirror.com,.taobao.org,.cnpmjs.org";
+    // Don't override variables the session already provides.
+    let unset = |name: &str| {
+        std::env::var_os(name).is_none() && std::env::var_os(name.to_lowercase()).is_none()
+    };
+    ["HTTP_PROXY", "HTTPS_PROXY"]
+        .into_iter()
+        .filter(|name| unset(name))
+        .map(|name| (name.to_string(), proxy.clone()))
+        .chain(
+            ["NO_PROXY", "no_proxy"]
+                .into_iter()
+                .filter(|name| unset(name))
+                .map(|name| (name.to_string(), NO_PROXY_HOSTS.to_string())),
+        )
+        .collect()
+}
+
+/// `ProxyServer` is either `host:port` or per-protocol `http=…;https=…`.
+#[cfg(windows)]
+fn proxy_server_address(server: &str) -> String {
+    server
+        .split(';')
+        .filter_map(|entry| entry.split_once('='))
+        .find(|(protocol, _)| matches!(*protocol, "http" | "https"))
+        .map(|(_, address)| address)
+        .unwrap_or(server)
+        .trim()
+        .to_owned()
+}
+
 fn translated_detail(detail: &str) -> i18n::SharedString {
     i18n::lookup(detail).unwrap_or_else(|| detail.to_owned().into())
 }

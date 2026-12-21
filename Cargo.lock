@@ -233,6 +233,7 @@ dependencies = [
  "toml_edit 0.22.27",
  "tracing",
  "uuid",
+ "windows-registry 0.6.1",
  "zed-reqwest",
  "zip",
 ]
@@ -12350,6 +12351,7 @@ name = "theme_settings"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "assets",
  "collections",
  "gpui",
  "gpui_util",

@@ -957,35 +957,57 @@ impl AgentPanel {
                                     "No agents are installed yet. Pick a way to get started:"
                                 )),
                         )
-                        .children(install_claude.map(|command| {
+                        .children(install_claude.into_iter().flat_map(|command| {
                             let workspace = self.workspace.clone();
                             let row_hover = ink(0.08, cx);
-                            h_flex()
-                                .id("agent-panel-empty-install-claude")
-                                .w_full()
-                                .h(px(32.))
-                                .gap(px(SPACE_SM))
-                                .px(px(10.))
-                                .rounded(px(7.))
-                                .border_1()
-                                .border_color(ink(0.06, cx))
-                                .bg(ink(0.04, cx))
-                                .text_size(ui(13.))
-                                .text_color(text)
-                                .cursor_pointer()
-                                .hover(move |style| style.bg(row_hover))
-                                .on_click(move |_, window, cx| {
-                                    let label = t!("Install Claude Code in Terminal").to_string();
-                                    crate::chat_panel::run_in_terminal(
-                                        &workspace,
-                                        label,
-                                        command.clone(),
-                                        window,
-                                        cx,
-                                    );
-                                })
-                                .child(glyph(IconName::Terminal, 16., text))
-                                .child(t!("Install Claude Code in Terminal"))
+                            let install_row = move |id: &'static str,
+                                                    label: SharedString,
+                                                    inject_proxy: bool| {
+                                h_flex()
+                                    .id(id)
+                                    .w_full()
+                                    .h(px(32.))
+                                    .gap(px(SPACE_SM))
+                                    .px(px(10.))
+                                    .rounded(px(7.))
+                                    .border_1()
+                                    .border_color(ink(0.06, cx))
+                                    .bg(ink(0.04, cx))
+                                    .text_size(ui(13.))
+                                    .text_color(text)
+                                    .cursor_pointer()
+                                    .hover(move |style| style.bg(row_hover))
+                                    .on_click({
+                                        let workspace = workspace.clone();
+                                        let command = command.clone();
+                                        let label = label.clone();
+                                        move |_, window, cx| {
+                                            let label = label.to_string();
+                                            crate::chat_panel::run_in_terminal(
+                                                &workspace,
+                                                label,
+                                                command.clone(),
+                                                inject_proxy,
+                                                window,
+                                                cx,
+                                            );
+                                        }
+                                    })
+                                    .child(glyph(IconName::Terminal, 16., text))
+                                    .child(label)
+                            };
+                            [
+                                install_row(
+                                    "agent-panel-empty-install-claude",
+                                    t!("Install Claude Code"),
+                                    false,
+                                ),
+                                install_row(
+                                    "agent-panel-empty-install-claude-proxy",
+                                    t!("Install Claude Code via Proxy"),
+                                    true,
+                                ),
+                            ]
                         }))
                         .child(empty_state_action(
                             "agent-panel-empty-custom-models",

@@ -445,3 +445,21 @@ pub fn increase_buffer_font_size(cx: &mut App) {
 pub fn decrease_buffer_font_size(cx: &mut App) {
     adjust_buffer_font_size(cx, |size| size - px(1.0));
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bundled_default_themes_load_from_assets() {
+        let registry = ThemeRegistry::new(Box::new(assets::Assets));
+        load_bundled_themes(&registry);
+
+        for name in [::settings::DEFAULT_LIGHT_THEME, ::settings::DEFAULT_DARK_THEME] {
+            assert!(
+                registry.get(name).is_ok(),
+                "bundled default theme \"{name}\" is missing or failed to parse"
+            );
+        }
+    }
+}

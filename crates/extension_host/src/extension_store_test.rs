@@ -557,7 +557,7 @@ async fn test_extension_store(cx: &mut TestAppContext) {
                 "Monokai Light",
                 "Monokai Pro Dark",
                 "Monokai Pro Light",
-                "Zair Dark",
+                theme::DEFAULT_DARK_THEME,
             ]
         );
     });
@@ -651,7 +651,7 @@ async fn test_extension_store(cx: &mut TestAppContext) {
                 "Monokai Light",
                 "Monokai Pro Dark",
                 "Monokai Pro Light",
-                "Zair Dark",
+                theme::DEFAULT_DARK_THEME,
             ]
         );
     });
@@ -715,7 +715,7 @@ async fn test_extension_store(cx: &mut TestAppContext) {
                 "Monokai Light",
                 "Monokai Pro Dark",
                 "Monokai Pro Light",
-                "Zair Dark",
+                theme::DEFAULT_DARK_THEME,
             ]
         );
 
@@ -772,31 +772,32 @@ async fn test_uninstalling_an_extension_restores_the_bundled_theme_it_replaced(
 
     let fs = FakeFs::new(cx.executor());
     let http_client = FakeHttpClient::with_200_response();
+    let default_theme_name = theme::DEFAULT_DARK_THEME;
     fs.insert_tree(
         "/the-extension-dir",
         json!({
             "installed": {
                 "catppuccin": {
-                    "extension.json": r#"{
+                    "extension.json": &format!(r#"{{
                         "id": "catppuccin",
                         "name": "Catppuccin",
                         "version": "1.0.0",
-                        "themes": {
-                            "Zair Dark": "themes/catppuccin.json"
-                        }
-                    }"#,
+                        "themes": {{
+                            "{default_theme_name}": "themes/catppuccin.json"
+                        }}
+                    }}"#),
                     "themes": {
-                        "catppuccin.json": r#"{
+                        "catppuccin.json": &format!(r#"{{
                             "name": "Catppuccin",
                             "author": "Someone",
                             "themes": [
-                                {
-                                    "name": "Zair Dark",
+                                {{
+                                    "name": "{default_theme_name}",
                                     "appearance": "dark",
-                                    "style": {}
-                                }
+                                    "style": {{}}
+                                }}
                             ]
-                        }"#,
+                        }}"#),
                     }
                 }
             }

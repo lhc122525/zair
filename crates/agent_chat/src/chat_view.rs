@@ -2560,11 +2560,39 @@ impl ChatView {
             let command = command.to_string();
             actions.push(self.fix_action(
                 "agent-fix-terminal",
-                t!("Install in Terminal"),
+                t!("Install Direct"),
                 true,
                 cx,
+                {
+                    let command = command.clone();
+                    move |this, _, window, cx| {
+                        let label = t!("Install Direct").to_string();
+                        crate::chat_panel::run_in_terminal(
+                            &this.workspace,
+                            label,
+                            command.clone(),
+                            false,
+                            window,
+                            cx,
+                        );
+                    }
+                },
+            ));
+            actions.push(self.fix_action(
+                "agent-fix-terminal-proxy",
+                t!("Install via Proxy"),
+                false,
+                cx,
                 move |this, _, window, cx| {
-                    Self::run_code_block(this.workspace.clone(), command.clone(), window, cx);
+                    let label = t!("Install via Proxy").to_string();
+                    crate::chat_panel::run_in_terminal(
+                        &this.workspace,
+                        label,
+                        command.clone(),
+                        true,
+                        window,
+                        cx,
+                    );
                 },
             ));
         }

@@ -463,16 +463,25 @@ pub(crate) fn new_chat_in_panel_for(
 }
 
 /// Runs `command` in a fresh terminal tab via the task pathway, which wraps the
-/// whole snippet for the system shell, so install scripts run verbatim.
+/// whole snippet for the system shell, so install scripts run verbatim. With
+/// `inject_proxy`, the detected system proxy is spelled out for the session.
 pub(crate) fn run_in_terminal(
     workspace: &WeakEntity<Workspace>,
     label: String,
     command: String,
+    inject_proxy: bool,
     window: &mut Window,
     cx: &mut App,
 ) {
     let Some(workspace) = workspace.upgrade() else {
         return;
+    };
+    let env = if inject_proxy {
+        agent_harness::install_proxy_env()
+            .into_iter()
+            .collect::<collections::HashMap<_, _>>()
+    } else {
+        Default::default()
     };
     let spawn_task = SpawnInTerminal {
         id: TaskId(format!("agent-chat-command:{label}")),
@@ -483,7 +492,7 @@ pub(crate) fn run_in_terminal(
         // `spawn_task` recomputes the label from the command and shell.
         command_label: String::new(),
         cwd: default_working_directory(workspace.read(cx), cx),
-        env: Default::default(),
+        env,
         use_new_terminal: true,
         allow_concurrent_runs: true,
         reveal: RevealStrategy::Always,

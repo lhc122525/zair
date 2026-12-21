@@ -347,8 +347,8 @@ pub enum ThemeSelection {
     },
 }
 
-pub const DEFAULT_LIGHT_THEME: &'static str = "Zair Light";
-pub const DEFAULT_DARK_THEME: &'static str = "Zair Dark";
+pub const DEFAULT_LIGHT_THEME: &'static str = "Zedokai Light (Filter Sun)";
+pub const DEFAULT_DARK_THEME: &'static str = "Zedokai (Filter Machine)";
 
 impl Default for ThemeSelection {
     fn default() -> Self {
