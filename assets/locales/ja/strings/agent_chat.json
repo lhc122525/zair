@@ -295,6 +295,7 @@
   "Switching…": "切り替え中…",
   "System Default": "システムのデフォルト",
   "Task running": "タスク実行中",
+  "Terminal Selection": "ターミナル選択",
   "The agent didn't write a commit message.": "エージェントはコミットメッセージを生成しませんでした。",
   "The agent stopped with an error.": "エージェントはエラーで停止しました。",
   "The agent stopped without a reply.": "エージェントは返信なしで停止しました。",

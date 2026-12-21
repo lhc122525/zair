@@ -85,7 +85,7 @@ actions!(
         OpenOnboarding,
         /// Shows the auto-update notification for testing.
         ShowUpdateNotification,
-        /// Adds the current editor selection to the agent chat thread.
+        /// Adds the active editor or terminal selection to the agent chat thread.
         AddSelectionToAgentThread,
     ]
 );

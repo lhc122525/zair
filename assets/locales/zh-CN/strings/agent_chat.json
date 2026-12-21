@@ -295,6 +295,7 @@
   "Switching…": "正在切换…",
   "System Default": "系统默认",
   "Task running": "任务运行中",
+  "Terminal Selection": "终端选区",
   "The agent didn't write a commit message.": "智能体没有生成提交消息。",
   "The agent stopped with an error.": "智能体因出错而停止。",
   "The agent stopped without a reply.": "智能体没有回复就停止了。",

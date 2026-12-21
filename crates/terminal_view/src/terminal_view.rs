@@ -525,6 +525,9 @@ impl TerminalView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let has_selection = self.terminal.read(cx).last_content.selection.is_some();
+        let add_to_agent_thread =
+            window.is_action_available(&zair_actions::AddSelectionToAgentThread, cx);
         let context_menu = ContextMenu::build(window, cx, |menu, _, _| {
             menu.context(self.focus_handle.clone())
                 .when(self.shows_workspace_actions(), |menu| {
@@ -536,6 +539,12 @@ impl TerminalView {
                         .separator()
                 })
                 .action(t!("Copy"), Box::new(Copy))
+                .when(has_selection && add_to_agent_thread, |menu| {
+                    menu.action(
+                        t!("Add to Agent Thread"),
+                        Box::new(zair_actions::AddSelectionToAgentThread),
+                    )
+                })
                 .when(
                     !matches!(self.mode, TerminalMode::Embedded { .. }),
                     |menu| {

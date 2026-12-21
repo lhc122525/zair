@@ -20,7 +20,7 @@ use project::Project;
 use task::{
     HideStrategy, RevealStrategy, RevealTarget, SaveStrategy, Shell, SpawnInTerminal, TaskId,
 };
-use terminal_view::{default_working_directory, terminal_panel::TerminalPanel};
+use terminal_view::{TerminalView, default_working_directory, terminal_panel::TerminalPanel};
 use serde::{Deserialize, Serialize};
 use settings::{DockSide, Settings as _};
 use std::path::PathBuf;
@@ -34,6 +34,7 @@ use workspace::{
 };
 
 const CHAT_PANEL_KEY: &str = "AgentChatPanel";
+
 const OPENS_IN_PANEL_KEY: &str = "agent_chat_opens_in_panel";
 const SHOW_CHAT_LIST_KEY: &str = "agent_chat_panel_show_list";
 const CHAT_LIST_WIDTH: f32 = 260.;
@@ -218,7 +219,7 @@ fn panel_is_visible(workspace: &Workspace, cx: &App) -> bool {
     })
 }
 
-/// Adds the active editor's selection (or whole file) to the visible chat's
+/// Adds the active editor's or terminal's selection to the visible chat's
 /// composer, opening a new Claude chat when none is visible.
 fn add_selection_to_thread(
     workspace: &mut Workspace,
@@ -228,55 +229,116 @@ fn add_selection_to_thread(
     if !agent_chat_enabled(cx) {
         return;
     }
-    let Some(editor) = workspace
-        .active_item(cx)
-        .and_then(|item| item.downcast::<editor::Editor>())
-    else {
-        return;
-    };
-    let gathered = editor.update(cx, |editor, cx| {
-        let display_map = editor.display_snapshot(cx);
-        let selection = editor.selections.newest::<text::Point>(&display_map);
-        let excerpt = if selection.is_empty() {
-            None
-        } else {
-            let buffer = editor.buffer().read(cx).snapshot(cx);
-            let text = buffer
-                .text_for_range(selection.start..selection.end)
-                .collect::<String>();
-            // 1-based, inclusive line numbers for the chip label.
-            let end_row = if selection.end.column == 0 {
-                selection.end.row
+    // Resolve the item under focus rather than the tracked active pane: when
+    // the action arrives from a docked terminal, `active_pane` may still point
+    // at the center pane, so the terminal would not be the `active_item`.
+    // `Workspace::item_for_action` only scans the center panes, so a docked
+    // terminal is invisible to it; check the docks' terminal panel first. It
+    // goes before `item_for_action` because that call never returns `None` —
+    // it falls back to the active item.
+    let item = [workspace.left_dock(), workspace.bottom_dock(), workspace.right_dock()]
+        .iter()
+        .find_map(|dock| {
+            let pane = dock.read(cx).panel::<TerminalPanel>()?.read(cx).pane()?;
+            let item = pane.read(cx).active_item()?;
+            item.item_focus_handle(cx)
+                .contains_focused(window, cx)
+                .then(|| item.boxed_clone())
+        })
+        .or_else(|| workspace.item_for_action(window, cx));
+    if let Some(editor) = item.as_deref().and_then(|item| item.downcast::<editor::Editor>()) {
+        let gathered = editor.update(cx, |editor, cx| {
+            let display_map = editor.display_snapshot(cx);
+            let selection = editor.selections.newest::<text::Point>(&display_map);
+            let excerpt = if selection.is_empty() {
+                None
             } else {
-                selection.end.row + 1
+                let buffer = editor.buffer().read(cx).snapshot(cx);
+                let text = buffer
+                    .text_for_range(selection.start..selection.end)
+                    .collect::<String>();
+                // 1-based, inclusive line numbers for the chip label.
+                let end_row = if selection.end.column == 0 {
+                    selection.end.row
+                } else {
+                    selection.end.row + 1
+                };
+                Some((text, (selection.start.row + 1, end_row)))
             };
-            Some((text, (selection.start.row + 1, end_row)))
-        };
-        let singleton = editor.buffer().read(cx).as_singleton();
-        let language = singleton
-            .as_ref()
-            .and_then(|buffer| buffer.read(cx).language())
-            .map(|language| language.name().to_string());
-        let path = singleton.and_then(|buffer| {
-            let file = buffer.read(cx).file()?.clone();
-            // Prefer the worktree-relative path: the agent's cwd is the
-            // worktree root, so `@relative` matches what it can actually open.
-            let relative = file.path().as_std_path().to_path_buf();
-            if relative.as_os_str().is_empty() {
-                file.file_system_abs_path(cx).or(Some(relative))
-            } else {
-                Some(relative)
-            }
+            let singleton = editor.buffer().read(cx).as_singleton();
+            let language = singleton
+                .as_ref()
+                .and_then(|buffer| buffer.read(cx).language())
+                .map(|language| language.name().to_string());
+            let path = singleton.and_then(|buffer| {
+                let file = buffer.read(cx).file()?.clone();
+                // Prefer the worktree-relative path: the agent's cwd is the
+                // worktree root, so `@relative` matches what it can actually open.
+                let relative = file.path().as_std_path().to_path_buf();
+                if relative.as_os_str().is_empty() {
+                    file.file_system_abs_path(cx).or(Some(relative))
+                } else {
+                    Some(relative)
+                }
+            });
+            (path, language, excerpt)
         });
-        (path, language, excerpt)
-    });
-    let Some(path) = gathered.0 else {
+        let Some(path) = gathered.0 else {
+            return;
+        };
+        let (rows, text) = gathered
+            .2
+            .map_or((None, String::new()), |(text, rows)| (Some(rows), text));
+        let path = path.to_string_lossy().into_owned();
+        let language = gathered.1;
+        apply_to_chat(workspace, window, cx, |chat, window, cx| {
+            chat.add_excerpt_selection(
+                path.clone(),
+                language.clone(),
+                rows,
+                text.clone(),
+                window,
+                cx,
+            );
+        });
+        return;
+    }
+    // Terminal selections carry no file path, so they stage under a synthetic
+    // pseudo-path, folding into the same excerpt badge + fenced-block flow as
+    // editor selections.
+    let Some(view) = item.as_deref().and_then(|item| item.downcast::<TerminalView>()) else {
         return;
     };
-    let (rows, text) = gathered
-        .2
-        .map_or((None, String::new()), |(text, rows)| (Some(rows), text));
-    let path = path.to_string_lossy().into_owned();
+    let selection = view
+        .read(cx)
+        .terminal()
+        .read(cx)
+        .last_content
+        .selection_text
+        .clone();
+    let Some(text) = selection.filter(|text| !text.trim().is_empty()) else {
+        return;
+    };
+    apply_to_chat(workspace, window, cx, move |chat, window, cx| {
+        chat.add_excerpt_selection(
+            t!("Terminal Selection").to_string(),
+            None,
+            None,
+            text.clone(),
+            window,
+            cx,
+        );
+    });
+}
+
+/// Applies `apply` to the visible chat, opening a new Claude chat when none
+/// is visible.
+fn apply_to_chat(
+    workspace: &mut Workspace,
+    window: &mut Window,
+    cx: &mut Context<Workspace>,
+    apply: impl Fn(&mut ChatView, &mut Window, &mut Context<ChatView>),
+) {
     let chat = match visible_chat(workspace, cx) {
         Some(chat) => chat,
         None => {
@@ -284,7 +346,7 @@ fn add_selection_to_thread(
                 return;
             };
             let store = store_for(workspace, cx);
-            let view = crate::agent_panel::chat_view_for(workspace, &session, cx).unwrap_or_else(
+            let chat = crate::agent_panel::chat_view_for(workspace, &session, cx).unwrap_or_else(
                 || {
                     let project = workspace.project().clone();
                     let weak_workspace = cx.entity().downgrade();
@@ -294,16 +356,12 @@ fn add_selection_to_thread(
                     })
                 },
             );
-            view.update(cx, |chat, cx| {
-                chat.add_excerpt_selection(path.clone(), gathered.1, rows, text.clone(), window, cx);
-            });
+            chat.update(cx, |chat, cx| apply(chat, window, cx));
             crate::agent_panel::open_chat(workspace, session, window, cx);
             return;
         }
     };
-    chat.update(cx, |chat, cx| {
-        chat.add_excerpt_selection(path, gathered.1, rows, text, window, cx);
-    });
+    chat.update(cx, |chat, cx| apply(chat, window, cx));
 }
 
 /// Adds a project panel entry (file or folder) to the visible chat's composer
@@ -319,32 +377,8 @@ fn add_entry_to_thread(
         return;
     }
     let path = PathBuf::from(path.to_string());
-    let chat = match visible_chat(workspace, cx) {
-        Some(chat) => chat,
-        None => {
-            let Some(session) = create_session(workspace, AgentKind::Claude, cx) else {
-                return;
-            };
-            let store = store_for(workspace, cx);
-            let view = crate::agent_panel::chat_view_for(workspace, &session, cx).unwrap_or_else(
-                || {
-                    let project = workspace.project().clone();
-                    let weak_workspace = cx.entity().downgrade();
-                    let session = session.clone();
-                    cx.new(|cx| {
-                        ChatView::new(session, store, project, weak_workspace, window, cx)
-                    })
-                },
-            );
-            view.update(cx, |chat, cx| {
-                chat.insert_mention(path, is_dir, window, cx);
-            });
-            crate::agent_panel::open_chat(workspace, session, window, cx);
-            return;
-        }
-    };
-    chat.update(cx, |chat, cx| {
-        chat.insert_mention(path, is_dir, window, cx);
+    apply_to_chat(workspace, window, cx, |chat, window, cx| {
+        chat.insert_mention(path.clone(), is_dir, window, cx);
     });
 }
 
