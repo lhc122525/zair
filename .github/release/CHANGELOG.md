@@ -4,6 +4,8 @@ All notable user-facing changes to Zair are listed here, newest first.
 
 ## Unreleased
 
+## 2.3.0 - 2026-12-21
+
 - Add "Add to Agent Thread" to the terminal's right-click menu: the selection is staged as a collapsed excerpt card in the composer and expands into a code block when the message is sent, matching how editor selections are shared with the agent.
 
 ## 2.2.0 - 2026-12-20
